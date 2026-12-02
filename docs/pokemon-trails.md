@@ -17,7 +17,8 @@ battles are not implemented.
 ## Exploration and discoveries
 
 - Choose Brendan, Ethan, Lyra, or May as your trainer. Four-direction movement uses
-  the corresponding four-frame pixel-art sprite sheet (32×48 cells, or 40×48 for Lyra). Older collections get the choice
+  the corresponding four-frame pixel-art sprite sheet (32×48 cells, or 40×48 for Lyra).
+  Older collections get the choice
   without resetting their Pokédex, caught Pokémon, wins, discoveries, or saved position;
   the trainer can be changed later.
 - Focus the map and use WASD or arrow keys; native direction buttons are also
@@ -129,7 +130,23 @@ are available to the existing recommendation flow.
 See `public/pokemon-trails/ASSET-CREDITS.md` for source URLs and the owner's reported
 clearance. Downloaded assets comprise 1,255 sprites/icons (15,667,294 bytes total),
 with source URLs and hashes in the manifest. No hotlinking, external game scripts,
-game music, or fonts. The meadow illustration and SVG world tiles are original.
+game music, or fonts. The meadow illustration, discovery markers, and shrine icons
+are original. The terrain, trees, bridges, and camp building use native-scale crops
+from the user-supplied Ekat's Public Tiles pack. Its credits and source hashes are
+retained in `world/CREDITS.txt` and `world/manifest.json`; no separate license was
+supplied. The 1152×768 PNG scene is baked from the existing `worldTile` layout,
+without changing gameplay or saves. A layout-hash test prevents stale map artwork.
+Regenerate it with Python 3.11+ and Pillow 10–13:
+
+```sh
+python scripts/prepare-pokemon-world-assets.py "/path/to/Ekat's Public Tiles"
+```
+
+Autotile composition uses connected 16-pixel quarters, including concave shoreline
+and path corners. Unused source preview placeholders are never sampled. The static
+scene uses one SVG image behind the unchanged trainer and interactive overlays,
+with pixelated rendering and no external asset requests.
+
 The four trainer sheets come from the user-supplied FRLG Accurate NPC Megapack;
 its README requests spriter credit and states public use, but includes no standalone
 license. See the separate trainer manifest and credits. Recheck the owner's
@@ -165,6 +182,14 @@ Run `npx jest --runInBand`, `npx tsc --noEmit`, changed-file ESLint, and
 `npm run build`. Tests cover battle/capture/guard rules, replay rejection, partner
 ownership, student authorization, encounter reuse, idempotent receipts, lost
 responses, and atomic transaction conflicts.
+For tile composition, also run this in the Pillow environment:
+
+```sh
+python -m unittest discover -s scripts/__tests__ -p 'test_pokemon_world_assets.py'
+```
+
+These checks cover outer corners, concave corners, narrow paths, and all 256
+neighbor combinations without sampling placeholder cells.
 
 ### Integration map
 
@@ -172,6 +197,7 @@ responses, and atomic transaction conflicts.
 | --- | --- |
 | Framework/build | Next.js 16.4.3, React 19.2.8; `npm run dev`, `npm run build` |
 | World lifecycle/input | `WorldExplorer.tsx`: map-local key events, ref-backed pending path, idle-save timeout cleanup, unload warning |
+| World artwork | `scripts/prepare-pokemon-world-assets.py`, `public/pokemon-trails/world`: native-scale Ekat crops composed against the shared domain map; scene/source hashes and retained credits |
 | Trainer appearance | `pokemon-trainer.ts`, `WorldExplorer.tsx`, `PokemonCollection.trainer`: saved Brendan/Ethan/Lyra/May selection and reduced-motion-aware direction-row animation |
 | World state/collisions | `pokemon-world.ts`: `walkTrailWorld`, `inspectTrailWorld`, `chooseWorldOpponent`; shared client preview/server rules |
 | Content IDs/assets | `pokemon.ts`, `pokemon-johto.ts`: stable families/species and national order; `public/pokemon-trails/manifest.json` |

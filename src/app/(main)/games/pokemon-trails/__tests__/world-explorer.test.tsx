@@ -73,6 +73,17 @@ function key(key: string) {
 function button(prefix: string) {
   return [...host.querySelectorAll('button')].find((b) => b.textContent?.startsWith(prefix))!;
 }
+it('renders the Ekat map underneath the trainer and interactive discoveries without changing saves', () => {
+  const art = map().querySelector('[data-world-art="ekat"]')!;
+  expect(art.getAttribute('href')).toBe('/pokemon-trails/world/scene.png');
+  expect(art.getAttribute('width')).toBe('1152');
+  expect(art.getAttribute('height')).toBe('768');
+  expect(map().querySelector('[data-trainer="brendan"]')).not.toBeNull();
+  expect(button('Examine Explorer')).not.toBeNull();
+  expect(saved).toEqual(collection);
+  expect(travel).not.toHaveBeenCalled();
+  expect(chooseTrainer).not.toHaveBeenCalled();
+});
 it('walks via keys and buttons, batches a short path, and restores the saved position on remount', async () => {
   key('ArrowRight');
   key('d');

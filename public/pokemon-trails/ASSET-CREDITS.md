@@ -15,6 +15,13 @@ ICT Dojo is not affiliated with or endorsed by these companies.
   Lyra sprites among Pokésho, Marnic, Reign, and KisiroKitsune. No standalone license file was
   included in the supplied pack; retain the project’s clearance and the pack’s attribution notes.
   Per-file details and hashes are in `trainers/manifest.json`.
+- Overworld terrain, trees, bridges, and camp building: the user-provided
+  **Ekat's Public Tiles** pack. The selected sheets credit Ekat, Vurtax,
+  Heartlessdragoon, and thedeadheroalistar; the camp building and bridge sheets
+  credit Ekat and Heartlessdragoon. Autotiles have no separate per-file credit
+  entries. The complete supplied credits are retained in `world/CREDITS.txt`.
+  No separate license was included. Native-scale crops, source hashes, and
+  deterministic composition details are recorded in `world/manifest.json`.
 
 The platform owner reported obtaining fair-use clearance in the project conversation
 on November 1, 2026. This records the owner's statement, not an independent legal
@@ -22,8 +29,10 @@ determination or a new license grant. Retain the actual clearance and its scope 
 the project's permission records. Reassess it before expanding use or distribution.
 
 No Showdown client code, Pokémon game music, game fonts, or audio are bundled.
-The meadow illustration and tile-based overworld (terrain, cabin, discoveries, and shrines)
-are original ICT Dojo SVG artwork. No Nintendo map tiles are bundled.
+The meadow illustration, discovery markers, and shrine icons are original ICT Dojo SVG
+artwork. The world layout is original; its terrain and camp artwork now use the
+user-supplied Ekat pack, which includes edited game graphics. This records provenance,
+not an independent rights determination or a new license grant.
 
 `manifest.json` records the original URL, byte size, and SHA-256 of each downloaded
 image. The Kanto and Johto expansion includes all 251 species, with five sprite variants per

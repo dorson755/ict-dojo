@@ -1,0 +1,222 @@
+{
+  "sourcePack": "Ekat's Public Tiles",
+  "license": "No separate license supplied. Credits.txt records attribution, not a license grant. Retain the owner's separate clearance.",
+  "credits": {
+    "file": "CREDITS.txt",
+    "sourceFile": "Credits.txt",
+    "sourceSha256": "42b8529db2811f6f7519f1e7413b26f81a84a550ca146e17552808d19fc5891d",
+    "sha256": "36f896bc054e9fe119aa5315e814a66b8007c2cf4b4e14ac05b7906b6c33b554",
+    "normalization": "LF line endings and trimmed trailing whitespace; all credit text retained."
+  },
+  "edits": "Native-resolution crops and deterministic composition; no palette changes or resampling.",
+  "tileSize": 32,
+  "layoutSha256": "d938fcc29199b84c26f6ae435088ac242c58f630dcab74d0f304c072a38d9ceb",
+  "sources": [
+    {
+      "role": "lawn",
+      "file": "Tall Grass.png",
+      "sourceSize": [
+        128,
+        224
+      ],
+      "crop": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "sha256": "5fc7a52ffd4c3e676dd3a85dd891f995c0c3ef269706f71ff8cfda8ffea88c0c",
+      "credits": [
+        "Ekat",
+        "Vurtax",
+        "Heartlessdragoon",
+        "thedeadheroalistar"
+      ],
+      "creditNote": "Credits.txt entry for this sheet."
+    },
+    {
+      "role": "grass",
+      "file": "Tall Grass.png",
+      "sourceSize": [
+        128,
+        224
+      ],
+      "crop": [
+        0,
+        48,
+        32,
+        32
+      ],
+      "sha256": "5fc7a52ffd4c3e676dd3a85dd891f995c0c3ef269706f71ff8cfda8ffea88c0c",
+      "credits": [
+        "Ekat",
+        "Vurtax",
+        "Heartlessdragoon",
+        "thedeadheroalistar"
+      ],
+      "creditNote": "Credits.txt entry for this sheet."
+    },
+    {
+      "role": "tree",
+      "file": "The Basics.png",
+      "sourceSize": [
+        128,
+        704
+      ],
+      "crop": [
+        0,
+        48,
+        32,
+        64
+      ],
+      "sha256": "eddfaf5041f5f3b3757b0b281b36176fc28774fcc5e8358c3f94f07ca16c8196",
+      "credits": [
+        "Ekat",
+        "Vurtax",
+        "Heartlessdragoon",
+        "thedeadheroalistar"
+      ],
+      "creditNote": "Credits.txt entry for this sheet."
+    },
+    {
+      "role": "path",
+      "file": "Autotiles/Default_2.png",
+      "sourceSize": [
+        96,
+        128
+      ],
+      "crop": [
+        0,
+        0,
+        96,
+        128
+      ],
+      "sha256": "8f411ccee2e7b68819a67a154ebebb85b3823c8bda4020a2da6fad33a5ef2dbb",
+      "credits": [
+        "Ekat",
+        "Vurtax",
+        "Heartlessdragoon",
+        "thedeadheroalistar"
+      ],
+      "creditNote": "Autotiles are not individually attributed in Credits.txt; pack contributors are retained."
+    },
+    {
+      "role": "sand",
+      "file": "Autotiles/Default_3.png",
+      "sourceSize": [
+        96,
+        128
+      ],
+      "crop": [
+        0,
+        0,
+        96,
+        128
+      ],
+      "sha256": "d812085eee27378f8e17794a7a2e7d35c8345291c618aacd9faa3751115c0c25",
+      "credits": [
+        "Ekat",
+        "Vurtax",
+        "Heartlessdragoon",
+        "thedeadheroalistar"
+      ],
+      "creditNote": "Autotiles are not individually attributed in Credits.txt; pack contributors are retained."
+    },
+    {
+      "role": "stone",
+      "file": "Autotiles/Default_6.png",
+      "sourceSize": [
+        96,
+        128
+      ],
+      "crop": [
+        0,
+        0,
+        96,
+        128
+      ],
+      "sha256": "4c886e30845c651dda40d900464769fb4bba217b5cfe90a6bc52e96e0a02ec90",
+      "credits": [
+        "Ekat",
+        "Vurtax",
+        "Heartlessdragoon",
+        "thedeadheroalistar"
+      ],
+      "creditNote": "Autotiles are not individually attributed in Credits.txt; pack contributors are retained."
+    },
+    {
+      "role": "water",
+      "file": "Autotiles/0 water test.png",
+      "sourceSize": [
+        96,
+        128
+      ],
+      "crop": [
+        0,
+        0,
+        96,
+        128
+      ],
+      "sha256": "fd2e30951b5731519877a7f064bd9441fce9296b6186d1218091c923eb382968",
+      "credits": [
+        "Ekat",
+        "Vurtax",
+        "Heartlessdragoon",
+        "thedeadheroalistar"
+      ],
+      "creditNote": "Autotiles are not individually attributed in Credits.txt; pack contributors are retained."
+    },
+    {
+      "role": "bridge",
+      "file": "Pond and Bridge Formatted.png",
+      "sourceSize": [
+        272,
+        224
+      ],
+      "crop": [
+        176,
+        32,
+        32,
+        64
+      ],
+      "sha256": "41eef10890604e05503a203a17f93d49328dff7d7b0a15dd6e309b3d6bf0ece5",
+      "credits": [
+        "Ekat",
+        "Heartlessdragoon"
+      ],
+      "creditNote": "Credits.txt entry for this sheet."
+    },
+    {
+      "role": "camp",
+      "file": "Brick House Tiles.png",
+      "sourceSize": [
+        144,
+        176
+      ],
+      "crop": [
+        0,
+        24,
+        80,
+        96
+      ],
+      "sha256": "d4c2d9dad2bed0fcfab72abf9b473c57f253eccb82da3ca0361d5e2796872a2d",
+      "credits": [
+        "Ekat",
+        "Heartlessdragoon"
+      ],
+      "creditNote": "Credits.txt entry for this sheet."
+    }
+  ],
+  "assets": [
+    {
+      "file": "scene.png",
+      "width": 1152,
+      "height": 768,
+      "sha256": "4bcda71b10d08b2311292e571e50f56252006c47b1d84c29242b2c2eabe9fa4a",
+      "bytes": 128416,
+      "alpha": "RGBA with opaque ground; source objects alpha-composited",
+      "maxColors": 256,
+      "technical_checks_passed": true
+    }
+  ]
+}

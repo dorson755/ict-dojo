@@ -77,14 +77,14 @@ function TrainerSprite({
   );
 }
 const terrainColor = {
-  grass: '#76a759',
-  lawn: '#a7bf77',
-  path: '#dbc594',
-  bridge: '#b58b62',
-  water: '#609ca6',
-  tree: '#689254',
-  sand: '#d4cd9f',
-  stone: '#b5b49b',
+  grass: '#6bad59',
+  lawn: '#78c8a0',
+  path: '#a48261',
+  bridge: '#c2a274',
+  water: '#589acf',
+  tree: '#4c8f44',
+  sand: '#d6c081',
+  stone: '#bccdac',
 };
 const tiles = Array.from({ length: WORLD_HEIGHT * WORLD_WIDTH }, (_, i) => ({
   x: i % WORLD_WIDTH,
@@ -95,26 +95,6 @@ const WorldTerrain = memo(function WorldTerrain() {
   return (
     <>
       <defs>
-        <pattern id="trail-grass" width="32" height="32" patternUnits="userSpaceOnUse">
-          <rect width="32" height="32" fill="#83ad61" />
-          <path d="M4 23l-1-6 5 4 3-7 2 9m9-13-2-5 5 3 3-5 1 7" fill="#578943" />
-          <path d="M15 30l-1-5 4 3 2-6 2 8" fill="#a7c477" />
-        </pattern>
-        <pattern id="trail-water" width="32" height="32" patternUnits="userSpaceOnUse">
-          <rect width="32" height="32" fill="#609ca6" />
-          <path d="M3 9h12m5 13h9M0 30h6" stroke="#9ac8bc" strokeWidth="2" />
-          <path d="M18 3h8M5 21h5" stroke="#4c8999" strokeWidth="2" />
-        </pattern>
-        <pattern id="trail-path" width="32" height="32" patternUnits="userSpaceOnUse">
-          <rect width="32" height="32" fill="#dbc594" />
-          <path d="M5 8h3m13 13h4M9 29h2" stroke="#bca77a" strokeWidth="2" />
-        </pattern>
-        <symbol id="trail-tree" viewBox="0 0 32 40">
-          <path d="M13 28h7v11h-7z" fill="#806c4d" />
-          <path d="M15 1 3 14h5L0 26l7 7h19l6-7-8-12h5L18 1z" fill="#3e7051" />
-          <path d="M14 3 5 14h7l-8 11 6 4h11l5-4-9-12h6l-7-10z" fill="#56875a" />
-          <path d="m14 5-6 8h9l-8 11h8l-2-8h5z" fill="#70985d" />
-        </symbol>
         <symbol id="trail-person" viewBox="0 0 24 30">
           <ellipse cx="12" cy="28" rx="9" ry="2" fill="#294b43" opacity=".25" />
           <path d="M6 21h5v8H5v-3h1m7-5h5v5h1v3h-6z" fill="#344957" />
@@ -126,43 +106,12 @@ const WorldTerrain = memo(function WorldTerrain() {
           <path d="M4 6h16v3H4z" fill="#e4d5ac" />
         </symbol>
       </defs>
-      <rect width={WORLD_WIDTH * TILE} height={WORLD_HEIGHT * TILE} fill="#a7bf77" />
-      {tiles.map(({ x, y, type }) => (
-        <g key={`${x},${y}`} transform={`translate(${x * TILE} ${y * TILE})`}>
-          <rect
-            width="32"
-            height="32"
-            fill={
-              type === 'grass'
-                ? 'url(#trail-grass)'
-                : type === 'water'
-                  ? 'url(#trail-water)'
-                  : type === 'path'
-                    ? 'url(#trail-path)'
-                    : terrainColor[type]
-            }
-          />
-          {type === 'tree' && <use href="#trail-tree" x="-2" y="-8" width="36" height="44" />}
-          {type === 'bridge' && (
-            <path
-              d="M0 4h32M0 13h32M0 22h32M0 30h32M3 0v32M29 0v32"
-              stroke="#795e45"
-              strokeWidth="2"
-            />
-          )}
-          {type === 'stone' && <path d="M4 6h13v8H4zm15 12h10v9H19z" fill="#969e8b" opacity=".5" />}
-          {type === 'lawn' && (x + y) % 3 === 0 && (
-            <path d="M12 18h4v4h-4zm2-2v8m-4-4h8" stroke="#efe0a6" strokeWidth="2" />
-          )}
-        </g>
-      ))}
-      <g transform="translate(64 288)">
-        <path d="M4 26h88v35H4z" fill="#e1cf9e" stroke="#786d56" strokeWidth="3" />
-        <path d="M-4 25 14 0h68l18 25z" fill="#a3594a" stroke="#744d43" strokeWidth="3" />
-        <path d="M10 15h78M16 5h65" stroke="#c27a5b" strokeWidth="3" />
-        <path d="M37 34h22v27H37z" fill="#53675b" />
-        <path d="M14 34h13v14H14zm56 0h13v14H70z" fill="#8eb9b5" stroke="#7c785a" strokeWidth="2" />
-      </g>
+      <image
+        href="/pokemon-trails/world/scene.png"
+        width={WORLD_WIDTH * TILE}
+        height={WORLD_HEIGHT * TILE}
+        data-world-art="ekat"
+      />
       {WORLD_SHRINES.map((shrine) => (
         <g key={shrine.id} transform={`translate(${shrine.x * TILE} ${shrine.y * TILE})`}>
           <path d="M2 29h28v3H2zM6 12h20v17H6z" fill="#778b80" stroke="#4f6961" strokeWidth="2" />
