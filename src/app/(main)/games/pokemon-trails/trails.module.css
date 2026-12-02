@@ -122,6 +122,12 @@
 .starter + .starter {
   border-left: 1px solid #d0dfd4;
 }
+.starter:nth-child(3n + 1) {
+  border-left: 0;
+}
+.starter:nth-child(n + 4) {
+  border-top: 1px solid #d0dfd4;
+}
 .starter:hover:not(:disabled) {
   background: #e9f1e9;
 }
@@ -161,6 +167,58 @@
   border-radius: 16px;
   overflow: hidden;
   background: #a4bd7c url('/pokemon-trails/meadow.svg') center/cover;
+}
+.camp.campCompact {
+  min-height: 230px;
+}
+.campCompact .campCopy {
+  padding: 24px;
+  width: calc(100% - 190px);
+}
+.campCompact h2 {
+  font-size: 1.7rem;
+  margin-bottom: 8px;
+}
+.campCompact .location {
+  margin-bottom: 10px;
+}
+.campCompact .campCopy p {
+  font-size: 0.86rem;
+  margin: 8px 0 16px;
+  max-width: 50ch;
+}
+.campCompact .campPartner {
+  right: 24px;
+  bottom: 22px;
+}
+.campCompact .campPartner .sprite {
+  width: 130px;
+  height: 130px;
+}
+.campCompact .campPartner > span {
+  font-size: 0.7rem;
+  padding: 5px 8px;
+}
+.campCompact .trailMarkers {
+  display: none;
+}
+@media (max-width: 600px) {
+  .camp.campCompact .campCopy {
+    width: 100%;
+    padding: 20px 110px 20px 18px;
+  }
+  .camp.campCompact .campPartner {
+    top: 20px;
+    bottom: auto;
+    right: 8px;
+  }
+  .camp.campCompact .campPartner .sprite {
+    width: 96px;
+    height: 96px;
+  }
+  .camp.campCompact .campPartner > span {
+    display: none;
+  }
 }
 .campCopy {
   position: relative;
@@ -275,7 +333,8 @@
   gap: 6px;
   font-size: 0.85rem;
 }
-.guideFilters input[type='search'] {
+.guideFilters input[type='search'],
+.guideFilters select {
   width: 100%;
   min-width: 0;
   padding: 9px 12px;
@@ -587,6 +646,12 @@
 }
 .partnerStatus strong > span {
   font: 400 0.75rem var(--font-body);
+}
+.battleTypes {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.68rem;
+  color: #426557;
 }
 .hpLabel {
   display: block;

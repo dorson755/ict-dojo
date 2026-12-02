@@ -1,0 +1,248 @@
+.explorer {
+  margin: 24px 0;
+  background: #f5f4e9;
+  border: 1px solid #a7b5a2;
+  border-radius: 12px;
+  overflow: hidden;
+  color: #243e35;
+}
+.heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  padding: 22px 24px;
+}
+.eyebrow {
+  font: 600 0.7rem/1.5 monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #576a54;
+}
+.heading h2 {
+  margin: 5px 0 0;
+  font: 600 1.8rem/1.1 var(--font-display, Georgia, serif);
+  letter-spacing: -0.03em;
+}
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  text-align: right;
+  white-space: nowrap;
+}
+.progress span:first-child {
+  font-weight: 700;
+}
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  border-block: 1px solid #a7b5a2;
+}
+.viewport {
+  position: relative;
+  min-width: 0;
+  background: #7e9f65;
+  outline-offset: -4px;
+}
+.viewport:focus-visible {
+  outline: 4px solid #fff0b4;
+  z-index: 1;
+}
+.map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 20/13;
+  image-rendering: pixelated;
+}
+.focusHint {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #243e35ed;
+  color: #fff4d9;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  padding: 7px 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.viewport:focus .focusHint {
+  opacity: 0;
+}
+.mapStatus {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 24px;
+  background: #243e3575;
+  color: white;
+  font-weight: 700;
+  text-align: center;
+}
+.side {
+  padding: 20px 16px;
+  background: #e8ecdc;
+  border-left: 1px solid #a7b5a2;
+}
+.minimap {
+  width: 100%;
+  image-rendering: pixelated;
+  display: block;
+  border: 3px solid #697b62;
+}
+.side p {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  margin: 15px 0;
+}
+.legend {
+  margin: 20px 0;
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+.legend div {
+  margin: 10px 0;
+}
+.legend dt {
+  font-weight: 700;
+}
+.legend dd {
+  margin: 0;
+  color: #52634d;
+}
+.side .quiet {
+  font-size: 0.74rem;
+  color: #52634d;
+}
+.toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 16px 20px 0;
+}
+.toolbar button {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #243e35;
+  background: #fcfbef;
+  border: 1px solid #9da98e;
+  border-radius: 5px;
+  padding: 11px 14px;
+  min-height: 44px;
+}
+.toolbar button:hover:not(:disabled) {
+  background: #e4ead2;
+}
+.toolbar button:focus-visible {
+  outline: 3px solid #28635c;
+  outline-offset: 3px;
+}
+.toolbar button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.toolbar .interact {
+  background: #284e45;
+  color: #fff5db;
+  border-color: #284e45;
+}
+.toolbar .interact:hover:not(:disabled) {
+  background: #35665a;
+}
+.toolbar kbd {
+  border: 1px solid #afc6a8;
+  border-radius: 3px;
+  margin-left: 6px;
+  padding: 1px 5px;
+  font-size: 0.65rem;
+}
+.pad {
+  display: flex;
+  gap: 4px;
+}
+.pad button {
+  padding: 8px 12px;
+  min-width: 40px;
+  font-size: 1rem;
+}
+.message {
+  padding: 0 20px;
+  margin: 16px 0 8px;
+  min-height: 2.8em;
+  font-size: 0.87rem;
+  line-height: 1.6;
+}
+.instructions {
+  padding: 0 20px 16px;
+  margin: 0;
+  font-size: 0.73rem;
+  line-height: 1.6;
+  color: #546550;
+}
+.journal {
+  border-top: 1px solid #bac4ab;
+  padding: 20px;
+}
+.journal h3 {
+  margin: 0 0 14px;
+  font-size: 1rem;
+}
+.journal ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 30px;
+}
+.journal li {
+  font-size: 0.84rem;
+}
+.journal p {
+  color: #546550;
+  line-height: 1.6;
+  margin: 5px 0;
+}
+@media (max-width: 900px) {
+  .frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    display: none;
+  }
+}
+@media (max-width: 550px) {
+  .heading {
+    padding: 18px 14px;
+  }
+  .heading h2 {
+    font-size: 1.35rem;
+  }
+  .eyebrow {
+    font-size: 0.58rem;
+  }
+  .toolbar {
+    padding: 12px 12px 0;
+    gap: 8px;
+  }
+  .toolbar button {
+    font-size: 0.74rem;
+    padding: 9px;
+  }
+  .message,
+  .instructions {
+    padding-inline: 14px;
+  }
+  .journal ul {
+    grid-template-columns: 1fr;
+  }
+}

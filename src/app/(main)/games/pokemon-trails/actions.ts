@@ -7,7 +7,23 @@ import { PokemonRepository } from '@/lib/aws/repositories/pokemon.repository';
 import { UserRepository } from '@/lib/aws/repositories/user.repository';
 import { generateQuestContent } from '@/lib/groq/quest-generator';
 import { QUEST_STAGES } from '@/domains/typing/quest';
-import { encounterPool, isPokemonFamily, replayTrail, STARTERS } from '@/domains/typing/pokemon';
+import {
+  encounterPool,
+  isPokemonFamily,
+  pokemonForm,
+  replayTrail,
+  STARTERS,
+} from '@/domains/typing/pokemon';
+import type { PokemonCollection, PokemonFamily } from '@/domains/typing/pokemon';
+import {
+  chooseWorldOpponent,
+  initialTrailWorld,
+  inspectTrailWorld,
+  isTrailDirection,
+  LEGENDARIES,
+  walkTrailWorld,
+  WORLD_AREAS,
+} from '@/domains/typing/pokemon-world';
 import { TypingEvaluator } from '@/domains/typing/evaluator';
 
 async function learner() {
@@ -21,7 +37,7 @@ async function learner() {
 export async function chooseTrailStarter(value: unknown) {
   const { user } = await learner();
   if (!isPokemonFamily(value) || !STARTERS.includes(value))
-    throw new Error('Choose one of the three starters.');
+    throw new Error('Choose one of the six starters.');
   return PokemonRepository.chooseStarter(user.id, value);
 }
 export async function changeTrailPartner(value: unknown) {
@@ -44,22 +60,81 @@ export async function prepareTrailEncounter(guardian = false) {
   }
   if (guardian && collection.wins < 3)
     throw new Error('Win three encounters before meeting the guardian.');
-  const dna = await UserRepository.getTypingDNA(user.id).catch(() => null);
-  const content = await generateQuestContent(QUEST_STAGES[access.belt], dna?.weak_keys ?? {}, {
+  const pool = encounterPool(access.belt, collection.guardian);
+  const opponent = guardian ? 'pidgey' : pool[randomInt(pool.length)];
+  const active = await newEncounter(user.id, access.belt, collection, opponent, guardian);
+  return PokemonRepository.replace(user.id, collection, { ...collection, active });
+}
+async function newEncounter(
+  userId: string,
+  belt: number,
+  collection: PokemonCollection,
+  opponent: PokemonFamily,
+  guardian = false,
+  area = 'Meadow Trail',
+) {
+  const dna = await UserRepository.getTypingDNA(userId).catch(() => null);
+  const content = await generateQuestContent(QUEST_STAGES[belt], dna?.weak_keys ?? {}, {
     scroll: false,
   });
-  const pool = encounterPool(access.belt, collection.guardian);
-  const active = {
+  return {
     id: randomUUID(),
-    opponent: guardian ? ('pidgey' as const) : pool[randomInt(pool.length)],
+    opponent,
     guardian,
     tutorial: collection.wins === 0,
     words: content.words,
     createdAt: new Date().toISOString(),
-    belt: access.belt,
-    rulesVersion: 2 as const,
+    belt,
+    rulesVersion: 3 as const,
+    partner: pokemonForm(collection.partner, collection.caught[collection.partner] ?? 0),
+    seed: randomInt(0x7fffffff),
+    legendary: LEGENDARIES.includes(opponent),
+    area,
   };
-  return PokemonRepository.replace(user.id, collection, { ...collection, active });
+}
+/** Batch movement, not client-supplied coordinates, catches, loot, or species. */
+export async function travelTrailWorld(
+  directions: unknown,
+  expectedSteps: unknown,
+  interact: unknown = false,
+) {
+  const { user, access } = await learner();
+  if (
+    !Array.isArray(directions) ||
+    directions.length > 24 ||
+    !directions.every(isTrailDirection) ||
+    !Number.isSafeInteger(expectedSteps) ||
+    typeof interact !== 'boolean'
+  )
+    throw new Error('Invalid trail movement.');
+  const collection = await PokemonRepository.get(user.id);
+  if (!collection) throw new Error('Choose a starter first.');
+  if (collection.active) throw new Error('Finish or leave your encounter before walking.');
+  const start = collection.world ?? initialTrailWorld();
+  if (start.steps !== expectedSteps)
+    throw new Error('Your trail changed in another tab. Reload to restore your saved position.');
+  const walked = walkTrailWorld(start, directions);
+  const inspected =
+    !walked.trigger && interact
+      ? inspectTrailWorld(walked.world, collection.wins)
+      : { world: walked.world, message: 'Trail saved.' };
+  const trigger = walked.trigger ?? ('trigger' in inspected ? inspected.trigger : undefined);
+  const active = trigger
+    ? await newEncounter(
+        user.id,
+        access.belt,
+        collection,
+        chooseWorldOpponent(inspected.world, trigger, collection.guardian, collection.caught),
+        false,
+        WORLD_AREAS[trigger.area].name,
+      )
+    : undefined;
+  const next = await PokemonRepository.replace(user.id, collection, {
+    ...collection,
+    world: inspected.world,
+    ...(active ? { active } : {}),
+  });
+  return { collection: next, message: inspected.message };
 }
 export async function leaveTrailEncounter(encounterId: unknown) {
   const { user } = await learner();

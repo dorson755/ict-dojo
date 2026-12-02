@@ -1,17 +1,45 @@
 # Pokémon Typing Trails
 
-`/games/pokemon-trails` is a single-player Meadow Trail with three starters,
-a Pidgeotto guardian after three wins, and all 151 Kanto species across 82
-collection lines. Defeating the guardian makes the other starters available as
-meadow encounters. Wild families unlock cumulatively with typing belts:
-White starts with Caterpie, Weedle, Pidgey, Rattata, and Spearow; Black makes the
-five legendary/mythical species available. Every species is reachable by catching
-and training. Eevee, Vaporeon, Jolteon, and Flareon are separate catches rather
-than an artificial linear evolution chain. The field guide is a numbered,
-paginated Pokédex with name search, discovered-only filtering, and selected-entry
-details. Undiscovered names and evolution stages stay masked until discovered.
-More habitats,
-multiplayer, trading, type effectiveness, and equipment are not implemented.
+`/games/pokemon-trails` is a single-player, top-down browser RPG with a connected
+36×24-tile world, six Kanto/Johto starters, and all 251 Generation I/II species.
+It stays on the existing React/Next.js stack; there is no Unity dependency.
+The Pidgeotto guardian still unlocks after three wins. Its badge makes all six
+starter families available as wild catches.
+
+The numbered, 20-entry-page Pokédex supports name search, region selection,
+discovered-only filtering, and partner selection. Undiscovered names and evolution
+stages stay masked. Eevee's branches, baby Pokémon, and Johto evolutions of Kanto
+families are separate catches. In particular, existing Kanto training milestones
+do not change when Crobat, Steelix, Scizor, or other Johto species are added.
+Multiplayer, trading, a full campaign, equipment, and traditional move-selection
+battles are not implemented.
+
+## Exploration and discoveries
+
+- Focus the map and use WASD or arrow keys; native direction buttons are also
+  available. E/Enter or the examine button inspects an adjacent discovery or shrine.
+  Tab exits the map. Input belongs to the map, not a global key listener.
+- Sunlit Meadow, Whispering Grove, Silverwater Coast, and Emberfall Ruins have
+  distinct encounter pools. Paths are safe; trees, water, and the camp cabin block
+  movement. The camera follows the trainer and clamps to the world bounds.
+- Any non-legendary family can be found in its habitat at any typing belt
+  (starters require the badge). Belt changes the words, not overworld access.
+  The optional quick practice button retains cumulative belt-based encounter pools.
+- After at least six steps since the last encounter, each tall-grass step has a
+  seeded 16% encounter roll. A triggered wild encounter has a separate 0.5% roll
+  for one of the eleven Kanto/Johto legendary or mythical families, at every belt.
+  Neither roll is time-based.
+- Six permanent journal discoveries include three relics. Find those three relics
+  and win five encounters to awaken the Forest, Tidal, and Rainbow shrines.
+  Each shrine has its own legendary pool and prefers families not already caught.
+  Shrines can be revisited after a failed catch; no collectible is consumed.
+  Legendary opponents are capturable, unlike the meadow badge guardian.
+- Short walks save after 900 ms idle, with a maximum of 24 queued directions.
+  Encounter triggers and interactions flush immediately. Walking pauses while a
+  save is in progress, an encounter is active, the journal is open, or a save
+  needs retrying. A failed save retains the pending path. Unload warns when a path
+  is unsaved. Reload restores the last acknowledged server position and discoveries.
+  Returning from a battle keeps that position. Finds do not award platform XP.
 
 ## Learning and gameplay
 
@@ -19,16 +47,25 @@ multiplayer, trading, type effectiveness, and equipment are not implemented.
   and weak keys through the existing words-only, validated 24-hour AI cache.
   No per-turn AI calls, generated dialogue, or additional model dependencies.
 - Two words (including their separating space) power an attack. Typos do not
-  advance the cursor. Clean turns earn extra damage and three consecutive clean
-  turns power a focus move. Two one-word guards per encounter recover health
+  advance the cursor. Three consecutive clean turns power a focus move.
+  Two one-word guards per encounter recover health
   and reduce incoming damage. The tutorial opponent deals no damage.
-- New encounters use `rulesVersion: 2`: mistakes queue one counterattack at the
+- New encounters use `rulesVersion: 3`, with server-snapshotted partner species
+  and a random seed. Per-turn hit chance is the square of prompt accuracy:
+  100% typing guarantees a hit, 90% gives 81%, and 50% gives 25%. A miss does not
+  erase typed letters. Typed moves rotate through seeded, varied attacks including
+  secondary-type coverage and a neutral Struggle so immunities cannot soft-lock
+  a battle. Damage includes modern single/dual-type effectiveness, a 1.2× same-type
+  bonus, an 85–100% roll, a 1/16 chance of a 1.5× critical hit, and focus bonuses.
+  These are simplified teaching-game rules, not a full mainline Pokémon simulator.
+- Mistakes queue one counterattack at the
   end of the typing turn, never mid-word. Each mistake adds 6 HP of response
-  (9 for guardians), capped at three mistakes: 18/27 HP. Clean turns avoid the
+  (9 for guardians), capped at three mistakes before type effectiveness. Clean turns avoid the
   response. Guard recovers up to 10 HP before taking a quarter of the queued
   damage, rounded up. Defeated opponents and capture prompts cannot counterattack.
-  Encounters without a rules version retain the original 12/18 HP response,
-  preserving client/server replay compatibility for already-active encounters.
+  Already-active version-2 encounters retain their original 18/27 HP caps and
+  fixed outgoing damage. Encounters without a rules version retain the original
+  12/18 HP response. Neither legacy format is converted during a deployment.
 - No countdown or speed-based damage. The input pauses its practice clock on
   blur; hidden pages blur the input. WPM measures focused typing time.
 - A wild win leads to a three-word capture packet requiring 90% accuracy, with
@@ -46,7 +83,17 @@ multiplayer, trading, type effectiveness, and equipment are not implemented.
 
 `PK=USER#<authenticated-user>`, `SK=POKEMON#COLLECTION` stores a bounded collection,
 optimistic version, daily reward count, partner, guardian status, and at most one
-active encounter. The server chooses the encounter ID, opponent, words, and belt.
+active encounter. An optional `world` field adds the schema, position, facing,
+step count, deterministic world seed, last encounter step, and discovery IDs.
+Old collections default to camp without modifying caught Pokémon or training.
+The server chooses the encounter ID, opponent, words, belt, combat seed, and partner
+snapshot. World actions accept at most 24 direction names, the acknowledged step
+count, and an interaction flag. They recompute collisions, encounter triggers,
+nearby items, shrine prerequisites, and opponents; never accept client coordinates,
+loot IDs, or selected species. Step checks reject stale paths, and version-checked
+repository writes protect against concurrent tabs. If a movement response is lost
+after commit, a stale-step error asks the learner to reload rather than applying
+the path twice.
 Client input contains only raw characters/guard commands and relative timestamps.
 The server bounds the replay to 2,500 inputs, validates timing against server
 elapsed time, recomputes the battle and capture outcome, then runs TypingEvaluator.
@@ -76,9 +123,11 @@ are available to the existing recommendation flow.
 ## Assets and accessibility
 
 See `public/pokemon-trails/ASSET-CREDITS.md` for source URLs and the owner's reported
-clearance. Downloaded assets comprise 755 sprites/icons (about 9.2 MB total),
+clearance. Downloaded assets comprise 1,255 sprites/icons (15,667,294 bytes total),
 with source URLs and hashes in the manifest. No hotlinking, external game scripts,
-game music, or fonts. Meadow SVG is original.
+game music, or fonts. The meadow illustration, trainer, and SVG world tiles are
+original; no Nintendo map or trainer tiles are bundled. Recheck the owner's
+retained clearance for the expanded Johto roster; this feature grants no rights.
 
 Native `picture` selects static sprites for reduced-motion preferences. Visible
 typing labels, native buttons, focus outlines, text HP values, status messages,
@@ -110,3 +159,15 @@ Run `npx jest --runInBand`, `npx tsc --noEmit`, changed-file ESLint, and
 `npm run build`. Tests cover battle/capture/guard rules, replay rejection, partner
 ownership, student authorization, encounter reuse, idempotent receipts, lost
 responses, and atomic transaction conflicts.
+
+### Integration map
+
+| Contract | Implementation |
+| --- | --- |
+| Framework/build | Next.js 16.4.3, React 19.2.8; `npm run dev`, `npm run build` |
+| World lifecycle/input | `WorldExplorer.tsx`: map-local key events, ref-backed pending path, idle-save timeout cleanup, unload warning |
+| World state/collisions | `pokemon-world.ts`: `walkTrailWorld`, `inspectTrailWorld`, `chooseWorldOpponent`; shared client preview/server rules |
+| Content IDs/assets | `pokemon.ts`, `pokemon-johto.ts`: stable families/species and national order; `public/pokemon-trails/manifest.json` |
+| Combat/replay | `pokemon-combat.ts` plus `applyTrailInput`/`replayTrail` in `pokemon.ts`; seeded state, no animation-driven outcomes |
+| Persistence | `travelTrailWorld` in `actions.ts`; existing `PokemonRepository.replace` optimistic writes and `finish` atomic reward transaction |
+| Browser QA | Isolated, gitignored fixture with actual `TrailsClient`/`WorldExplorer` and in-memory actions; never live student writes |

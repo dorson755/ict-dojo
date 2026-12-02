@@ -6,6 +6,7 @@ import {
   isPokemonFamily,
   POKEMON_INFO,
   POKEMON_LINES,
+  POKEMON_DEX,
   pokemonForm,
   pokemonName,
   replayTrail,
@@ -139,11 +140,13 @@ it('safely checks family names and evolves only at training milestones', () => {
   expect(pokemonForm('bulbasaur', 4)).toBe('ivysaur');
   expect(pokemonForm('bulbasaur', 9)).toBe('venusaur');
 });
-it('covers exactly 151 unique Kanto species, with complete family descriptions', () => {
+it('covers exactly 251 unique Kanto and Johto species, with complete family descriptions', () => {
   const species = Object.values(POKEMON_LINES).flat();
-  expect(species).toHaveLength(151);
-  expect(new Set(species).size).toBe(151);
-  expect(Object.keys(POKEMON_LINES)).toHaveLength(82);
+  expect(species).toHaveLength(251);
+  expect(new Set(species).size).toBe(251);
+  expect(POKEMON_DEX.slice(150, 153)).toEqual(['mew', 'chikorita', 'bayleef']);
+  expect(POKEMON_DEX[196]).toBe('umbreon');
+  expect(POKEMON_DEX.slice(248)).toEqual(['lugia', 'hooh', 'celebi']);
   for (const family of Object.keys(POKEMON_LINES)) {
     expect(isPokemonFamily(family)).toBe(true);
     if (!isPokemonFamily(family)) throw new Error('Invalid family');
@@ -179,7 +182,19 @@ it('keeps every form reachable through catching and training', () => {
   }
 });
 it('unlocks wider pools by belt and reserves starters for the badge', () => {
-  expect(encounterPool(0)).toEqual(['caterpie', 'weedle', 'pidgey', 'rattata', 'spearow']);
+  expect(encounterPool(0)).toEqual([
+    'caterpie',
+    'weedle',
+    'pidgey',
+    'rattata',
+    'spearow',
+    'sentret',
+    'hoothoot',
+    'ledyba',
+    'spinarak',
+    'hoppip',
+    'sunkern',
+  ]);
   for (let belt = 0; belt < 8; belt++) {
     const pool = encounterPool(belt);
     for (const starter of STARTERS) {

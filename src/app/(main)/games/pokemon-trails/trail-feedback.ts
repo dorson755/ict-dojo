@@ -27,11 +27,14 @@ export function trailFeedback(
       damage,
       counter:
         next.opponentHp > 0
-          ? trailCounterDamage(
-              encounter,
-              previous.promptAttempts + 1 - previous.prompt.length,
-              previous.guarding,
-            )
+          ? encounter.rulesVersion === 3
+            ? (next.lastCounter?.damage ?? 0)
+            : trailCounterDamage(
+                encounter,
+                previous.promptAttempts + 1 - previous.prompt.length,
+                previous.guarding,
+                previous.turns,
+              )
           : 0,
     };
   }

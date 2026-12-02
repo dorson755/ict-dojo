@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { POKEMON_LINES } from '../pokemon';
 
-it('bundles all five verified sprite variants for every Kanto species', () => {
+it('bundles all five verified sprite variants for all 251 Kanto and Johto species', () => {
   const root = path.join(process.cwd(), 'public/pokemon-trails');
   const manifest: { file: string; source: string; bytes: number; sha256: string }[] = JSON.parse(
     readFileSync(path.join(root, 'manifest.json'), 'utf8'),
@@ -15,7 +15,7 @@ it('bundles all five verified sprite variants for every Kanto species', () => {
         (variant) => `${variant}/${species}.${variant.startsWith('animated') ? 'gif' : 'png'}`,
       ),
     );
-  expect(manifest).toHaveLength(755);
+  expect(manifest).toHaveLength(1255);
   expect(new Set(manifest.map((entry) => entry.file))).toEqual(new Set(expected));
   for (const entry of manifest) {
     const bytes = readFileSync(path.join(root, entry.file));

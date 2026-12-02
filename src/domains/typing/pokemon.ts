@@ -1,8 +1,17 @@
 import type { KeystrokeEvent } from './types';
+import { JOHTO_INFO, JOHTO_LINES } from './pokemon-johto';
+import {
+  resolveTrailAttack,
+  SPECIES_TYPE_OVERRIDES,
+  trailMove,
+  typeEffectiveness,
+} from './pokemon-combat';
+import type { PokemonType, TrailAttack } from './pokemon-combat';
+import type { TrailWorld } from './pokemon-world';
 
 // All 151 Kanto species, grouped by evolution family (Pokédex order).
 // Single-stage and branched families (Eevee's evolutions stand alone) have one-entry lines.
-export const POKEMON_LINES = {
+const KANTO_LINES = {
   bulbasaur: ['bulbasaur', 'ivysaur', 'venusaur'],
   charmander: ['charmander', 'charmeleon', 'charizard'],
   squirtle: ['squirtle', 'wartortle', 'blastoise'],
@@ -86,13 +95,26 @@ export const POKEMON_LINES = {
   mewtwo: ['mewtwo'],
   mew: ['mew'],
 } as const;
+export const POKEMON_LINES = { ...KANTO_LINES, ...JOHTO_LINES } as const;
+export const POKEMON_DEX = [
+  ...Object.values(KANTO_LINES).flat(),
+  ...Object.values(JOHTO_LINES).flat(),
+];
 export type PokemonFamily = keyof typeof POKEMON_LINES;
 export type PokemonSpecies = (typeof POKEMON_LINES)[PokemonFamily][number];
-export const STARTERS: PokemonFamily[] = ['bulbasaur', 'charmander', 'squirtle'];
+export const STARTERS: PokemonFamily[] = [
+  'bulbasaur',
+  'charmander',
+  'squirtle',
+  'chikorita',
+  'cyndaquil',
+  'totodile',
+];
 export const POKEMON_INFO: Record<
   PokemonFamily,
   { name: string; type: string; move: string; description: string }
 > = {
+  ...JOHTO_INFO,
   bulbasaur: {
     name: 'Bulbasaur',
     type: 'Grass',
@@ -592,9 +614,18 @@ const SPECIES_NAMES: Record<string, string> = {
   nidoranm: 'Nidoran♂',
   farfetchd: "Farfetch'd",
   mrmime: 'Mr. Mime',
+  hooh: 'Ho-Oh',
 };
 export function pokemonName(species: string): string {
   return SPECIES_NAMES[species] ?? species.charAt(0).toUpperCase() + species.slice(1);
+}
+export function pokemonTypes(species: PokemonSpecies): readonly PokemonType[] {
+  const override = SPECIES_TYPE_OVERRIDES[species];
+  if (override) return override;
+  const family = (Object.keys(POKEMON_LINES) as PokemonFamily[]).find((key) =>
+    (POKEMON_LINES[key] as readonly string[]).includes(species),
+  )!;
+  return [POKEMON_INFO[family].type as PokemonType];
 }
 // Three-stage families evolve at 4 and 9 trainings; two-stage at 6; singles never evolve.
 export function pokemonForm(family: PokemonFamily, training: number): PokemonSpecies {
@@ -697,9 +728,62 @@ const ENCOUNTER_TIERS: PokemonFamily[][] = [
   ['vaporeon', 'jolteon', 'flareon', 'dratini'],
   ['articuno', 'zapdos', 'moltres', 'mewtwo', 'mew'],
 ];
+// Johto opens alongside Kanto, without changing any existing evolution milestones.
+const JOHTO_TIERS: PokemonFamily[][] = [
+  ['sentret', 'hoothoot', 'ledyba', 'spinarak', 'hoppip', 'sunkern'],
+  ['chinchou', 'pichu', 'cleffa', 'igglybuff', 'togepi', 'mareep', 'marill', 'wooper'],
+  ['natu', 'aipom', 'yanma', 'pineco', 'snubbull', 'teddiursa', 'phanpy'],
+  [
+    'crobat',
+    'bellossom',
+    'sudowoodo',
+    'politoed',
+    'murkrow',
+    'slowking',
+    'misdreavus',
+    'unown',
+    'wobbuffet',
+    'girafarig',
+    'dunsparce',
+    'gligar',
+    'qwilfish',
+    'shuckle',
+    'slugma',
+    'swinub',
+    'corsola',
+    'remoraid',
+    'delibird',
+    'mantine',
+    'houndour',
+  ],
+  [
+    'steelix',
+    'scizor',
+    'heracross',
+    'sneasel',
+    'skarmory',
+    'kingdra',
+    'porygon2',
+    'stantler',
+    'smeargle',
+    'tyrogue',
+    'hitmontop',
+    'smoochum',
+    'elekid',
+    'magby',
+    'miltank',
+    'blissey',
+  ],
+  ['espeon', 'umbreon'],
+  ['larvitar'],
+  ['raikou', 'entei', 'suicune', 'lugia', 'hooh', 'celebi'],
+];
 export function encounterPool(belt: number, guardian = false): PokemonFamily[] {
   const tier = Math.max(0, Math.min(ENCOUNTER_TIERS.length - 1, Math.floor(belt)));
-  const pool = ENCOUNTER_TIERS.slice(0, tier + 1).flat();
+  const pool = [
+    ...ENCOUNTER_TIERS.slice(0, tier + 1).flat(),
+    ...JOHTO_TIERS.slice(0, tier + 1).flat(),
+  ];
   return guardian ? [...pool, ...STARTERS] : pool;
 }
 export function isPokemonFamily(value: unknown): value is PokemonFamily {
@@ -715,6 +799,7 @@ export interface PokemonCollection {
   rewardsToday: number;
   active?: PokemonEncounter;
   lastEncounter?: Pick<PokemonEncounter, 'id' | 'createdAt'>;
+  world?: TrailWorld;
 }
 export interface PokemonEncounter {
   id: string;
@@ -724,7 +809,11 @@ export interface PokemonEncounter {
   words: string[];
   createdAt: string;
   belt: number;
-  rulesVersion?: 2;
+  rulesVersion?: 2 | 3;
+  partner?: PokemonSpecies;
+  seed?: number;
+  area?: string;
+  legendary?: boolean;
 }
 export type TrailInput = { kind: 'key'; key: string; at: number } | { kind: 'guard'; at: number };
 export type TrailPhase = 'battle' | 'capture' | 'caught' | 'escaped' | 'lost';
@@ -746,6 +835,8 @@ export interface TrailBattle {
   wordOffset: number;
   passage: string;
   keystrokes: KeystrokeEvent[];
+  lastAttack?: TrailAttack;
+  lastCounter?: { move: string; type: string; damage: number };
 }
 export function trailFinished(state: TrailBattle): boolean {
   return ['caught', 'escaped', 'lost'].includes(state.phase);
@@ -755,15 +846,25 @@ export function trailCounterDamage(
   encounter: PokemonEncounter,
   mistakes: number,
   guarding = false,
+  turn = 0,
 ): number {
   if (encounter.tutorial) return 0;
   const response =
-    encounter.rulesVersion === 2
+    encounter.rulesVersion === 2 || encounter.rulesVersion === 3
       ? (encounter.guardian ? 9 : 6) * Math.min(3, Math.max(0, mistakes))
       : encounter.guardian
         ? 18
         : 12;
-  return guarding ? Math.ceil(response / 4) : response;
+  let damage = response;
+  if (encounter.rulesVersion === 3 && encounter.partner) {
+    const move = trailMove(
+      pokemonTypes(encounter.guardian ? 'pidgeotto' : encounter.opponent),
+      (encounter.seed ?? 0) ^ 0x5bd1e995,
+      turn,
+    );
+    damage = Math.round(response * typeEffectiveness(move.type, pokemonTypes(encounter.partner)));
+  }
+  return guarding ? Math.ceil(damage / 4) : damage;
 }
 function nextPrompt(state: TrailBattle, encounter: PokemonEncounter, count: number): TrailBattle {
   const prompt = Array.from(
@@ -783,7 +884,7 @@ function nextPrompt(state: TrailBattle, encounter: PokemonEncounter, count: numb
 export function createTrailBattle(encounter: PokemonEncounter): TrailBattle {
   if (encounter.words.length < 16 || encounter.words.some((word) => !/^[a-z]{3,9}$/.test(word)))
     throw new Error('This encounter needs valid typing words.');
-  const hp = encounter.guardian ? 160 : encounter.tutorial ? 60 : 100;
+  const hp = encounter.guardian ? 160 : encounter.tutorial ? 60 : encounter.legendary ? 140 : 100;
   return nextPrompt(
     {
       phase: 'battle',
@@ -884,24 +985,50 @@ export function applyTrailInput(
     );
   }
   const combo = typed.clean && !typed.guarding ? state.combo + 1 : 0;
+  const attack =
+    encounter.rulesVersion === 3 && !typed.guarding
+      ? resolveTrailAttack(
+          pokemonTypes(encounter.partner ?? 'bulbasaur'),
+          pokemonTypes(encounter.guardian ? 'pidgeotto' : encounter.opponent),
+          encounter.seed ?? 0,
+          state.turns,
+          typed.prompt.length / typed.promptAttempts,
+          combo,
+        )
+      : undefined;
   const damage = typed.guarding
     ? 0
-    : 20 + (typed.clean ? 8 : 0) + (combo > 0 && combo % 3 === 0 ? 12 : 0);
+    : (attack?.damage ?? 20 + (typed.clean ? 8 : 0) + (combo > 0 && combo % 3 === 0 ? 12 : 0));
   const opponentHp = Math.max(0, typed.opponentHp - damage);
-  const turn = { ...typed, opponentHp, combo, turns: typed.turns + 1 };
+  const attackMessage = attack
+    ? `${pokemonName(encounter.partner ?? 'bulbasaur')} used ${attack.move.name}. ${
+        !attack.hit
+          ? 'It missed! Careful typing improves your aim.'
+          : attack.effectiveness === 0
+            ? 'This type has no effect. A different move is coming next.'
+            : `${attack.damage} damage!${attack.critical ? ' Critical hit!' : ''}${
+                attack.effectiveness > 1
+                  ? ' Super effective!'
+                  : attack.effectiveness < 1
+                    ? ' Not very effective.'
+                    : ''
+              }`
+      }`
+    : '';
+  const turn = { ...typed, opponentHp, combo, turns: typed.turns + 1, lastAttack: attack };
   if (!opponentHp) {
     if (encounter.guardian)
       return {
         ...turn,
         phase: 'escaped',
-        message: 'Meadow guardian defeated! The trail is yours to explore.',
+        message: `${attackMessage ? attackMessage + ' ' : ''}Meadow guardian defeated! The trail is yours to explore.`,
       };
     return nextPrompt(
       {
         ...turn,
         phase: 'capture',
         captureTries: 1,
-        message: 'Ready to befriend? Type these three words with at least 90% accuracy.',
+        message: `${attackMessage ? attackMessage + ' ' : ''}Ready to befriend? Type these three words with at least 90% accuracy.`,
       },
       encounter,
       3,
@@ -911,6 +1038,7 @@ export function applyTrailInput(
     encounter,
     typed.promptAttempts - typed.cursor,
     typed.guarding,
+    state.turns,
   );
   const playerHp = Math.max(0, Math.min(100, turn.playerHp + (typed.guarding ? 10 : 0)) - response);
   const resolved = {
@@ -925,6 +1053,19 @@ export function applyTrailInput(
           ? 'Clean hit! Accuracy powered up your move.'
           : 'Your move landed. A clean turn will make it stronger.',
   };
+  if (encounter.rulesVersion === 3) {
+    const move = trailMove(
+      pokemonTypes(encounter.guardian ? 'pidgeotto' : encounter.opponent),
+      (encounter.seed ?? 0) ^ 0x5bd1e995,
+      state.turns,
+    );
+    Object.assign(resolved, {
+      lastCounter: { move: move.name, type: move.type, damage: response },
+      message: typed.guarding
+        ? `Guard held. Recovered health; ${response} HP counterattack.`
+        : `${attackMessage} ${response ? `The opponent used ${move.name} for ${response} HP.` : 'Clean turn: no counterattack.'}`,
+    });
+  }
   if (encounter.rulesVersion === 2 && !encounter.tutorial && !typed.guarding) {
     resolved.message += response
       ? ` The opponent counterattacked for ${response} HP.`

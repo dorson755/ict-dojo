@@ -8,8 +8,10 @@ import {
   isPokemonFamily,
   POKEMON_INFO,
   POKEMON_LINES,
+  POKEMON_DEX,
   pokemonForm,
   pokemonName,
+  pokemonTypes,
   STARTERS,
   trainingToEvolve,
   trailFinished,
@@ -30,7 +32,10 @@ import {
   finishTrailEncounter,
   leaveTrailEncounter,
   prepareTrailEncounter,
+  travelTrailWorld,
 } from './actions';
+import WorldExplorer from './WorldExplorer';
+import { attackHitChance, trailMove } from '@/domains/typing/pokemon-combat';
 import styles from './trails.module.css';
 import { trailElement, trailFeedback } from './trail-feedback';
 import type { TrailFeedback } from './trail-feedback';
@@ -83,7 +88,8 @@ const POKEDEX_ENTRIES = (
   .flatMap(([family, line]) =>
     line.map((species, evolutionIndex) => ({ family, species, evolutionIndex })),
   )
-  .map((entry, index) => ({ ...entry, dexNumber: index + 1 }));
+  .map((entry) => ({ ...entry, dexNumber: POKEMON_DEX.indexOf(entry.species) + 1 }))
+  .sort((a, b) => a.dexNumber - b.dexNumber);
 const POKEDEX_PAGE_SIZE = 20;
 
 export default function TrailsClient({
@@ -108,6 +114,7 @@ export default function TrailsClient({
   const [musicUnavailable, setMusicUnavailable] = useState(false);
   const [guideSearch, setGuideSearch] = useState('');
   const [guideOwned, setGuideOwned] = useState(false);
+  const [guideRegion, setGuideRegion] = useState('all');
   const [guidePage, setGuidePage] = useState(0);
   const [selectedGuideSpecies, setSelectedGuideSpecies] = useState<PokemonSpecies | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -128,6 +135,10 @@ export default function TrailsClient({
     const discovered = evolutionIndex <= stage;
     return (
       (!guideOwned || discovered) &&
+      (guideRegion === 'all' ||
+        (guideRegion === 'kanto'
+          ? POKEMON_DEX.indexOf(species) < 151
+          : POKEMON_DEX.indexOf(species) >= 151)) &&
       pokemonName(species).toLowerCase().includes(guideSearch.trim().toLowerCase())
     );
   });
@@ -162,6 +173,13 @@ export default function TrailsClient({
   const selectedGuideRemaining = selectedGuideEntry
     ? trainingToEvolve(selectedGuideEntry.family, selectedGuideCount ?? 0)
     : null;
+  const nextMove =
+    encounter?.rulesVersion === 3 && battle
+      ? trailMove(pokemonTypes(encounter.partner ?? form), encounter.seed ?? 0, battle.turns)
+      : null;
+  const projectedAccuracy = battle
+    ? battle.prompt.length / (battle.promptAttempts + battle.prompt.length - battle.cursor)
+    : 1;
 
   function pauseClock() {
     if (clock.current.start !== null) {
@@ -266,18 +284,42 @@ export default function TrailsClient({
     try {
       const next = await prepareTrailEncounter(guardian);
       if (!next.active) throw new Error('No encounter.');
-      setCollection(next);
-      setEncounter(next.active);
-      const initial = createTrailBattle(next.active);
-      current.current = initial;
-      setBattle(initial);
-      inputs.current = [];
-      clock.current = { elapsed: 0, start: null };
-      setLeaving(false);
+      beginEncounter(next);
     } catch {
       setError(
         'The encounter could not start. If an old encounter expired, leave it below and try again.',
       );
+    } finally {
+      setBusy(false);
+    }
+  }
+  function beginEncounter(next: PokemonCollection) {
+    if (!next.active) return;
+    audio.current?.stop();
+    audio.current?.setMusicActive(false);
+    setFeedback(null);
+    setReceipt(null);
+    setCollection(next);
+    setEncounter(next.active);
+    const initial = createTrailBattle(next.active);
+    current.current = initial;
+    setBattle(initial);
+    inputs.current = [];
+    clock.current = { elapsed: 0, start: null };
+    setLeaving(false);
+  }
+  async function travel(
+    directions: Parameters<typeof travelTrailWorld>[0],
+    expectedSteps: number,
+    interact: boolean,
+  ) {
+    setBusy(true);
+    setError('');
+    try {
+      const result = await travelTrailWorld(directions, expectedSteps, interact);
+      setCollection(result.collection);
+      if (result.collection.active) beginEncounter(result.collection);
+      return result;
     } finally {
       setBusy(false);
     }
@@ -319,7 +361,10 @@ export default function TrailsClient({
       inputs.current = [...inputs.current, event];
       const reaction = trailFeedback(previous, next, encounter);
       if (reaction) {
-        audio.current?.play(reaction, element);
+        audio.current?.play(
+          reaction,
+          next.lastAttack ? trailElement(next.lastAttack.move.type) : element,
+        );
         if (reaction.cue !== 'word' && reaction.cue !== 'mistake')
           setFeedback({ ...reaction, id: ++feedbackId.current });
       }
@@ -450,7 +495,7 @@ export default function TrailsClient({
               Pokémon, and fill your field guide.
             </p>
             <p className={styles.quiet}>
-              All three are equally good choices. There is no time limit, and your first battle is a
+              All six are equally good choices. There is no time limit, and your first battle is a
               gentle introduction.
             </p>
           </div>
@@ -484,12 +529,18 @@ export default function TrailsClient({
                   : encounter.tutorial
                     ? 'Your first encounter'
                     : 'A wild encounter'}
-                <span>Meadow Trail</span>
+                <span>
+                  {encounter.area ?? 'Meadow Trail'}
+                  {encounter.legendary ? ' · Legendary' : ''}
+                </span>
               </div>
               <div className={styles.opponentStatus}>
                 <strong>
                   {encounter.guardian ? 'Pidgeotto' : POKEMON_INFO[encounter.opponent].name}
                 </strong>
+                <span className={styles.battleTypes}>
+                  {pokemonTypes(encounter.guardian ? 'pidgeotto' : encounter.opponent).join(' / ')}
+                </span>
                 <div className={styles.hpLabel}>
                   HP{' '}
                   <span>
@@ -511,7 +562,7 @@ export default function TrailsClient({
               </div>
               <div
                 key={`opponent-${feedback?.id ?? 0}`}
-                className={`${styles.opponent} ${feedback?.cue === 'attack' ? styles.opponentHit : ''} ${feedback?.counter ? styles.counterLunge : ''} ${battle.phase === 'caught' ? styles.captured : ''}`}
+                className={`${styles.opponent} ${feedback?.cue === 'attack' && feedback.damage > 0 ? styles.opponentHit : ''} ${feedback?.counter ? styles.counterLunge : ''} ${battle.phase === 'caught' ? styles.captured : ''}`}
               >
                 <Sprite
                   species={encounter.guardian ? 'pidgeotto' : pokemonForm(encounter.opponent, 0)}
@@ -534,7 +585,13 @@ export default function TrailsClient({
                   {feedback.cue === 'attack' && (
                     <>
                       <span className={`${styles.projectile} ${styles[element]}`} />
-                      <span className={styles.outgoingDamage}>−{feedback.damage}</span>
+                      <span className={styles.outgoingDamage}>
+                        {feedback.damage
+                          ? `−${feedback.damage}`
+                          : battle.lastAttack?.hit
+                            ? 'No effect'
+                            : 'Miss'}
+                      </span>
                     </>
                   )}
                   {(battle.guarding || feedback.cue === 'guard') && (
@@ -562,6 +619,9 @@ export default function TrailsClient({
                 <strong>
                   {pokemonName(form)} <span>Lv. {Math.min(10, training + 1)}</span>
                 </strong>
+                <span className={styles.battleTypes}>
+                  {pokemonTypes(encounter.partner ?? form).join(' / ')}
+                </span>
                 <div className={styles.hpLabel}>
                   HP <span>{battle.playerHp} / 100</span>
                   <div
@@ -606,10 +666,10 @@ export default function TrailsClient({
                       <span>
                         {encounter.tutorial
                           ? 'Practice only: no damage'
-                          : encounter.rulesVersion !== 2
+                          : encounter.rulesVersion !== 2 && encounter.rulesVersion !== 3
                             ? 'Original encounter: opponent responds each turn'
                             : battle.promptAttempts > battle.cursor
-                              ? `${trailCounterDamage(encounter, battle.promptAttempts - battle.cursor, battle.guarding)} HP response when this turn ends`
+                              ? `${trailCounterDamage(encounter, battle.promptAttempts - battle.cursor, battle.guarding, battle.turns)} HP response when this turn ends`
                               : 'Clean turn: no counterattack'}
                       </span>
                     </div>
@@ -620,12 +680,14 @@ export default function TrailsClient({
                         ? 'Capture challenge'
                         : battle.guarding
                           ? 'Guard'
-                          : POKEMON_INFO[partner].move}
+                          : (nextMove?.name ?? POKEMON_INFO[partner].move)}
                     </strong>
                     <span>
                       {battle.phase === 'capture'
                         ? '90% accuracy to catch'
-                        : 'Accuracy gives your move more power'}
+                        : nextMove
+                          ? `${nextMove.type} · ${Math.round(attackHitChance(projectedAccuracy) * 100)}% hit chance · moves vary each turn`
+                          : 'Accuracy gives your move more power'}
                     </span>
                   </div>
                   <div className={styles.prompt} aria-hidden="true">
@@ -825,8 +887,9 @@ export default function TrailsClient({
               place to start.
             </h2>
             <p>
-              Complete the words to attack. Clean turns add power; every third clean turn gives a
-              focus move.
+              {encounter.rulesVersion === 3
+                ? 'Complete the words to attack. Clean typing guarantees a hit. Mistakes lower your aim. Every third clean turn adds focus power.'
+                : 'Complete the words to attack. Clean turns add power; every third clean turn gives a focus move.'}
             </p>
             <dl>
               <div>
@@ -847,24 +910,28 @@ export default function TrailsClient({
               never disappears if you lose.
             </p>
             <p className={styles.quiet}>
-              {encounter.rulesVersion === 2
-                ? 'Mistakes build one counterattack when your turn ends, capped after three mistakes. Clean turns avoid it. A defeated opponent cannot hit back.'
-                : 'This encounter keeps its original battle rules. Your next encounter will use mistake-driven counterattacks.'}
+              {encounter.rulesVersion === 3
+                ? 'Moves vary each turn. Types can amplify, resist, or block attacks; Struggle bypasses immunities. Critical hits and damage rolls add variety. Mistakes also charge a type-based counterattack; clean turns avoid it.'
+                : encounter.rulesVersion === 2
+                  ? 'Mistakes build one counterattack when your turn ends, capped after three mistakes. Clean turns avoid it. A defeated opponent cannot hit back.'
+                  : 'This encounter keeps its original battle rules. Your next encounter will use mistake-driven counterattacks.'}
             </p>
           </aside>
         </div>
       ) : (
         <>
-          <section className={styles.camp}>
+          <WorldExplorer
+            collection={collection}
+            disabled={busy || !!collection.active}
+            onTravel={travel}
+          />
+          <section className={`${styles.camp} ${styles.campCompact}`}>
             <div className={styles.campCopy}>
               <span className={styles.location}>Meadow Trail</span>
-              <h2>
-                A small trail.
-                <br />A big beginning.
-              </h2>
+              <h2>Your base camp.</h2>
               <p>
-                A river to follow, new friends to find. Your next encounter is just a few careful
-                words away.
+                Your partner is ready. Explore the world above, or jump into a quick typing
+                encounter.
               </p>
               <button
                 type="button"
@@ -925,10 +992,13 @@ export default function TrailsClient({
               <div className={styles.sectionHeading}>
                 <div>
                   <h2>Pokédex</h2>
-                  <p>Browse all 151 Kanto entries. Unknown forms stay hidden until discovered.</p>
+                  <p>
+                    Browse all 251 Kanto and Johto entries. Unknown forms stay hidden until
+                    discovered.
+                  </p>
                 </div>
-                <span aria-label={`${guideEntryCount} of 151 entries discovered`}>
-                  {guideEntryCount} / 151
+                <span aria-label={`${guideEntryCount} of 251 entries discovered`}>
+                  {guideEntryCount} / 251
                 </span>
               </div>
               <div className={styles.guideFilters}>
@@ -945,6 +1015,21 @@ export default function TrailsClient({
                     placeholder="Pokémon name"
                   />
                 </label>
+                <label>
+                  Region
+                  <select
+                    value={guideRegion}
+                    onChange={(event) => {
+                      setGuideRegion(event.target.value);
+                      setGuidePage(0);
+                      setSelectedGuideSpecies(null);
+                    }}
+                  >
+                    <option value="all">Kanto + Johto</option>
+                    <option value="kanto">Kanto · 001–151</option>
+                    <option value="johto">Johto · 152–251</option>
+                  </select>
+                </label>
                 <label className={styles.ownedFilter}>
                   <input
                     type="checkbox"
@@ -959,8 +1044,10 @@ export default function TrailsClient({
                 </label>
               </div>
               <p className={styles.quiet}>
-                New families appear as your typing belt grows. Legendary Pokémon unlock at Black
-                belt. Eevee and its three Kanto evolutions are separate wild catches.
+                Explore different habitats to find new families at any belt. Legendaries are very
+                rare in the grass, or await you at awakened shrines. Quick practice encounters still
+                follow your belt. Cross-generation evolutions, babies, and Eevee’s branches are
+                separate catches.
               </p>
               <div className={styles.pokedex}>
                 {guideEntries.length === 0 ? (

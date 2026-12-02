@@ -8,6 +8,7 @@ import type { PokemonCollection, PokemonEncounter } from '@/domains/typing/pokem
 import { fallbackQuestContent, QUEST_STAGES } from '@/domains/typing/quest';
 
 jest.mock('../trails.module.css', () => ({}));
+jest.mock('../world.module.css', () => ({}));
 jest.mock('../actions', () => ({
   changeTrailPartner: jest.fn(),
   chooseTrailStarter: jest.fn(),

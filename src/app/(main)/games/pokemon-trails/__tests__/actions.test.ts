@@ -38,7 +38,9 @@ import {
   finishTrailEncounter,
   leaveTrailEncounter,
   prepareTrailEncounter,
+  travelTrailWorld,
 } from '../actions';
+import { initialTrailWorld } from '@/domains/typing/pokemon-world';
 
 const repo = PokemonRepository as jest.Mocked<typeof PokemonRepository>;
 const collection: PokemonCollection = {
@@ -70,10 +72,11 @@ it.each([null, { id: 'teacher', role: 'teacher' }, { id: 'parent', role: 'parent
     await expect(changeTrailPartner('bulbasaur')).rejects.toThrow();
     await expect(leaveTrailEncounter('id')).rejects.toThrow();
     await expect(finishTrailEncounter('id', [])).rejects.toThrow();
+    await expect(travelTrailWorld([], 0, true)).rejects.toThrow();
     expect(repo.replace).not.toHaveBeenCalled();
   },
 );
-it('requires onboarding and only accepts the three starter families', async () => {
+it('requires onboarding and only accepts the six starter families', async () => {
   await expect(chooseTrailStarter('__proto__')).rejects.toThrow();
   await expect(chooseTrailStarter('pidgey')).rejects.toThrow();
   (getQuestAccess as jest.Mock).mockResolvedValue({ profile: {}, belt: 0 });
@@ -91,7 +94,9 @@ it('creates a server-owned encounter with belt-matched, words-only content', asy
     guardian: false,
     belt: 0,
     words: words.words,
-    rulesVersion: 2,
+    rulesVersion: 3,
+    partner: 'bulbasaur',
+    seed: expect.any(Number),
   });
   expect(encounterPool(0)).toContain(result.active?.opponent);
 });
@@ -100,7 +105,7 @@ it('uses the expanded belt pool and preserves the existing guardian encounter', 
   repo.get.mockResolvedValue({ ...collection, guardian: true, wins: 5 });
   const result = await prepareTrailEncounter();
   expect(encounterPool(7, true)).toContain(result.active?.opponent);
-  expect(result.active?.opponent).toBe('squirtle');
+  expect(result.active?.opponent).toBe('totodile');
   expect(result.active?.belt).toBe(7);
   expect((await prepareTrailEncounter(true)).active).toMatchObject({
     opponent: 'pidgey',
@@ -109,9 +114,9 @@ it('uses the expanded belt pool and preserves the existing guardian encounter', 
 });
 it('selects newly unlocked families from the authenticated learner’s belt', async () => {
   (getQuestAccess as jest.Mock).mockResolvedValue({ profile: { grade_level: 5 }, belt: 7 });
-  expect((await prepareTrailEncounter()).active?.opponent).toBe('mew');
+  expect((await prepareTrailEncounter()).active?.opponent).toBe('celebi');
   (getQuestAccess as jest.Mock).mockResolvedValue({ profile: { grade_level: 5 }, belt: 6 });
-  expect((await prepareTrailEncounter()).active?.opponent).toBe('dratini');
+  expect((await prepareTrailEncounter()).active?.opponent).toBe('larvitar');
 });
 it('resumes an active encounter without burning more model tokens', async () => {
   const active = { id: 'existing', createdAt: new Date().toISOString() } as PokemonEncounter;
@@ -144,6 +149,58 @@ it('only leaves the specified active encounter', async () => {
     'student',
     expect.anything(),
     expect.objectContaining({ active: undefined }),
+  );
+});
+it.each([null, ['teleport'], Array(25).fill('right'), [{ x: 31, y: 3 }]])(
+  'rejects malformed or oversized world movement %#',
+  async (directions) => {
+    await expect(travelTrailWorld(directions, 0, true)).rejects.toThrow();
+    expect(repo.replace).not.toHaveBeenCalled();
+  },
+);
+it('saves validated positions and discovers nearby items without awarding XP or model calls', async () => {
+  const result = await travelTrailWorld(['right'], 0, true);
+  expect(result.collection.world).toMatchObject({
+    x: 5,
+    y: 12,
+    steps: 1,
+    discoveries: ['camp-note'],
+  });
+  expect(result.collection.caught).toEqual(collection.caught);
+  expect(result.collection.wins).toBe(0);
+  expect(result.message).toContain('Explorer’s notebook');
+  expect(generateQuestContent).not.toHaveBeenCalled();
+  expect(repo.finish).not.toHaveBeenCalled();
+});
+it('blocks stale paths and walking during unfinished encounters', async () => {
+  repo.get.mockResolvedValue({ ...collection, world: { ...initialTrailWorld(), steps: 8 } });
+  await expect(travelTrailWorld(['right'], 0)).rejects.toThrow('another tab');
+  repo.get.mockResolvedValue({ ...collection, active: {} as PokemonEncounter });
+  await expect(travelTrailWorld([], 0, true)).rejects.toThrow('encounter');
+  expect(repo.replace).not.toHaveBeenCalled();
+});
+it('checks shrine relics and wins on the server, then creates a capturable legendary', async () => {
+  const world = { ...initialTrailWorld(), x: 31, y: 3, steps: 50 };
+  repo.get.mockResolvedValue({ ...collection, world });
+  const locked = await travelTrailWorld([], 50, true);
+  expect(locked.collection.active).toBeUndefined();
+  expect(locked.message).toContain('three relics');
+  expect(generateQuestContent).not.toHaveBeenCalled();
+  repo.get.mockResolvedValue({
+    ...collection,
+    wins: 5,
+    world: { ...world, discoveries: ['grove-relic', 'coast-relic', 'ruins-relic'] },
+  });
+  const result = await travelTrailWorld([], 50, true);
+  expect(result.collection.active).toMatchObject({
+    legendary: true,
+    guardian: false,
+    tutorial: false,
+    rulesVersion: 3,
+    area: 'Emberfall Ruins',
+  });
+  expect(['hooh', 'entei', 'moltres', 'zapdos', 'mewtwo']).toContain(
+    result.collection.active?.opponent,
   );
 });
 it('returns an existing receipt without applying rewards again', async () => {

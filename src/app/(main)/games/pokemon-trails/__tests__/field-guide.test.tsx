@@ -5,6 +5,7 @@ import TrailsClient from '../TrailsClient';
 import type { PokemonCollection } from '@/domains/typing/pokemon';
 
 jest.mock('../trails.module.css', () => ({}));
+jest.mock('../world.module.css', () => ({}));
 jest.mock('../actions', () => ({
   changeTrailPartner: jest.fn(),
   chooseTrailStarter: jest.fn(),
@@ -48,7 +49,7 @@ function search(value: string) {
   });
 }
 it('shows a numbered 20-entry page and keeps undiscovered forms hidden', () => {
-  expect(guide().textContent).toMatch(/5\s*\/ 151/);
+  expect(guide().textContent).toMatch(/5\s*\/ 251/);
   expect(guide().querySelectorAll('ol[aria-label="Pokédex entries"] li')).toHaveLength(20);
   expect(guide().querySelector('button[aria-label*="#001, Bulbasaur"]')).not.toBeNull();
   expect(guide().querySelector('button[aria-label*="#003, undiscovered Pokémon"]')).not.toBeNull();
@@ -61,7 +62,7 @@ it('shows a numbered 20-entry page and keeps undiscovered forms hidden', () => {
   });
   expect(guide().querySelectorAll('ol[aria-label="Pokédex entries"] li')).toHaveLength(20);
   expect(guide().querySelector('button[aria-label*="#026, Raichu"]')).not.toBeNull();
-  for (let page = 0; page < 6; page++) {
+  for (let page = 0; page < 11; page++) {
     act(() => {
       [...guide().querySelectorAll<HTMLButtonElement>('button')]
         .find((button) => button.textContent?.includes('Next'))
@@ -69,8 +70,8 @@ it('shows a numbered 20-entry page and keeps undiscovered forms hidden', () => {
     });
   }
   expect(guide().querySelectorAll('ol[aria-label="Pokédex entries"] li')).toHaveLength(11);
-  expect(guide().querySelector('button[aria-label*="#151, Mew"]')).not.toBeNull();
-  expect(guide().textContent).toContain('Page 8 of 8');
+  expect(guide().querySelector('button[aria-label*="#251, undiscovered Pokémon"]')).not.toBeNull();
+  expect(guide().textContent).toContain('Page 13 of 13');
 });
 it('finds families by evolved names and shows an actionable empty state', () => {
   search('RAICHU');

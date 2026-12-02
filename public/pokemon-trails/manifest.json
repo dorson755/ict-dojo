@@ -906,6 +906,606 @@
     "sha256": "35c92269fb59d3a380eeada2d487475e64a3cd664677c842aab7a3aff3b9cfd7"
   },
   {
+    "file": "front/chikorita.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/chikorita.png",
+    "bytes": 482,
+    "sha256": "8b35108d75de1b60d11485e255b0e42f2269aa8c7d6d2de64cb6c4de188c084b"
+  },
+  {
+    "file": "front/bayleef.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/bayleef.png",
+    "bytes": 712,
+    "sha256": "643b9562852558c0b4040a589d7194f62a3ab8c9ea103f7c4cd9993bd0da1ac3"
+  },
+  {
+    "file": "front/meganium.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/meganium.png",
+    "bytes": 964,
+    "sha256": "f7ef6983d25ec53879864e2eca81c99c1c52c1a94c3e46d20c562d6bbb983346"
+  },
+  {
+    "file": "front/cyndaquil.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/cyndaquil.png",
+    "bytes": 520,
+    "sha256": "3499b88ed62243146e750fc1fc3f39d5c8646ee1ac9c4483d0346e73f25eb873"
+  },
+  {
+    "file": "front/quilava.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/quilava.png",
+    "bytes": 716,
+    "sha256": "8573fd13d74648152d9830bf5c5c1d9ed9d414ac8f27268af1ae07e01aead30a"
+  },
+  {
+    "file": "front/typhlosion.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/typhlosion.png",
+    "bytes": 815,
+    "sha256": "db090ceeae6ccf748436c40d4b3334ab27e227387638957dabb087e8f199eaad"
+  },
+  {
+    "file": "front/totodile.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/totodile.png",
+    "bytes": 508,
+    "sha256": "67086bc716ea38a10df8c361570248c2b71cef3446b4e735dc442e83edd16777"
+  },
+  {
+    "file": "front/croconaw.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/croconaw.png",
+    "bytes": 645,
+    "sha256": "2daa5c7eb470a300155d0c8a59f5658ca895b7f352e76c63f7554e69138539ec"
+  },
+  {
+    "file": "front/feraligatr.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/feraligatr.png",
+    "bytes": 1027,
+    "sha256": "d33d7a5739c161c86acc0764babd4423dd020d1d9399eacc4bcdcac30e76e23d"
+  },
+  {
+    "file": "front/sentret.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/sentret.png",
+    "bytes": 580,
+    "sha256": "b80cc19a99fd6554e468439cff875de888a59f79a99a341ad7ee463596fdf5cf"
+  },
+  {
+    "file": "front/furret.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/furret.png",
+    "bytes": 640,
+    "sha256": "8733fa3533dd3508c15b0c59ceb4fdd6e08ab708441e22b56cff538d78b4f851"
+  },
+  {
+    "file": "front/hoothoot.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/hoothoot.png",
+    "bytes": 540,
+    "sha256": "2782a9858c0722f70111ed88080db7f8cef66da81f9caa2069e00e32e2b0a2f1"
+  },
+  {
+    "file": "front/noctowl.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/noctowl.png",
+    "bytes": 703,
+    "sha256": "1a18407e2419044ce26a9598ca046ce40148c7f717620d519f56f1adba239c3f"
+  },
+  {
+    "file": "front/ledyba.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/ledyba.png",
+    "bytes": 666,
+    "sha256": "7a3777c9002330c7bc4695a462417b0e12eaa72d0eeb928e4813ae88edc490ab"
+  },
+  {
+    "file": "front/ledian.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/ledian.png",
+    "bytes": 689,
+    "sha256": "4721103c04839c484454a1200100884d0fc160e4d2fe494df4410c5248e6223b"
+  },
+  {
+    "file": "front/spinarak.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/spinarak.png",
+    "bytes": 487,
+    "sha256": "88b137033b621c1e7e818c9f48792808339fde0c5443a9c448c19e8f28476469"
+  },
+  {
+    "file": "front/ariados.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/ariados.png",
+    "bytes": 756,
+    "sha256": "f9dc519056c4f3f0ba71e2d8709351f0825d68658fef8f8866c69b6952bf9701"
+  },
+  {
+    "file": "front/crobat.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/crobat.png",
+    "bytes": 708,
+    "sha256": "78e9aa937daacad0dc7cb986e7d8bb05056d741c4ef03edefdd37c5f91bccc0b"
+  },
+  {
+    "file": "front/chinchou.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/chinchou.png",
+    "bytes": 556,
+    "sha256": "b8dcff433079f25c05975913b06823c2e6bb9ba56660a36887e5820512bb1e14"
+  },
+  {
+    "file": "front/lanturn.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/lanturn.png",
+    "bytes": 665,
+    "sha256": "171c202f16dc2a5ff93b068ed2b5186513f1f5adec362158d433de23f22cba5e"
+  },
+  {
+    "file": "front/pichu.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/pichu.png",
+    "bytes": 427,
+    "sha256": "0d5ff3144c181adc36eb0c26bb25c37a1542430e4567f6ab96c64c947fddc2af"
+  },
+  {
+    "file": "front/cleffa.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/cleffa.png",
+    "bytes": 373,
+    "sha256": "b319e6845a7449b4259a287178330bebdf386dc55d8e501a808e18dc0c00f9e1"
+  },
+  {
+    "file": "front/igglybuff.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/igglybuff.png",
+    "bytes": 360,
+    "sha256": "f8d85a56b4703a316a4725df9252432366557e9093d44fc12c5ed6ebcd3bce09"
+  },
+  {
+    "file": "front/togepi.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/togepi.png",
+    "bytes": 410,
+    "sha256": "72f95c0e3c7ec55208b80f8b3be6742becceec5f919bb9d742e8242339bf1075"
+  },
+  {
+    "file": "front/togetic.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/togetic.png",
+    "bytes": 441,
+    "sha256": "f0bf7d83f78a3ee6109cebd5bd9ce8d0f00e5352f2ed55b8774a5eea1a51b77e"
+  },
+  {
+    "file": "front/natu.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/natu.png",
+    "bytes": 397,
+    "sha256": "44c9b4f4deb35276a99622e1ba8f749411aa76b80f16597d9c34ddeaa069c85b"
+  },
+  {
+    "file": "front/xatu.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/xatu.png",
+    "bytes": 562,
+    "sha256": "3adbdf949b87dee175f5f09bdc80e96c5c1db4b4e95941328bcb63c772a02640"
+  },
+  {
+    "file": "front/mareep.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/mareep.png",
+    "bytes": 546,
+    "sha256": "698c13ea8fe7970bb248fd262b3094ae6cce7268ddd5d95405f1b71a30022674"
+  },
+  {
+    "file": "front/flaaffy.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/flaaffy.png",
+    "bytes": 626,
+    "sha256": "bc492e8f5eac26cfa862cfcc939e54c13a6ffccd50f72c363457aa06c1cbbe6d"
+  },
+  {
+    "file": "front/ampharos.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/ampharos.png",
+    "bytes": 681,
+    "sha256": "776df5e38b8d47decf7749bf22f13bf7d192324c6b17bba5ac8e16780857ce8b"
+  },
+  {
+    "file": "front/bellossom.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/bellossom.png",
+    "bytes": 536,
+    "sha256": "123adb821f939f6fc923d50e270ecda289e6fe3c5ce98e31cf6bf71c6bb72042"
+  },
+  {
+    "file": "front/marill.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/marill.png",
+    "bytes": 505,
+    "sha256": "ebac6613708be5f202c5ae7047a998c3561143a25c3f7179ed1a5c2f84c2f559"
+  },
+  {
+    "file": "front/azumarill.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/azumarill.png",
+    "bytes": 638,
+    "sha256": "35e9ebb2ab7997a65bbb87ec2b44cfddcb4e8c2ff80f827450b012dd67a8d149"
+  },
+  {
+    "file": "front/sudowoodo.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/sudowoodo.png",
+    "bytes": 595,
+    "sha256": "743a626201421b36212c75a6ec8872e3921eab06d7a3d16c504ceaaf091a1421"
+  },
+  {
+    "file": "front/politoed.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/politoed.png",
+    "bytes": 684,
+    "sha256": "ffedffbcae7e4484614c90344f8f262f0c75f00a514e1d20e9b52981e3bd56c5"
+  },
+  {
+    "file": "front/hoppip.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/hoppip.png",
+    "bytes": 492,
+    "sha256": "091255c347b9262a9536893146cbdd398b4f49817b09925b942b9253e21d3a58"
+  },
+  {
+    "file": "front/skiploom.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/skiploom.png",
+    "bytes": 449,
+    "sha256": "19199ef1f23094932f5007e3c8b30b2dca208554439d36382eab9c6336350342"
+  },
+  {
+    "file": "front/jumpluff.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/jumpluff.png",
+    "bytes": 643,
+    "sha256": "39f1474f7b477db14dee10b3bb514b5bb3e306d1798c96a046fbe5f3ed43f7ba"
+  },
+  {
+    "file": "front/aipom.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/aipom.png",
+    "bytes": 609,
+    "sha256": "efd70aa34a2eda5ecc79ff8a7649bc854911f414f9a7611c9a80e6a1f3eef009"
+  },
+  {
+    "file": "front/sunkern.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/sunkern.png",
+    "bytes": 397,
+    "sha256": "5034a48c123ff117b19556ec7f2366481cda0ee2ab6b8c0a98890731c1be16fd"
+  },
+  {
+    "file": "front/sunflora.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/sunflora.png",
+    "bytes": 589,
+    "sha256": "6ecd16916e91fe63cc2ecf0a281b07c8a34bd178b99475192eb6debd38ddc21f"
+  },
+  {
+    "file": "front/yanma.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/yanma.png",
+    "bytes": 744,
+    "sha256": "bbb6d42f2685ea3be8aa8e475460cd9ab9f925ec93b6f8927a97e22bf2b95ca6"
+  },
+  {
+    "file": "front/wooper.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/wooper.png",
+    "bytes": 430,
+    "sha256": "949b3d8e9d211629ee3bc2dcbb4f81b17e90fc6128c83b57701171c3fb625dfb"
+  },
+  {
+    "file": "front/quagsire.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/quagsire.png",
+    "bytes": 585,
+    "sha256": "0697df6553e89c96be22391096b34bcb53e15a2de84ebadf5f5355fed77f0271"
+  },
+  {
+    "file": "front/espeon.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/espeon.png",
+    "bytes": 571,
+    "sha256": "6428869926fb641dfba6a33b513f803ad4732878686b7598354e4c4e76cc957d"
+  },
+  {
+    "file": "front/umbreon.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/umbreon.png",
+    "bytes": 534,
+    "sha256": "438afb6112f5363984e5514e4bcd2451b6d0943dd0cc0f0007a09b21bdaf46fb"
+  },
+  {
+    "file": "front/murkrow.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/murkrow.png",
+    "bytes": 511,
+    "sha256": "fa1d275caa068c6c8cd65a2ea4cb603c2db1cf520bd6e7fcb60fb7599f72115d"
+  },
+  {
+    "file": "front/slowking.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/slowking.png",
+    "bytes": 839,
+    "sha256": "bfc82d43e6067cce50acc68dca3c900b8751b321c8c4e7e28346eb13af5fd06f"
+  },
+  {
+    "file": "front/misdreavus.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/misdreavus.png",
+    "bytes": 575,
+    "sha256": "de1e9f49932a91ed0a33df32eefb33387766a6781bf05d22643d65b574a08d8b"
+  },
+  {
+    "file": "front/unown.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/unown.png",
+    "bytes": 277,
+    "sha256": "9ca4082752d0abd6981d535df485bb6ac0019118bf79817ca161efcef82e0506"
+  },
+  {
+    "file": "front/wobbuffet.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/wobbuffet.png",
+    "bytes": 523,
+    "sha256": "e33acd87be116260401e8d22b76de1416972088da37668a10addffad1652fad1"
+  },
+  {
+    "file": "front/girafarig.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/girafarig.png",
+    "bytes": 802,
+    "sha256": "3813782c9e66c9064539399396986a5de0cda7e136cf23f8882923ca7d765a62"
+  },
+  {
+    "file": "front/pineco.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/pineco.png",
+    "bytes": 537,
+    "sha256": "33387cbd39fbc22206d7aa798cca69dfe7e905a712b620744b1b96ae6ba74eeb"
+  },
+  {
+    "file": "front/forretress.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/forretress.png",
+    "bytes": 746,
+    "sha256": "23e258cc33e3eb835f877d0e23391ea431450318316f545fa3b3d453c78d3397"
+  },
+  {
+    "file": "front/dunsparce.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/dunsparce.png",
+    "bytes": 503,
+    "sha256": "271ca9b796a19d9dd70a2c5e19c4555f183d0b4ba61849c4666c20167a3bfb24"
+  },
+  {
+    "file": "front/gligar.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/gligar.png",
+    "bytes": 797,
+    "sha256": "dcda1d539d046b8e4c1893e03bb5352e54ece3f42c94bded571ee8e6435ba20c"
+  },
+  {
+    "file": "front/steelix.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/steelix.png",
+    "bytes": 1113,
+    "sha256": "e30ab24cedc95ee517509878e056bbd69b05b28b5234166ffbe7d1420f52d7dd"
+  },
+  {
+    "file": "front/snubbull.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/snubbull.png",
+    "bytes": 562,
+    "sha256": "b939fed0835c889c5c679a414aeb4ce5cbc0756913bbe82945afb86953054d1c"
+  },
+  {
+    "file": "front/granbull.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/granbull.png",
+    "bytes": 662,
+    "sha256": "c27172061af145ba3a78edee4bb8bd7048ba0ce9e8192dd4a5332b2190525ce6"
+  },
+  {
+    "file": "front/qwilfish.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/qwilfish.png",
+    "bytes": 508,
+    "sha256": "8f921d714535de6b5ea1a48eb4d61f922e928476ba20423fe4a565f9a43c792d"
+  },
+  {
+    "file": "front/scizor.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/scizor.png",
+    "bytes": 991,
+    "sha256": "8ffbdc521220c5fcea42e311ba448c19799fec8cb6dcdec342913e1ba387646a"
+  },
+  {
+    "file": "front/shuckle.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/shuckle.png",
+    "bytes": 555,
+    "sha256": "6d703cf78f00aa4333d36bfeff34707da8930d4824e9a02263bb234a87b91d0d"
+  },
+  {
+    "file": "front/heracross.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/heracross.png",
+    "bytes": 737,
+    "sha256": "c86ce5d0e207bd60e93183f7baa0379ee5feb5f203ecde244a0f70695ec40083"
+  },
+  {
+    "file": "front/sneasel.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/sneasel.png",
+    "bytes": 678,
+    "sha256": "87a6598fd7381dfdb2c61c4d4138a51ca4be2f2b054446fb11fb8832214e1008"
+  },
+  {
+    "file": "front/teddiursa.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/teddiursa.png",
+    "bytes": 405,
+    "sha256": "01cc936ba6a18867cf16748567c339092b3613befb492c4f7ccbc1f09f21e2ab"
+  },
+  {
+    "file": "front/ursaring.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/ursaring.png",
+    "bytes": 848,
+    "sha256": "4b0f3fe16786edc6e53a34da44232b0c7408373b2a56e7ef783a707eee13e05d"
+  },
+  {
+    "file": "front/slugma.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/slugma.png",
+    "bytes": 468,
+    "sha256": "731758b7065e5949f4cf1aff6279e179b10e7ef32b86c18c5d1a1cbab1ad820c"
+  },
+  {
+    "file": "front/magcargo.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/magcargo.png",
+    "bytes": 852,
+    "sha256": "4904f4f948697115614f7611a7101b4319832d61d2636bd5ebd202dbb87b14fd"
+  },
+  {
+    "file": "front/swinub.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/swinub.png",
+    "bytes": 322,
+    "sha256": "0bfe5562e3ca0512857db7ca7d9324a896a003b9c9f39454c42e23b1224e75fe"
+  },
+  {
+    "file": "front/piloswine.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/piloswine.png",
+    "bytes": 629,
+    "sha256": "83dd0ace8a0bcee1f0410c768a52f5cd1e0f6f2478509dcc3231acc8220adb78"
+  },
+  {
+    "file": "front/corsola.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/corsola.png",
+    "bytes": 502,
+    "sha256": "6411d40738db5d0c267592c4140a0a5635e742301f9a08a6dade8ccccc4c5aa7"
+  },
+  {
+    "file": "front/remoraid.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/remoraid.png",
+    "bytes": 470,
+    "sha256": "c14bc95c51a55e76933c639b55eca8c46387cac995621c0df64430d0fc5a069a"
+  },
+  {
+    "file": "front/octillery.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/octillery.png",
+    "bytes": 565,
+    "sha256": "051b013f0a81b6437a29e57f0e6c75474f9aa24e17accac19331f83448e51b93"
+  },
+  {
+    "file": "front/delibird.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/delibird.png",
+    "bytes": 662,
+    "sha256": "2bfa1647e88f4e313177e2dff0ca3bcc5dd5bf4af5837b600e6d35adb3efb869"
+  },
+  {
+    "file": "front/mantine.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/mantine.png",
+    "bytes": 588,
+    "sha256": "31ed08f6645c526bbcf1dd8c2ff9f122647a570e736d04323a499cf4406152b6"
+  },
+  {
+    "file": "front/skarmory.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/skarmory.png",
+    "bytes": 950,
+    "sha256": "cd0e93a222f9324923c8a69f30264f702d0c697b1fd94cedbbd7a31a0824e630"
+  },
+  {
+    "file": "front/houndour.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/houndour.png",
+    "bytes": 490,
+    "sha256": "b6c9c54f2e5029d10985d9b45bdeaddbae7537ec1db1fdb655b816735726a21f"
+  },
+  {
+    "file": "front/houndoom.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/houndoom.png",
+    "bytes": 846,
+    "sha256": "0ba3c38e05f7bd282b084ce655d1986a3a91dc9d99555a3ae906e43e1a190a19"
+  },
+  {
+    "file": "front/kingdra.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/kingdra.png",
+    "bytes": 733,
+    "sha256": "8d6ee16b0bb30cc4d654c1738748b897b7e28bd11b0222ffc1b0480c581ea7d8"
+  },
+  {
+    "file": "front/phanpy.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/phanpy.png",
+    "bytes": 429,
+    "sha256": "e4609f56f5976982ac13f03c2e84e5a88ce878336d668cd3bdbe616083ab29bb"
+  },
+  {
+    "file": "front/donphan.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/donphan.png",
+    "bytes": 896,
+    "sha256": "c7652783b41714357b1a42be249279832f5485afb1bb9f4c8299a57f769a5ff0"
+  },
+  {
+    "file": "front/porygon2.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/porygon2.png",
+    "bytes": 411,
+    "sha256": "04559ff365b3dbe2962671f28119fb32ea52a1d5c5e69f2daeef5f503b727b91"
+  },
+  {
+    "file": "front/stantler.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/stantler.png",
+    "bytes": 792,
+    "sha256": "d98a5cb7158f5b2423affe7a706d970d6da291c18f03ef4e5130aaeee9b7c468"
+  },
+  {
+    "file": "front/smeargle.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/smeargle.png",
+    "bytes": 643,
+    "sha256": "7062eca97f49f48791b545602af4a4124eb46936a2c52af6d7e9d82233661d8e"
+  },
+  {
+    "file": "front/tyrogue.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/tyrogue.png",
+    "bytes": 506,
+    "sha256": "b6ba584dfb71de1b955d9e21f03ea65d21b01a92027912213571330b90c36c8c"
+  },
+  {
+    "file": "front/hitmontop.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/hitmontop.png",
+    "bytes": 764,
+    "sha256": "8a1b3b1a28825ec9a6f8e619004481a7ed2235f3f94d1dccb46c9bb2ee80a045"
+  },
+  {
+    "file": "front/smoochum.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/smoochum.png",
+    "bytes": 474,
+    "sha256": "232ebd9ad78669b20f0e9e58e790c5363f6dd6341733fb0adcb4c1a3158507fc"
+  },
+  {
+    "file": "front/elekid.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/elekid.png",
+    "bytes": 584,
+    "sha256": "9b3e858ea17e1bec53b8220b001cbe1818eea84f032e6ad47d3e7fcebc265b65"
+  },
+  {
+    "file": "front/magby.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/magby.png",
+    "bytes": 460,
+    "sha256": "492ff4b81845f4080a6cd4d7d50d142176f980de87ad8c70ab498791f211167f"
+  },
+  {
+    "file": "front/miltank.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/miltank.png",
+    "bytes": 693,
+    "sha256": "3412b57c4f1f5df87f6457244d32bf010b90d43401962a89f4ed73af164df1c2"
+  },
+  {
+    "file": "front/blissey.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/blissey.png",
+    "bytes": 716,
+    "sha256": "2de001bcf9bade5fd9d451d9620c36057dceaedad56cde70a0d80ef349f233da"
+  },
+  {
+    "file": "front/raikou.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/raikou.png",
+    "bytes": 1069,
+    "sha256": "9dac227d95dc8de49dc1c873433fc2cb51889b72fefc208b6cbb57c79ff78769"
+  },
+  {
+    "file": "front/entei.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/entei.png",
+    "bytes": 1195,
+    "sha256": "6ea3fefb552a856ad15a592b706dd81faa751f484b4effe85bf0c3f5a8ba631e"
+  },
+  {
+    "file": "front/suicune.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/suicune.png",
+    "bytes": 1122,
+    "sha256": "dc9056dccb488e7ae43d8a2fa6184fb49ccab3703e488e23ab43aa548a944dbd"
+  },
+  {
+    "file": "front/larvitar.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/larvitar.png",
+    "bytes": 440,
+    "sha256": "96ccf04f1ef6404aa5253e4fb7e8b6053e124be24b5a3822a2ea9bc0e3b51646"
+  },
+  {
+    "file": "front/pupitar.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/pupitar.png",
+    "bytes": 485,
+    "sha256": "c94c126d825d6530d8e8dcf07b9136c19f13cb1922cb18c3fb84cfd016692b67"
+  },
+  {
+    "file": "front/tyranitar.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/tyranitar.png",
+    "bytes": 966,
+    "sha256": "40e6c46fe10c2901b4a3429484141ddac1ded8aee25b785d4f7642b1da7d69de"
+  },
+  {
+    "file": "front/lugia.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/lugia.png",
+    "bytes": 1058,
+    "sha256": "9cd4b76b29de20956f309711d4ddea1f5a513d0bd52413eb82f01df5777b4fe0"
+  },
+  {
+    "file": "front/hooh.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/hooh.png",
+    "bytes": 1588,
+    "sha256": "5c3989cc0cdee4d6c6c6ad908eb4e8fb83f070b4926ffe5343949139c91ef452"
+  },
+  {
+    "file": "front/celebi.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5/celebi.png",
+    "bytes": 472,
+    "sha256": "47dcb64144618e2fed0c1707e3f14a4748d545ae577618791e15cedf2cacde1b"
+  },
+  {
     "file": "back/bulbasaur.png",
     "source": "https://play.pokemonshowdown.com/sprites/gen5-back/bulbasaur.png",
     "bytes": 398,
@@ -1810,6 +2410,606 @@
     "source": "https://play.pokemonshowdown.com/sprites/gen5-back/mew.png",
     "bytes": 450,
     "sha256": "94cca685dd76ee199a7a6e52d6350c846fc204f20404cec98db27c71444d3918"
+  },
+  {
+    "file": "back/chikorita.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/chikorita.png",
+    "bytes": 463,
+    "sha256": "1535fdf61eb8dbb5a1227e9dd3837c8a31f18c779fd725caa9ab2adb960b52c3"
+  },
+  {
+    "file": "back/bayleef.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/bayleef.png",
+    "bytes": 581,
+    "sha256": "5e16b91230a28c631fc191ed338300fc1c3cdfbae7303d06d3c6407942a68a04"
+  },
+  {
+    "file": "back/meganium.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/meganium.png",
+    "bytes": 709,
+    "sha256": "7de27d6a520bc825f79dce2bafc571fbd93015f83b2eb31ca47e88b97635420a"
+  },
+  {
+    "file": "back/cyndaquil.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/cyndaquil.png",
+    "bytes": 497,
+    "sha256": "36cb4fb3055cde4bfac8c247b60923741af19dda9abf9fccc64da7e90869ac28"
+  },
+  {
+    "file": "back/quilava.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/quilava.png",
+    "bytes": 686,
+    "sha256": "5943e9c939bfed40ae8d2500a7bb9ab8a7445cbf3706d3a89a9ff1f55e0ce6b8"
+  },
+  {
+    "file": "back/typhlosion.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/typhlosion.png",
+    "bytes": 758,
+    "sha256": "66a7658c2f877c5974ab6b8dcd65182038e8841a652573e9d0c63b0db3a04098"
+  },
+  {
+    "file": "back/totodile.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/totodile.png",
+    "bytes": 468,
+    "sha256": "f0f78dcc6e1598782f7418835d498368cef7d0ec23c57021a1a87a26d48139f3"
+  },
+  {
+    "file": "back/croconaw.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/croconaw.png",
+    "bytes": 602,
+    "sha256": "369761bc951571d2287ebbf021821ef33eb1abc0e1bb5961ce57e394874732fe"
+  },
+  {
+    "file": "back/feraligatr.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/feraligatr.png",
+    "bytes": 912,
+    "sha256": "eb8b75c7870d3d629dfb7023b809d25ab638caf77e3213a9acdacf5b4786dcd5"
+  },
+  {
+    "file": "back/sentret.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/sentret.png",
+    "bytes": 483,
+    "sha256": "a4f587d24b346ae5291237ce931f7afdfbcd8ab6e5729c5c694e5a564a4eaf9c"
+  },
+  {
+    "file": "back/furret.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/furret.png",
+    "bytes": 593,
+    "sha256": "ac5160232dc4a1b902c04d9586e49933556b9bf2941f9424bacd88404eca167b"
+  },
+  {
+    "file": "back/hoothoot.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/hoothoot.png",
+    "bytes": 445,
+    "sha256": "e54b0b9390d93cd1bd63cba8e0d38be9909dc36724024039f83e6e67c7d2160a"
+  },
+  {
+    "file": "back/noctowl.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/noctowl.png",
+    "bytes": 520,
+    "sha256": "81e34f88a350c17af00f2746e11fddbaaf2a7c1e794e2e272529be83eb17d17c"
+  },
+  {
+    "file": "back/ledyba.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/ledyba.png",
+    "bytes": 504,
+    "sha256": "1f19c3e406ce70d125e81db666fd05fd47985ed108b9385c7c3991cf6b489bd2"
+  },
+  {
+    "file": "back/ledian.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/ledian.png",
+    "bytes": 548,
+    "sha256": "0afbf9b3408a3c0c58adbc113834c2d847b99ede975429173ac30585ca2eadc1"
+  },
+  {
+    "file": "back/spinarak.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/spinarak.png",
+    "bytes": 414,
+    "sha256": "982b0ab623ba9cb2b7f19b37a7965cdaaa3cee3892a9a25e70987aba2b032c2d"
+  },
+  {
+    "file": "back/ariados.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/ariados.png",
+    "bytes": 568,
+    "sha256": "fc9624410a48036ebd1c298773d76091e06c22222ae496d2c464ca37e9e4c286"
+  },
+  {
+    "file": "back/crobat.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/crobat.png",
+    "bytes": 595,
+    "sha256": "2d7fff2185d2f98cab98ac25fe11ecded3cbde7e22bacb2ed44d586db5e6275e"
+  },
+  {
+    "file": "back/chinchou.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/chinchou.png",
+    "bytes": 471,
+    "sha256": "4eb63e0a41812f74621427b8a9d8eda88cd97f6c16a6142538337e4a78aaf3fe"
+  },
+  {
+    "file": "back/lanturn.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/lanturn.png",
+    "bytes": 619,
+    "sha256": "f838a2f6de8d4df298e02ce1266445e53e7dfc429ffa254818ed35fe7ef0fc4b"
+  },
+  {
+    "file": "back/pichu.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/pichu.png",
+    "bytes": 341,
+    "sha256": "2c7fd96ae8f9285546047132c158a09f497dbb37f0848ca4f16e9a13c524c1fc"
+  },
+  {
+    "file": "back/cleffa.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/cleffa.png",
+    "bytes": 343,
+    "sha256": "5bba7e4db38377b8a162be4cf4bb87f3d986e1139319675bc907ca18574b24ff"
+  },
+  {
+    "file": "back/igglybuff.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/igglybuff.png",
+    "bytes": 274,
+    "sha256": "0f8a5a2f06bb23dc0ee71a51cfb98e5c652a3e123aa38eaa3e416f4b0fc32411"
+  },
+  {
+    "file": "back/togepi.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/togepi.png",
+    "bytes": 404,
+    "sha256": "12f0f6fb37ad95611e7d0d7a4a33954c6814a14e9692f5b8e5dd458ff259b527"
+  },
+  {
+    "file": "back/togetic.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/togetic.png",
+    "bytes": 438,
+    "sha256": "09378b43ff64f32afdb748a15db10c9ff88d39ce83b3c99b8da92f21d973234f"
+  },
+  {
+    "file": "back/natu.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/natu.png",
+    "bytes": 387,
+    "sha256": "48607bcb88d9a3aa74686ff6f79cd1ca81bf6f43dbdc3e740214be0a71f2d9f0"
+  },
+  {
+    "file": "back/xatu.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/xatu.png",
+    "bytes": 556,
+    "sha256": "9712ba413acf6c4e113a99b4758f1652e300ff6c39c55b8393845e573f11c6a2"
+  },
+  {
+    "file": "back/mareep.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/mareep.png",
+    "bytes": 519,
+    "sha256": "7793e056f08b3ee79c0b18d2506bd2bc2ee44f4a2933b7ee81bbacf300d6f134"
+  },
+  {
+    "file": "back/flaaffy.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/flaaffy.png",
+    "bytes": 540,
+    "sha256": "7a2875619f25645af0f495533d5235df8f487d44bc6e5a52221d4a332dffca9e"
+  },
+  {
+    "file": "back/ampharos.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/ampharos.png",
+    "bytes": 576,
+    "sha256": "76c76ee083fb15a89a8de82e669ab1da6b2e7624a50e93003774f69d12a98ea9"
+  },
+  {
+    "file": "back/bellossom.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/bellossom.png",
+    "bytes": 438,
+    "sha256": "c65d3d16d8b365a65087cc52eb770e25cc358eda284a835954790cdcd07bcb98"
+  },
+  {
+    "file": "back/marill.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/marill.png",
+    "bytes": 406,
+    "sha256": "7acafcc82aa339f7f0f61105562d0d943e853e251f37a82a004e17b481f05f91"
+  },
+  {
+    "file": "back/azumarill.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/azumarill.png",
+    "bytes": 523,
+    "sha256": "71beab712f582c6b76d44ff7a384ebac8dd2346c3e78085540c3fc25a8a4a333"
+  },
+  {
+    "file": "back/sudowoodo.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/sudowoodo.png",
+    "bytes": 549,
+    "sha256": "0ef85fe65473ebecfdb9bb7056feca9b0ad83961b6979e66a1229a68847f8735"
+  },
+  {
+    "file": "back/politoed.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/politoed.png",
+    "bytes": 516,
+    "sha256": "d9b5eb6a657216c82d152dec7e8065c5004202073563305e8807f3eb0b8c46d8"
+  },
+  {
+    "file": "back/hoppip.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/hoppip.png",
+    "bytes": 471,
+    "sha256": "4a42081ab734c16f3530010595154326ae7013ca54d9a51aa1f331c3f30ddeb0"
+  },
+  {
+    "file": "back/skiploom.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/skiploom.png",
+    "bytes": 419,
+    "sha256": "893b06c77972db94e9eb158c034547f04fa19200fb62cecef4f8321ff8684e39"
+  },
+  {
+    "file": "back/jumpluff.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/jumpluff.png",
+    "bytes": 591,
+    "sha256": "467b08d38b3cbabc36d948b6cbe4e16aa092123e1ade314cdfbb7ce589bfdf9a"
+  },
+  {
+    "file": "back/aipom.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/aipom.png",
+    "bytes": 464,
+    "sha256": "63e444fa634c48c1e087444ae462c86fe5b1f6f94ac569b537fe0761db010171"
+  },
+  {
+    "file": "back/sunkern.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/sunkern.png",
+    "bytes": 382,
+    "sha256": "5131cac77f019db49b0cb65124e4fe4866023315e077b038ed74cdb20fc5154d"
+  },
+  {
+    "file": "back/sunflora.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/sunflora.png",
+    "bytes": 583,
+    "sha256": "7c7a0c3af8b681fc352d07abc055f6a8e8275f81a62b3bbd225a13029f1cd2e9"
+  },
+  {
+    "file": "back/yanma.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/yanma.png",
+    "bytes": 652,
+    "sha256": "57903784cfac380a8ccc343bdfcc5e3a193191b6990d03853c153950cb6d8fcb"
+  },
+  {
+    "file": "back/wooper.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/wooper.png",
+    "bytes": 376,
+    "sha256": "c24229e62a105aa30bbc1ad828ebc95ac99cc9f3180297528ecd23a80d50a5aa"
+  },
+  {
+    "file": "back/quagsire.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/quagsire.png",
+    "bytes": 554,
+    "sha256": "705e5b720a20f61214f7dcfb6c0a911ed7c5e6692d354d991a5f1bee71039b33"
+  },
+  {
+    "file": "back/espeon.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/espeon.png",
+    "bytes": 520,
+    "sha256": "7695142af7e82b28fd332f3b4af946e18fa6de24aa904d665f5be9d734e4d6a8"
+  },
+  {
+    "file": "back/umbreon.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/umbreon.png",
+    "bytes": 505,
+    "sha256": "2b24ee1afac968d32d19118fe27424b84c7cc6066918adbe0ffa9925a8ea4e2d"
+  },
+  {
+    "file": "back/murkrow.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/murkrow.png",
+    "bytes": 473,
+    "sha256": "48b3004377be7a211dbcbcfb6b2acfb418b786bb5af6c49dffffeaa0dd8e418a"
+  },
+  {
+    "file": "back/slowking.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/slowking.png",
+    "bytes": 720,
+    "sha256": "c8ee1c6c05098f98fa6341a203ff94346fb2d29b6a23f11f48e3cca41f28abe7"
+  },
+  {
+    "file": "back/misdreavus.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/misdreavus.png",
+    "bytes": 474,
+    "sha256": "b71ad56b9c4cd94bd108c1d25eb3cd1e33a62787266ab9d2d394838d2327ec3c"
+  },
+  {
+    "file": "back/unown.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/unown.png",
+    "bytes": 237,
+    "sha256": "9cb33a2495f2ee6e17c03f5449ad83ec981a9fd5c94b0e1dad8490ffd57d81a5"
+  },
+  {
+    "file": "back/wobbuffet.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/wobbuffet.png",
+    "bytes": 415,
+    "sha256": "41e739155b0105bb643a5786196bb78be50debc83097dbb9e71e91967c6552f4"
+  },
+  {
+    "file": "back/girafarig.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/girafarig.png",
+    "bytes": 813,
+    "sha256": "b5443ba3d704d3a869e8f2014a8b50682e77eb393bf2ccd96d3fa0e77dfa8711"
+  },
+  {
+    "file": "back/pineco.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/pineco.png",
+    "bytes": 482,
+    "sha256": "a07234a9c97edfcef301cb72cd93cc3d733599560ff9a417a71dd4601d6424ce"
+  },
+  {
+    "file": "back/forretress.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/forretress.png",
+    "bytes": 691,
+    "sha256": "71d151dc40d77cb5b9c9306a714b23e52f8c4e09be1773154f4f4d64554f9b18"
+  },
+  {
+    "file": "back/dunsparce.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/dunsparce.png",
+    "bytes": 517,
+    "sha256": "addc2ac3dea3d5498b0694dcc429f3966b58b721eee155e488b73a2713647cc0"
+  },
+  {
+    "file": "back/gligar.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/gligar.png",
+    "bytes": 641,
+    "sha256": "f647ef8bf705d4aba1a882f11bbdbf06ec462521fb795f800d7beaffdd2679da"
+  },
+  {
+    "file": "back/steelix.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/steelix.png",
+    "bytes": 923,
+    "sha256": "f06dab2d4e58a78b6b8d6f2a18885f409e4366fb9f11006431a8df6440be89fb"
+  },
+  {
+    "file": "back/snubbull.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/snubbull.png",
+    "bytes": 426,
+    "sha256": "6a554e31f88b481bd15ead366ba9c54c8aac6c78bc8c65f3bed7269cbd92d80d"
+  },
+  {
+    "file": "back/granbull.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/granbull.png",
+    "bytes": 528,
+    "sha256": "2ad522e4fe3276501144c33a381d599a9f4590f628c6d910914e7150d2141e91"
+  },
+  {
+    "file": "back/qwilfish.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/qwilfish.png",
+    "bytes": 444,
+    "sha256": "4713418ce741511a31f6abd8e3c7bc0c99d63d115d143e83d39710c5f055a101"
+  },
+  {
+    "file": "back/scizor.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/scizor.png",
+    "bytes": 900,
+    "sha256": "de8b51a8f4d68afa7aa1057bc252ba62a7c5d36e64a73d34c741b9fe747f4195"
+  },
+  {
+    "file": "back/shuckle.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/shuckle.png",
+    "bytes": 536,
+    "sha256": "5cee659c2fd7a2e687cc2ce31965dec5d2ff09fa9598aacb7cdb9f4beac2b11b"
+  },
+  {
+    "file": "back/heracross.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/heracross.png",
+    "bytes": 634,
+    "sha256": "50b9762a2513d8246eefc9e9cc495a45ab6c2cc8037c9f3443f487f37633bab0"
+  },
+  {
+    "file": "back/sneasel.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/sneasel.png",
+    "bytes": 584,
+    "sha256": "7c71b18067d710d8835ac345e5b325b89f0729f4e961ba3cfcb0c3a5fddd18a0"
+  },
+  {
+    "file": "back/teddiursa.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/teddiursa.png",
+    "bytes": 345,
+    "sha256": "7d628fc18572ebfcabd167929a7f74c6ec98344a4540f0c3cbf70c5aee6f5386"
+  },
+  {
+    "file": "back/ursaring.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/ursaring.png",
+    "bytes": 624,
+    "sha256": "20ef0500955cf4ed4cabf6c7a1e539d1463200572bf73b7a48e82c26d78db079"
+  },
+  {
+    "file": "back/slugma.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/slugma.png",
+    "bytes": 365,
+    "sha256": "d479a84377721054f9e4493dbaf6eed92bc99470171d1c03e110601afb30ab7a"
+  },
+  {
+    "file": "back/magcargo.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/magcargo.png",
+    "bytes": 769,
+    "sha256": "a38d59120049906d9a73dde26eba1f14a8a9b82d9d245dfe5b6a18063c3a478b"
+  },
+  {
+    "file": "back/swinub.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/swinub.png",
+    "bytes": 289,
+    "sha256": "2a3d72bf8e14e8a433c50619b2ea147b613dfeee1b497984f0972e323ac558b3"
+  },
+  {
+    "file": "back/piloswine.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/piloswine.png",
+    "bytes": 444,
+    "sha256": "31272c14d297b800fe3a7223a247905c6ae1b1b5911dd1235aeba7b54274b448"
+  },
+  {
+    "file": "back/corsola.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/corsola.png",
+    "bytes": 461,
+    "sha256": "a823944e4822f5bbacb6ca3b95394d102cf1e75a2c40395ad94baa050beac734"
+  },
+  {
+    "file": "back/remoraid.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/remoraid.png",
+    "bytes": 455,
+    "sha256": "84a68818719c0f35008ae5ffb64964a65d899d45343499fac24139d7c2e239ca"
+  },
+  {
+    "file": "back/octillery.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/octillery.png",
+    "bytes": 560,
+    "sha256": "319972022bc76fb2566ccc0e7648f2161be547e2266d0ff6ae44296e2ae595f0"
+  },
+  {
+    "file": "back/delibird.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/delibird.png",
+    "bytes": 591,
+    "sha256": "28a76dccbdbbebc4a6b39759fd6644b021189e407902b15e812e4ac975df2c87"
+  },
+  {
+    "file": "back/mantine.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/mantine.png",
+    "bytes": 532,
+    "sha256": "4eb56d590460f0d267746b3b9670ec12e51e7a94375d3ad53709aae1e0ae1737"
+  },
+  {
+    "file": "back/skarmory.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/skarmory.png",
+    "bytes": 799,
+    "sha256": "3369bb7fec8aba2148ca7eb2258e4201359659bdac9e87e6f6c51186745107e8"
+  },
+  {
+    "file": "back/houndour.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/houndour.png",
+    "bytes": 463,
+    "sha256": "1b3587d651f66593d762575441ba68173e9c181fa578d00a27197dabe2d4b634"
+  },
+  {
+    "file": "back/houndoom.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/houndoom.png",
+    "bytes": 750,
+    "sha256": "12a5cbec5789b64553c3b11f72d2eb898e54c72f5af12f2ce0b427e6f00911de"
+  },
+  {
+    "file": "back/kingdra.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/kingdra.png",
+    "bytes": 657,
+    "sha256": "8be38151f8b9953e3a32a419624d03e296e23e1e43cc341bf72b804fc5feac9a"
+  },
+  {
+    "file": "back/phanpy.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/phanpy.png",
+    "bytes": 409,
+    "sha256": "bd5fafe2ac15c8157ff8489a06f00c14389916a4b51396337282bc44d1f9fc2e"
+  },
+  {
+    "file": "back/donphan.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/donphan.png",
+    "bytes": 728,
+    "sha256": "77dc6ac51d0584114c6fb761dedb1362a2c4d601b5f896495089a6190324ff44"
+  },
+  {
+    "file": "back/porygon2.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/porygon2.png",
+    "bytes": 378,
+    "sha256": "03000b344458cf9c39d77c87dd9b975cec481f823d6bfc46642f9f145cf67453"
+  },
+  {
+    "file": "back/stantler.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/stantler.png",
+    "bytes": 712,
+    "sha256": "ce7a9d7b5aba209f3f4a4b7f54377db98b8047df8e73751646f295384bacd446"
+  },
+  {
+    "file": "back/smeargle.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/smeargle.png",
+    "bytes": 597,
+    "sha256": "4b123fb6eec3335eb80c55f9f4f2fbb58d5ce64e550bc09d3215355cdadf8606"
+  },
+  {
+    "file": "back/tyrogue.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/tyrogue.png",
+    "bytes": 482,
+    "sha256": "a19085223585c5dfdf614acea0ae21bdb6c0c9c530b5f4a05d2b68d0b2042dd0"
+  },
+  {
+    "file": "back/hitmontop.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/hitmontop.png",
+    "bytes": 670,
+    "sha256": "47a072be934c3ee1f4e8532c111e1903651c6ebc74ac7b47f04934d61b27dae7"
+  },
+  {
+    "file": "back/smoochum.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/smoochum.png",
+    "bytes": 336,
+    "sha256": "90b38e0a1ff5e754f473f2810e42d1470183e2a439944fa80187802e54a0640c"
+  },
+  {
+    "file": "back/elekid.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/elekid.png",
+    "bytes": 527,
+    "sha256": "e7defe5ec200c8d9c90b4a41622b2660b2839db9efa5d714d3d54f8218c5d470"
+  },
+  {
+    "file": "back/magby.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/magby.png",
+    "bytes": 386,
+    "sha256": "80dc4ad92576493c00c43fa02ddbdcf3d7948055447ffaf0dde01b2dc417621a"
+  },
+  {
+    "file": "back/miltank.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/miltank.png",
+    "bytes": 564,
+    "sha256": "0abbfff86c63bc5769259b848c1bff88a1ba5a3d713dca5ba4fdd3e1c13ed28c"
+  },
+  {
+    "file": "back/blissey.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/blissey.png",
+    "bytes": 554,
+    "sha256": "aa6f668b670113c08e14df125ba617400f19402b08db6c019b5ff18882c728ee"
+  },
+  {
+    "file": "back/raikou.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/raikou.png",
+    "bytes": 1094,
+    "sha256": "2fa2c06dd222b30eb6b17709224d478941b062bdacbd118195e8023ae8827f95"
+  },
+  {
+    "file": "back/entei.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/entei.png",
+    "bytes": 1071,
+    "sha256": "89a675468a61b7351ea78d062e9f5d0406e90bdc26a3f6bb4ecd2819e04128b1"
+  },
+  {
+    "file": "back/suicune.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/suicune.png",
+    "bytes": 1089,
+    "sha256": "7642013e5059780879f4296d3ae0946dedae393c0e023d4446f931c4053f0a16"
+  },
+  {
+    "file": "back/larvitar.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/larvitar.png",
+    "bytes": 397,
+    "sha256": "ec27c9cdd6420e8b3ad91cd6659e562333c6ce4b1fd64f01487bf22df1726970"
+  },
+  {
+    "file": "back/pupitar.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/pupitar.png",
+    "bytes": 428,
+    "sha256": "faa93251595c6ec30990e4c435861b542b69b141fd40cbb3b59231dfb9a060e7"
+  },
+  {
+    "file": "back/tyranitar.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/tyranitar.png",
+    "bytes": 831,
+    "sha256": "b7ff6c0b96dc3628be29c215d1f944a6e1b59684abe3b6600a3f0a49883ae6af"
+  },
+  {
+    "file": "back/lugia.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/lugia.png",
+    "bytes": 959,
+    "sha256": "4a224e95fb59b612845c73f4f3d8719fe0a96ebb4302f3ad969f0740eb542896"
+  },
+  {
+    "file": "back/hooh.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/hooh.png",
+    "bytes": 1536,
+    "sha256": "9a411b4610710b19c1be29087f647e429ff48c6c506193d1fedc8b052a681926"
+  },
+  {
+    "file": "back/celebi.png",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5-back/celebi.png",
+    "bytes": 467,
+    "sha256": "66a05066cb4a2fb7a99e59377c9013bb2036ae2ca5390e73816a9769a376c91e"
   },
   {
     "file": "animated/bulbasaur.gif",
@@ -2718,6 +3918,606 @@
     "sha256": "42d89a9365d7a265b8c06c23d1702470f49c1b1442b4afc384782430942416ca"
   },
   {
+    "file": "animated/chikorita.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/chikorita.gif",
+    "bytes": 10456,
+    "sha256": "ed069a942a7251607583cac76448174d8c8da35a93dd30d89792d5720073f8a9"
+  },
+  {
+    "file": "animated/bayleef.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/bayleef.gif",
+    "bytes": 46629,
+    "sha256": "dd10a03997309eef36094a38c80c00fd18b4a2c017525dd7f37f048ef1addcfa"
+  },
+  {
+    "file": "animated/meganium.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/meganium.gif",
+    "bytes": 45974,
+    "sha256": "d90a07c36005dafa62d9047ba7b66793bd460ae82b0eaeb4c5c686c7f1a3cc63"
+  },
+  {
+    "file": "animated/cyndaquil.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/cyndaquil.gif",
+    "bytes": 52100,
+    "sha256": "de6b99149d23afc8a154d7b5d837d59fec42ca44bf7130fd890338ca4ffdc3bb"
+  },
+  {
+    "file": "animated/quilava.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/quilava.gif",
+    "bytes": 51457,
+    "sha256": "acf6e7a122d6faa19098e33abe15f92dc34e423232f4ea5c3ddbf23bd9c97e00"
+  },
+  {
+    "file": "animated/typhlosion.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/typhlosion.gif",
+    "bytes": 94403,
+    "sha256": "f8d0002b45639ca0c1a75a483ce44f53bdf8a4b4cec8de1de5e77a94a59bfbfa"
+  },
+  {
+    "file": "animated/totodile.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/totodile.gif",
+    "bytes": 17193,
+    "sha256": "bfb7fd9c8fad82fef52a5d9c88fffea1016a2ed279ab2c715a92f7b96aa66305"
+  },
+  {
+    "file": "animated/croconaw.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/croconaw.gif",
+    "bytes": 51633,
+    "sha256": "1b5dfc32cac823a42b74d01762c8336659d8de3bbc68ea9d736d4ef559cfe8a9"
+  },
+  {
+    "file": "animated/feraligatr.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/feraligatr.gif",
+    "bytes": 42669,
+    "sha256": "0f913478eaef6a292ac15085a2ba1033b699565458b8a4fdbbf54a3ee0ed14b6"
+  },
+  {
+    "file": "animated/sentret.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/sentret.gif",
+    "bytes": 18163,
+    "sha256": "5c3c588a162759692a74638156354cc02bfe1fd9fd55b14cbce32f62e4eab4d6"
+  },
+  {
+    "file": "animated/furret.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/furret.gif",
+    "bytes": 32899,
+    "sha256": "8012e4754b041e9449d1799a4e687572c69ebd8000c52377d9bd1cc944842820"
+  },
+  {
+    "file": "animated/hoothoot.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/hoothoot.gif",
+    "bytes": 36754,
+    "sha256": "ad0a647fc9ff252489708ca277d9daf54af65ce217ca8f3e64597b368248db1a"
+  },
+  {
+    "file": "animated/noctowl.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/noctowl.gif",
+    "bytes": 25146,
+    "sha256": "09fcfec34e0e0428927ad6a013170dd35f51079941330ae7bd250454a0a671bd"
+  },
+  {
+    "file": "animated/ledyba.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/ledyba.gif",
+    "bytes": 27583,
+    "sha256": "763714de1b63298d71e2c99efea032c993a51cbd5cba456a6b8b816c43f7e253"
+  },
+  {
+    "file": "animated/ledian.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/ledian.gif",
+    "bytes": 38247,
+    "sha256": "1a885cdb5e39bdad059497251b27b3dd6f7e405cfd67f2a66a2b3b633d81264c"
+  },
+  {
+    "file": "animated/spinarak.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/spinarak.gif",
+    "bytes": 11033,
+    "sha256": "bcfdf98a52140c2cdabb2b916bc688c362a9f8a79f09e9e0a1c7228495393cd6"
+  },
+  {
+    "file": "animated/ariados.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/ariados.gif",
+    "bytes": 13013,
+    "sha256": "54aa3cdaa3c122c1c6abf3c14efbf090698221ec6a5eac3260b1f3c17d2d8979"
+  },
+  {
+    "file": "animated/crobat.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/crobat.gif",
+    "bytes": 11671,
+    "sha256": "5e5fd796ca946bfafff1c6b928bf84d1d1e3b6b205633fe616e959e7dcd75030"
+  },
+  {
+    "file": "animated/chinchou.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/chinchou.gif",
+    "bytes": 17054,
+    "sha256": "3e9360d1db9f4cae9b3ca9c9c837030dc6302e79bda17b148b6cbe8f69f638f7"
+  },
+  {
+    "file": "animated/lanturn.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/lanturn.gif",
+    "bytes": 71330,
+    "sha256": "ffbdf9fc4ff2945eca65b6deb5edc96fb075f953c75497b96181d7b5d41616c6"
+  },
+  {
+    "file": "animated/pichu.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/pichu.gif",
+    "bytes": 17481,
+    "sha256": "5347051bfda8fcd02ac997af9cbdb27f46f1bb20f4631a8b6213428ad28cba6d"
+  },
+  {
+    "file": "animated/cleffa.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/cleffa.gif",
+    "bytes": 14381,
+    "sha256": "0621eee80c879f7c33366cab9f7cf3cab121699c8edbf419e3b5ff2ca539a1da"
+  },
+  {
+    "file": "animated/igglybuff.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/igglybuff.gif",
+    "bytes": 19646,
+    "sha256": "95098200563cec60a50bfe786931f205bcef7388c08b2faaf43798ccb238f693"
+  },
+  {
+    "file": "animated/togepi.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/togepi.gif",
+    "bytes": 20202,
+    "sha256": "7ac1321342b5f7d1fd230726cb53325cd0404d759317103be55dab7812847ed0"
+  },
+  {
+    "file": "animated/togetic.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/togetic.gif",
+    "bytes": 17615,
+    "sha256": "c14b175de37ce21583fc32c8f63f1ea5a186abed69145b428c24c9a2456403f2"
+  },
+  {
+    "file": "animated/natu.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/natu.gif",
+    "bytes": 26260,
+    "sha256": "207685e73d8145a56fd783d3fd1d541100f8e44039f6920be71d11ba12ebfd06"
+  },
+  {
+    "file": "animated/xatu.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/xatu.gif",
+    "bytes": 26438,
+    "sha256": "8ceb724e30b9d1685cd0fbebd3f410ee6a5a753d50c845308014eec494700076"
+  },
+  {
+    "file": "animated/mareep.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/mareep.gif",
+    "bytes": 22927,
+    "sha256": "93a2a94c7586b13dc8f674e596e00f9d765f2fefcd11d195333c67f2f1a75a21"
+  },
+  {
+    "file": "animated/flaaffy.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/flaaffy.gif",
+    "bytes": 28473,
+    "sha256": "ed428e6fd8ed35996650ae621436c4c556fe56149d01c7c3b0ab3f4b9e5ab6f3"
+  },
+  {
+    "file": "animated/ampharos.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/ampharos.gif",
+    "bytes": 22662,
+    "sha256": "c31442c3edee95bd46e196e2145f3659673bc7a8094204a9c735880f5f1dae42"
+  },
+  {
+    "file": "animated/bellossom.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/bellossom.gif",
+    "bytes": 24263,
+    "sha256": "1076b1bdbcf5ea0a1f9e3266036bbcbd49194b16ce299556d89c69027cef6c79"
+  },
+  {
+    "file": "animated/marill.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/marill.gif",
+    "bytes": 27405,
+    "sha256": "87d3dbdfa4ffa059624291f97aa6492e83799dcb43cab725140b22cbb648ebed"
+  },
+  {
+    "file": "animated/azumarill.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/azumarill.gif",
+    "bytes": 45594,
+    "sha256": "62a3f5e1f4254caab2c5308bbb51a1dbac7e3f080a1256c8343e4a742c55c268"
+  },
+  {
+    "file": "animated/sudowoodo.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/sudowoodo.gif",
+    "bytes": 18563,
+    "sha256": "6ddffecf72a7091b846e6861533f8940ba55a0060ec9d6c32597abd1a0f43204"
+  },
+  {
+    "file": "animated/politoed.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/politoed.gif",
+    "bytes": 29010,
+    "sha256": "66a65a758396a7d9b8a25de4976f5c6ac64a442dddb7a77255372a47ffa43cf2"
+  },
+  {
+    "file": "animated/hoppip.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/hoppip.gif",
+    "bytes": 33586,
+    "sha256": "598ca211eea8b11b2dac08e328a8f6c2c877b5d583c0e39e14150435d8bf7c59"
+  },
+  {
+    "file": "animated/skiploom.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/skiploom.gif",
+    "bytes": 15948,
+    "sha256": "90bb7907979a65703013ffb4fc1458fc184aa6a309679a1fb4d62530fe711467"
+  },
+  {
+    "file": "animated/jumpluff.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/jumpluff.gif",
+    "bytes": 28591,
+    "sha256": "b6c8eb8f0d1c9fa899b1bb9eb1f0e9b0eb0802519b2776e5beb68abc64b1bd3f"
+  },
+  {
+    "file": "animated/aipom.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/aipom.gif",
+    "bytes": 12627,
+    "sha256": "754afae77de5a05ee6b0843aa89609180aa3f8278c46b330258c306b7e596fb1"
+  },
+  {
+    "file": "animated/sunkern.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/sunkern.gif",
+    "bytes": 8867,
+    "sha256": "c789d06f0703d18358318c5390410ef3f809ad4e219c8e7c01b6bb10391b6672"
+  },
+  {
+    "file": "animated/sunflora.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/sunflora.gif",
+    "bytes": 9067,
+    "sha256": "56bda5f27dc4934ca6c43371ab94b2002613237de6e3f2366efbd9ed9599769b"
+  },
+  {
+    "file": "animated/yanma.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/yanma.gif",
+    "bytes": 74887,
+    "sha256": "d5e8a07f9c016aa303f55c47f90f0e1d254dee233384bc61a4fa10f66fca692f"
+  },
+  {
+    "file": "animated/wooper.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/wooper.gif",
+    "bytes": 4096,
+    "sha256": "7da2a932a4fbf9923c7a42b0e86a92877879d872a7f1857026a7143766b25496"
+  },
+  {
+    "file": "animated/quagsire.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/quagsire.gif",
+    "bytes": 32899,
+    "sha256": "e0c1b6e73c2464d5162b219e83fbfb68c2e8345d11ea3c562c6022e27ffe215b"
+  },
+  {
+    "file": "animated/espeon.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/espeon.gif",
+    "bytes": 45542,
+    "sha256": "7f0f184a7959e7a9a173b306cb26c7c7489f9ae3577475f37a8538067c512039"
+  },
+  {
+    "file": "animated/umbreon.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/umbreon.gif",
+    "bytes": 13901,
+    "sha256": "b1e8a520cdcf798a4f7af7517e0d89f5a9799484f947645da72ac5fd13791586"
+  },
+  {
+    "file": "animated/murkrow.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/murkrow.gif",
+    "bytes": 4204,
+    "sha256": "79227e2ed59959ae6127c86327634635c996c67d6f3f4d37a7d84b1b701f3b44"
+  },
+  {
+    "file": "animated/slowking.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/slowking.gif",
+    "bytes": 13584,
+    "sha256": "b4647c0b0b703ba1b8e8b32afc0fc3156e5e99f334de68f4b249361b5d962c22"
+  },
+  {
+    "file": "animated/misdreavus.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/misdreavus.gif",
+    "bytes": 11494,
+    "sha256": "497f39301fc7d6ff082eee16bbd1d23ff5a487b743c220c0dad2fe8f3cadce7b"
+  },
+  {
+    "file": "animated/unown.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/unown.gif",
+    "bytes": 3260,
+    "sha256": "5e2b812b382460b8c25276346d2dede73764b73a50c638597576d2b38129b206"
+  },
+  {
+    "file": "animated/wobbuffet.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/wobbuffet.gif",
+    "bytes": 29474,
+    "sha256": "d004b9163a84c70d00b5e6c5121515189a181b62961130ff1b75eb234a7f0173"
+  },
+  {
+    "file": "animated/girafarig.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/girafarig.gif",
+    "bytes": 50304,
+    "sha256": "ed9599f730076c5f25db3f7f63dd066b15de3f19f1d2d6fa1418b990e116cfbe"
+  },
+  {
+    "file": "animated/pineco.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/pineco.gif",
+    "bytes": 20815,
+    "sha256": "e536fc561e0c17884eab4db07d404a1bee976f9671c9e01de3e3e7dee67556bd"
+  },
+  {
+    "file": "animated/forretress.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/forretress.gif",
+    "bytes": 29937,
+    "sha256": "7412df298d4720f97dcd547a9b865e219825021d0649a97d97f03290b3d8ef08"
+  },
+  {
+    "file": "animated/dunsparce.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/dunsparce.gif",
+    "bytes": 28476,
+    "sha256": "df226112d4e2f5891597a96209d670f09c012265bcb79132cbeb66ea1d705284"
+  },
+  {
+    "file": "animated/gligar.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/gligar.gif",
+    "bytes": 28002,
+    "sha256": "da5ed7f66fd0f8794df644201695245f1dee7581476eb151dfd5783cd13baa88"
+  },
+  {
+    "file": "animated/steelix.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/steelix.gif",
+    "bytes": 17728,
+    "sha256": "0cd0353ac8d29bb794f0e7fe55db2c168d2e88466b312c1353cffba9c1825446"
+  },
+  {
+    "file": "animated/snubbull.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/snubbull.gif",
+    "bytes": 24145,
+    "sha256": "56b63367af1f2c57f0413edb4fde2125b5da9eed3f9a653122a02ab9061ff292"
+  },
+  {
+    "file": "animated/granbull.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/granbull.gif",
+    "bytes": 20230,
+    "sha256": "82c61358a3f1005d546bae9d9d3c1428a838463c4c2b98b62ef22a89a7f3dfcc"
+  },
+  {
+    "file": "animated/qwilfish.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/qwilfish.gif",
+    "bytes": 18943,
+    "sha256": "cfdc3541f9f0a87c00da1579b9b89d6b0601844f2fc360f1ea84ff12af5484a9"
+  },
+  {
+    "file": "animated/scizor.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/scizor.gif",
+    "bytes": 242705,
+    "sha256": "e6ab6238406c65e8635b83bf1b185ec73b06bf38a6e3b4ea4363cfd8db412b3c"
+  },
+  {
+    "file": "animated/shuckle.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/shuckle.gif",
+    "bytes": 24968,
+    "sha256": "711c2fd886d97879952e2591418a6838aa9cc86247ed7562f2630551f203802c"
+  },
+  {
+    "file": "animated/heracross.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/heracross.gif",
+    "bytes": 53740,
+    "sha256": "6894b724b7ae85f074b8f0a0c807cbc92c4947801feee0e87866ca8d78a53ecf"
+  },
+  {
+    "file": "animated/sneasel.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/sneasel.gif",
+    "bytes": 49850,
+    "sha256": "2711da90ae4feb1f3c4e25e2643a8e29197a003a4914a17bf0315e12b10620cb"
+  },
+  {
+    "file": "animated/teddiursa.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/teddiursa.gif",
+    "bytes": 16928,
+    "sha256": "3f3f7b1d40d28c8e3d8c35a7bd69fe8eb7fea1db3aa4c662497c7ccf364a4ca3"
+  },
+  {
+    "file": "animated/ursaring.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/ursaring.gif",
+    "bytes": 91437,
+    "sha256": "d33a7d495c63929a27db8dc4a6189968928887678b0ddc8d560e68454b65ee15"
+  },
+  {
+    "file": "animated/slugma.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/slugma.gif",
+    "bytes": 8974,
+    "sha256": "e0a70a2b4f57bb09688ea48157ce4341c86e78b6ec90fae49edae243e8cece20"
+  },
+  {
+    "file": "animated/magcargo.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/magcargo.gif",
+    "bytes": 12099,
+    "sha256": "9c50d858b752abcbad98c25a7045f7a13034db24c15a24766ee81c8218bd9c4d"
+  },
+  {
+    "file": "animated/swinub.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/swinub.gif",
+    "bytes": 1801,
+    "sha256": "f5ed23639d2041c6fee886d23f75911ed630c90c16fcaea50ca47df89dbc8b2e"
+  },
+  {
+    "file": "animated/piloswine.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/piloswine.gif",
+    "bytes": 29384,
+    "sha256": "966c4f972df885c1c38d58f6c05ecc422255ebb33882dcab2d5081a98e35ac21"
+  },
+  {
+    "file": "animated/corsola.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/corsola.gif",
+    "bytes": 12161,
+    "sha256": "ed0dc150d22a5b466f52454940c50fa3c9a7b5f7687d7bb841c8f35eba7d61e7"
+  },
+  {
+    "file": "animated/remoraid.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/remoraid.gif",
+    "bytes": 12291,
+    "sha256": "215133ead56df449039b530953a291d57a33cd569d78f391f6781f33cd3da2c2"
+  },
+  {
+    "file": "animated/octillery.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/octillery.gif",
+    "bytes": 8644,
+    "sha256": "d843d6ddf169acb35f11ff1fa3d08b6aeaa53625c1e025ed8a1721191e85aae2"
+  },
+  {
+    "file": "animated/delibird.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/delibird.gif",
+    "bytes": 51186,
+    "sha256": "455eadbaab6320f1beebbedb2c7e06e913c87c5f0cf335ae7bfa10cdc71ed398"
+  },
+  {
+    "file": "animated/mantine.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/mantine.gif",
+    "bytes": 12044,
+    "sha256": "74ba18964539eaa0c96c95e07299d5eb1be1085ecda3ceee259e852ff54f86b5"
+  },
+  {
+    "file": "animated/skarmory.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/skarmory.gif",
+    "bytes": 122735,
+    "sha256": "a66139645dde7381dc0b2797bba9168d396a66f99e6797f838d8ff0bc1abd5db"
+  },
+  {
+    "file": "animated/houndour.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/houndour.gif",
+    "bytes": 36537,
+    "sha256": "f1d4d45a7ddbc8c173175844b731daa8b1f7cd144b9d200984f870a9d7a85494"
+  },
+  {
+    "file": "animated/houndoom.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/houndoom.gif",
+    "bytes": 52059,
+    "sha256": "ed8f5fb3dfb722483ce2be22f20620e5debb8a8e4988a4f39236cc8092b55a2b"
+  },
+  {
+    "file": "animated/kingdra.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/kingdra.gif",
+    "bytes": 35365,
+    "sha256": "884a5f8fc0d7047c0d370fe1ba275c5ec70f37ab658e20a21695f0a02e57f656"
+  },
+  {
+    "file": "animated/phanpy.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/phanpy.gif",
+    "bytes": 18304,
+    "sha256": "04b448c681e6e539b0b2213f9660bcfe099175b303cfb481bd763d5a8082f960"
+  },
+  {
+    "file": "animated/donphan.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/donphan.gif",
+    "bytes": 58050,
+    "sha256": "8c8ea740dec85157663850b8d07603e8df1a0ca89c8d29615bea02c0090010df"
+  },
+  {
+    "file": "animated/porygon2.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/porygon2.gif",
+    "bytes": 3775,
+    "sha256": "d559fc4149cc6b3ab9339697658177ec267b37db96450d2557bcaf3caabfc8ea"
+  },
+  {
+    "file": "animated/stantler.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/stantler.gif",
+    "bytes": 32176,
+    "sha256": "42cd7ed44ad62de540fc4bc52b62db87e77b767feb0973f48df1c003be20613a"
+  },
+  {
+    "file": "animated/smeargle.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/smeargle.gif",
+    "bytes": 26865,
+    "sha256": "1c8f488be622e316fa7b58806921f10877f5cf5d943d0e9edb7474d149f39613"
+  },
+  {
+    "file": "animated/tyrogue.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/tyrogue.gif",
+    "bytes": 16706,
+    "sha256": "0bb5d24a6082c9ad3d4dc3de7de40b35818e6f315cfc955291ed502e94431f08"
+  },
+  {
+    "file": "animated/hitmontop.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/hitmontop.gif",
+    "bytes": 45099,
+    "sha256": "46d4aa70394a93bc037c54c2b68cda394591a67b5b354dce9847f50d9dda19c3"
+  },
+  {
+    "file": "animated/smoochum.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/smoochum.gif",
+    "bytes": 16242,
+    "sha256": "cbc8536d0a61588e995c78b2eb50246476c12dfa7d2497e6b8c21cb49e5b69a0"
+  },
+  {
+    "file": "animated/elekid.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/elekid.gif",
+    "bytes": 27103,
+    "sha256": "660c82f5ed5cf122f152311be21e862eebd55daa4a0ac6d2d3b76d5f4d703ef0"
+  },
+  {
+    "file": "animated/magby.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/magby.gif",
+    "bytes": 11517,
+    "sha256": "a0fd97c4fabb4f9054815a1721aa63e3a5f900c45af6792cf93ff68be8505a8b"
+  },
+  {
+    "file": "animated/miltank.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/miltank.gif",
+    "bytes": 34897,
+    "sha256": "ed834e1a86157fd3403108da29dcf9f93a168669de4fa8913ff472abed7c87d2"
+  },
+  {
+    "file": "animated/blissey.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/blissey.gif",
+    "bytes": 40759,
+    "sha256": "26fbb35737675d26545bafb215dc15f369f16da487c91a358c7e0ab2227affc4"
+  },
+  {
+    "file": "animated/raikou.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/raikou.gif",
+    "bytes": 115741,
+    "sha256": "f4a8e15b031e3cff5fa9d11515f5c6fc3783894e6f24a4fe940756c0344deea7"
+  },
+  {
+    "file": "animated/entei.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/entei.gif",
+    "bytes": 69719,
+    "sha256": "40e7feda700ec848e31e975b15ab5980d837aa475ed8f974cb6d02b16baeb305"
+  },
+  {
+    "file": "animated/suicune.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/suicune.gif",
+    "bytes": 56932,
+    "sha256": "c33482b176b6be9be05ded2327edaea99ff01ddfaefa963cdabfebe9903fdbee"
+  },
+  {
+    "file": "animated/larvitar.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/larvitar.gif",
+    "bytes": 16546,
+    "sha256": "4a1d3d68f18870aff550e1332bd3a9b35a4702d93fd6c9b473dd5b124f25291f"
+  },
+  {
+    "file": "animated/pupitar.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/pupitar.gif",
+    "bytes": 17905,
+    "sha256": "32157519429cf6092efe232f350fc5c10318fd2d8031afd6204e70721fe5841e"
+  },
+  {
+    "file": "animated/tyranitar.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/tyranitar.gif",
+    "bytes": 39958,
+    "sha256": "daefd21386e3334d4385e451c9ea33dff7cef6b85a9f644903c80d00865e17d7"
+  },
+  {
+    "file": "animated/lugia.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/lugia.gif",
+    "bytes": 92574,
+    "sha256": "0c29508c7579acaa9e9a0a453ea74248edf715f7f87a4a160271e7d72c3d90d3"
+  },
+  {
+    "file": "animated/hooh.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/hooh.gif",
+    "bytes": 67918,
+    "sha256": "bebbcbb71e795c175cdfc897ad1a0d22cbfcdbc8735a894190f72b17579a19b4"
+  },
+  {
+    "file": "animated/celebi.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani/celebi.gif",
+    "bytes": 47494,
+    "sha256": "451a7b2e53fc33742e427c68a06a309a55506408f8d89c5d07a572e2343711f5"
+  },
+  {
     "file": "animated-back/bulbasaur.gif",
     "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/bulbasaur.gif",
     "bytes": 14496,
@@ -3624,6 +5424,606 @@
     "sha256": "4459f0e256dd1b46e09bbdb5dd66f2ec44a8d7c80e142b5af3dbafaffa6f5954"
   },
   {
+    "file": "animated-back/chikorita.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/chikorita.gif",
+    "bytes": 10147,
+    "sha256": "ef03df3cd55a12da83a7f8c1a303bce9034a2ce025daa9701a9178aaded603aa"
+  },
+  {
+    "file": "animated-back/bayleef.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/bayleef.gif",
+    "bytes": 38611,
+    "sha256": "bb560b7c0c34007077730907fc5de2bf7ef8a9cd2ed241fddae5e1b87de8fb1f"
+  },
+  {
+    "file": "animated-back/meganium.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/meganium.gif",
+    "bytes": 33346,
+    "sha256": "57fd737073d3a9c371ecf731898520cb3a97f30c2a22a2ad536ce5ea8cde2b16"
+  },
+  {
+    "file": "animated-back/cyndaquil.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/cyndaquil.gif",
+    "bytes": 48689,
+    "sha256": "9f47293c0a8acc2d78dc4f1795a707f5e538f1cedbfba5b84aae3bba6d48e90f"
+  },
+  {
+    "file": "animated-back/quilava.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/quilava.gif",
+    "bytes": 49875,
+    "sha256": "0ba29ca601b9611913a3a42f2abd84521a11d43084b9d0ba7e236bf497b453b3"
+  },
+  {
+    "file": "animated-back/typhlosion.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/typhlosion.gif",
+    "bytes": 83243,
+    "sha256": "b8f062a42ceecc7bfa1a27d2358c5e5f6aec047c2beb94ce0893a3365ee0855c"
+  },
+  {
+    "file": "animated-back/totodile.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/totodile.gif",
+    "bytes": 15427,
+    "sha256": "df413d6807d2837620ecd179250c3ee3b3756bc9822b257450abb7c841a456c3"
+  },
+  {
+    "file": "animated-back/croconaw.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/croconaw.gif",
+    "bytes": 52309,
+    "sha256": "4b1142f88d1a5148d1d4816882ef43f8dcabc175790cb1d8d0ad4d27aab3339f"
+  },
+  {
+    "file": "animated-back/feraligatr.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/feraligatr.gif",
+    "bytes": 38120,
+    "sha256": "c49fa2fe86c1a7c38358ca96d80e8deb6015a39582905ee4f1b320efbd5d524c"
+  },
+  {
+    "file": "animated-back/sentret.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/sentret.gif",
+    "bytes": 14536,
+    "sha256": "093ec79e51ba99fcd841496b79849c7708f30c0d1595c158e034227edd254899"
+  },
+  {
+    "file": "animated-back/furret.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/furret.gif",
+    "bytes": 30394,
+    "sha256": "b0cb6e50e8f14833b8acf0f20d0eea35615e54f378474fd108e980bf9c2e5bb3"
+  },
+  {
+    "file": "animated-back/hoothoot.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/hoothoot.gif",
+    "bytes": 27318,
+    "sha256": "652dc916cb21fd589f6ea8938b3cf3d05e0bc70c7252f865ea5f8fa5509ba202"
+  },
+  {
+    "file": "animated-back/noctowl.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/noctowl.gif",
+    "bytes": 17590,
+    "sha256": "23ff438c29891fbf12908d61f1ac69673d0eb360e340decde72c6c16770d21d7"
+  },
+  {
+    "file": "animated-back/ledyba.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/ledyba.gif",
+    "bytes": 19746,
+    "sha256": "c389372c73af8ccd0771ff3af91f87bc427c0bc7d78aa57c7dd327a2fc0d4a7f"
+  },
+  {
+    "file": "animated-back/ledian.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/ledian.gif",
+    "bytes": 29000,
+    "sha256": "3be3ce8ef0877a14ff4664a7f247463c202d9302e9a2fad5b2300690155a3717"
+  },
+  {
+    "file": "animated-back/spinarak.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/spinarak.gif",
+    "bytes": 9971,
+    "sha256": "6c87fcdd370ce06eeb27938714d39a768a2daba970a6f48588d82b097a5d5546"
+  },
+  {
+    "file": "animated-back/ariados.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/ariados.gif",
+    "bytes": 7992,
+    "sha256": "2717193eae678585e161c9d9f92d792b3cc851dff5866d171d3ba75851e17d40"
+  },
+  {
+    "file": "animated-back/crobat.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/crobat.gif",
+    "bytes": 8641,
+    "sha256": "bb9706e6c4579562c1ad9e0e60367c78acb4759c8a08ea1d4f3e8fdd2a02010c"
+  },
+  {
+    "file": "animated-back/chinchou.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/chinchou.gif",
+    "bytes": 12855,
+    "sha256": "7ca30e3d79c7288692d044bf6b869ed2f4c77814f9a874ce1055d1f0b4a118b9"
+  },
+  {
+    "file": "animated-back/lanturn.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/lanturn.gif",
+    "bytes": 48574,
+    "sha256": "f4f927f1638cb81f8cbfdd4a65ffd7cfefc9e546ef8d99dc661f66ea86f19c0d"
+  },
+  {
+    "file": "animated-back/pichu.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/pichu.gif",
+    "bytes": 14903,
+    "sha256": "facc80e1b23f18b49f141a18c3384318d49808b3bd3f0c727a29dc1d47a019a0"
+  },
+  {
+    "file": "animated-back/cleffa.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/cleffa.gif",
+    "bytes": 13226,
+    "sha256": "1fe92f3dfe3c916b16542e63ea1b7aa90089d0eb83103641088227d2d2aaaf67"
+  },
+  {
+    "file": "animated-back/igglybuff.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/igglybuff.gif",
+    "bytes": 14118,
+    "sha256": "5a200cb5b74f2658d9889302cde52f9a546733e751a161b2090908a57ad9b91a"
+  },
+  {
+    "file": "animated-back/togepi.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/togepi.gif",
+    "bytes": 19321,
+    "sha256": "3a429db4009ada487e37a9ad917cfa15fc74685ad774868ebafc9e8b8b5b1a02"
+  },
+  {
+    "file": "animated-back/togetic.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/togetic.gif",
+    "bytes": 17594,
+    "sha256": "a6b421867aabbd7e1b41a6bd80272fa76e43500c509981449c364e698bbdc640"
+  },
+  {
+    "file": "animated-back/natu.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/natu.gif",
+    "bytes": 22860,
+    "sha256": "85c4d7d9e0584790f955a5d087219b5a43c31b537fbc9bfe902c7b3268d7d424"
+  },
+  {
+    "file": "animated-back/xatu.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/xatu.gif",
+    "bytes": 25846,
+    "sha256": "b9bfd8c252234092e121600585ad0291115c95f86b19074905fdda1e272e1430"
+  },
+  {
+    "file": "animated-back/mareep.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/mareep.gif",
+    "bytes": 20721,
+    "sha256": "4281abf2d15799f53a251cf22731440324da72c657cd7602eeb0ac72e80311c2"
+  },
+  {
+    "file": "animated-back/flaaffy.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/flaaffy.gif",
+    "bytes": 23318,
+    "sha256": "e5a2181d3c8f9c1d75df7ca4a8447c3bed2de60cfae56afc062e138b12586ba5"
+  },
+  {
+    "file": "animated-back/ampharos.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/ampharos.gif",
+    "bytes": 18429,
+    "sha256": "d94ffd4c54e4b49517c5ed862b996441699d671f7e08a5e595d2424a4e5b7411"
+  },
+  {
+    "file": "animated-back/bellossom.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/bellossom.gif",
+    "bytes": 19426,
+    "sha256": "2212b66812fb5b9143f47190941933af4a8f5e24dffdf6c3f5123780824d7038"
+  },
+  {
+    "file": "animated-back/marill.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/marill.gif",
+    "bytes": 20181,
+    "sha256": "85d035fe8bcf8a8d0c371c742460875023194cc2ccc9c6e2e81eeae5820ef0ee"
+  },
+  {
+    "file": "animated-back/azumarill.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/azumarill.gif",
+    "bytes": 37725,
+    "sha256": "4ac5484a3c549855b35d96a5850a312a7764b6c3dce4318b282b4c7d93d13eca"
+  },
+  {
+    "file": "animated-back/sudowoodo.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/sudowoodo.gif",
+    "bytes": 16834,
+    "sha256": "5acebffbf44ea0434ac5be744ef6b902ed30f513072d5cc56248681a74a7c814"
+  },
+  {
+    "file": "animated-back/politoed.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/politoed.gif",
+    "bytes": 21433,
+    "sha256": "155e66a0bf64bd888b5f46c820c221f173085e290485cd2a3e7484707df00a65"
+  },
+  {
+    "file": "animated-back/hoppip.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/hoppip.gif",
+    "bytes": 31329,
+    "sha256": "148493b6e2994b7b88fe25dffc7b901ff3f04218b733233ddb00afabcec33739"
+  },
+  {
+    "file": "animated-back/skiploom.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/skiploom.gif",
+    "bytes": 14854,
+    "sha256": "e919024c863bd7329b218ddf9169f49e238a346d072fe4fa181d0313648ee5e4"
+  },
+  {
+    "file": "animated-back/jumpluff.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/jumpluff.gif",
+    "bytes": 26753,
+    "sha256": "e65e35d8bc148f243d0b4f78ea20ebbe3595e9d292972e7cf36855dd7550567f"
+  },
+  {
+    "file": "animated-back/aipom.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/aipom.gif",
+    "bytes": 9024,
+    "sha256": "8de04905a16d05ed5ce4b2855d61ff5c110e744ae1a7bd03784a662d9ee43954"
+  },
+  {
+    "file": "animated-back/sunkern.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/sunkern.gif",
+    "bytes": 9023,
+    "sha256": "b70bf158982ca0a46ffb71bf0264778bcd0ef5737b232b455df950b9ad4d16ee"
+  },
+  {
+    "file": "animated-back/sunflora.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/sunflora.gif",
+    "bytes": 9069,
+    "sha256": "be4a4dd900b227efb14352de691ac0b9d9bc378e3392983972eeb494d57b6fb4"
+  },
+  {
+    "file": "animated-back/yanma.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/yanma.gif",
+    "bytes": 66282,
+    "sha256": "adc8b47429af1c992b320e39d0962632751a49523ad68b1f003f73ddc2a67580"
+  },
+  {
+    "file": "animated-back/wooper.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/wooper.gif",
+    "bytes": 3374,
+    "sha256": "84438421ad3537890fa0cc6e370efef49c11a0c25b20f3e8e3f8e84aba703274"
+  },
+  {
+    "file": "animated-back/quagsire.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/quagsire.gif",
+    "bytes": 24551,
+    "sha256": "ad94e674c6023f7402844d17fb44be9f0f8515b3007d1bf86325292ff4b83b45"
+  },
+  {
+    "file": "animated-back/espeon.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/espeon.gif",
+    "bytes": 37432,
+    "sha256": "f4f52b48687fee083ce9eafa2e22e7d8a28a4c2db84c8b2612e1afb3cd1c9843"
+  },
+  {
+    "file": "animated-back/umbreon.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/umbreon.gif",
+    "bytes": 13807,
+    "sha256": "5881fc895a06898f8e9a431a07516603d1282ddd1c81976270fb70efe10eaa72"
+  },
+  {
+    "file": "animated-back/murkrow.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/murkrow.gif",
+    "bytes": 3706,
+    "sha256": "4d096b02532e9d2c56fba28dc4326dfa2c52d3dc975b5c19ed3677724badedc0"
+  },
+  {
+    "file": "animated-back/slowking.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/slowking.gif",
+    "bytes": 11610,
+    "sha256": "194f14ab6f5fa1ae2490b72c4dae4715542f230dfacdff64d734502d1b3e0c07"
+  },
+  {
+    "file": "animated-back/misdreavus.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/misdreavus.gif",
+    "bytes": 9412,
+    "sha256": "af7814eada39866f2c1898a4f371ab01c9f2a324d8f150d86d02593443911b7a"
+  },
+  {
+    "file": "animated-back/unown.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/unown.gif",
+    "bytes": 2627,
+    "sha256": "6c8f7b34dfd990d39e01285124b1cfcedab1b64a131625d0327d178ca48348d2"
+  },
+  {
+    "file": "animated-back/wobbuffet.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/wobbuffet.gif",
+    "bytes": 22760,
+    "sha256": "055914c35f2dc2461aee03e39d5bb1c0087c8036f50dc30570ecf07ff1fae4fb"
+  },
+  {
+    "file": "animated-back/girafarig.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/girafarig.gif",
+    "bytes": 31573,
+    "sha256": "7292e5bb8282632c2c3b46383900aeab4c54a5542122114179f35a7cf818b0d2"
+  },
+  {
+    "file": "animated-back/pineco.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/pineco.gif",
+    "bytes": 17256,
+    "sha256": "94a201eeb1ef1a57fd5ce4d82031563fe4c1911d80799b1754a51bddf4bc337e"
+  },
+  {
+    "file": "animated-back/forretress.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/forretress.gif",
+    "bytes": 31968,
+    "sha256": "b2718645d302a22298980118035be8cc1136b4500699d1473e5629a62705bc5c"
+  },
+  {
+    "file": "animated-back/dunsparce.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/dunsparce.gif",
+    "bytes": 24544,
+    "sha256": "119860ebaa2ae6b57d2da3a5e8dc10437346655ce2df110876616c79448763c2"
+  },
+  {
+    "file": "animated-back/gligar.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/gligar.gif",
+    "bytes": 21509,
+    "sha256": "acc20b48d8033a9ba0c07fcf9b7e2fb604825cec6e7fee3d602a4b55931c668c"
+  },
+  {
+    "file": "animated-back/steelix.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/steelix.gif",
+    "bytes": 14857,
+    "sha256": "e3573b5348fe62f9e9dfa0831d8dbd7ba1a1c89bee7194291c8858fde248b684"
+  },
+  {
+    "file": "animated-back/snubbull.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/snubbull.gif",
+    "bytes": 20418,
+    "sha256": "157b1c8030dc6c73feb4bfcbe657ad09d9b4280cc8e0ebe736771b809523e110"
+  },
+  {
+    "file": "animated-back/granbull.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/granbull.gif",
+    "bytes": 14681,
+    "sha256": "0c7be1f3badcac7a16e6a755f07506e3dd1736cee316fbae773a9a6ba20b2c6f"
+  },
+  {
+    "file": "animated-back/qwilfish.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/qwilfish.gif",
+    "bytes": 16656,
+    "sha256": "91f2de6d7cafa265bbc5bc361f24b981d16d54434c40aea1b1e40508f0a5cbe9"
+  },
+  {
+    "file": "animated-back/scizor.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/scizor.gif",
+    "bytes": 214684,
+    "sha256": "eaf3d02bdd24f2910dc95a1af9fa4d6728847f79049d87421ecc3d59757c2ab7"
+  },
+  {
+    "file": "animated-back/shuckle.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/shuckle.gif",
+    "bytes": 24080,
+    "sha256": "86018cea7202c3383792a37f80739f70806d2ef52de0b96bb7634b191b005b00"
+  },
+  {
+    "file": "animated-back/heracross.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/heracross.gif",
+    "bytes": 45680,
+    "sha256": "f6c33fdebd5e37abc9c04511f6524314fba4b2d6bac2dbbb1c47a44abd8d4107"
+  },
+  {
+    "file": "animated-back/sneasel.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/sneasel.gif",
+    "bytes": 43327,
+    "sha256": "cfaf4e6b13cd59827795c6d8fd1569854c245fd66dd1949e9c5777c0627c6204"
+  },
+  {
+    "file": "animated-back/teddiursa.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/teddiursa.gif",
+    "bytes": 12364,
+    "sha256": "659c8cbc8bf164a0e59a7eb10e15f57dcb53e03a27dc4a8002b65aa0998e4e2f"
+  },
+  {
+    "file": "animated-back/ursaring.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/ursaring.gif",
+    "bytes": 62673,
+    "sha256": "0176960b768fd7b14c66e18f98c07fb6ad2c203249ff391aab936648b60ef207"
+  },
+  {
+    "file": "animated-back/slugma.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/slugma.gif",
+    "bytes": 6448,
+    "sha256": "77e17ed28970b34e8865c6e54a79729f69754fb657bf4f5126c08c3645adb2d8"
+  },
+  {
+    "file": "animated-back/magcargo.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/magcargo.gif",
+    "bytes": 10986,
+    "sha256": "afe77a6115de595ee28e5b06f98b0c317635225634be1860fa0b24caaf8f4e23"
+  },
+  {
+    "file": "animated-back/swinub.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/swinub.gif",
+    "bytes": 1618,
+    "sha256": "9ba023c4f3073b2a5cb3dcd76b85cac27e1f4f4e02f2454cc4c1d7cb4bc3e7e5"
+  },
+  {
+    "file": "animated-back/piloswine.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/piloswine.gif",
+    "bytes": 16929,
+    "sha256": "1b7fce8cb401d2bd38a51696e4b1e1f32122271a4295ad9787f45baa9b42c4fe"
+  },
+  {
+    "file": "animated-back/corsola.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/corsola.gif",
+    "bytes": 11005,
+    "sha256": "3d305dafc01f989268169cea93bdd85fb9bff3c8998a49cbfc3a4c3f46d51d77"
+  },
+  {
+    "file": "animated-back/remoraid.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/remoraid.gif",
+    "bytes": 12972,
+    "sha256": "60f4a581ef2790d42b8b56614785792ad4eaf8a9ad8c8a38f32700394cc2cfa9"
+  },
+  {
+    "file": "animated-back/octillery.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/octillery.gif",
+    "bytes": 8860,
+    "sha256": "1313d33d3de3f48fea255eb91b22f2d1b6c67b9200ab2c02ff129949051528ec"
+  },
+  {
+    "file": "animated-back/delibird.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/delibird.gif",
+    "bytes": 44329,
+    "sha256": "a061d833370b8009903692c1d2ea5fda1b22f94b5b16a6974f6e81d050fb689a"
+  },
+  {
+    "file": "animated-back/mantine.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/mantine.gif",
+    "bytes": 11365,
+    "sha256": "2f18dae5e91cbc497412c7a7e7a5dc5502e4272e930ce6b605feae5bcd77a636"
+  },
+  {
+    "file": "animated-back/skarmory.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/skarmory.gif",
+    "bytes": 90846,
+    "sha256": "4bed8e070a47321c655e5fa9f96f9e611e6fea2a0b5ab0591b9bc06b26a8a187"
+  },
+  {
+    "file": "animated-back/houndour.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/houndour.gif",
+    "bytes": 20056,
+    "sha256": "cccc9ad811bff0d2a9ecd2bc0cc92070c06e7e160aadeec19bcb58441c864af1"
+  },
+  {
+    "file": "animated-back/houndoom.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/houndoom.gif",
+    "bytes": 44249,
+    "sha256": "4ed299168597b08c47c8b0254ca47fba591bb3f4d326abd4cc08bf8b30a30eb8"
+  },
+  {
+    "file": "animated-back/kingdra.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/kingdra.gif",
+    "bytes": 37067,
+    "sha256": "0525abf6e66ddcea0bea47d0bb5a610e45f01ebfce68f457fe1ae7cb3260ab2c"
+  },
+  {
+    "file": "animated-back/phanpy.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/phanpy.gif",
+    "bytes": 16558,
+    "sha256": "3659ea10a64324d0ddbd9ada184b980a09850e39938ce8809edb0bacd206f572"
+  },
+  {
+    "file": "animated-back/donphan.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/donphan.gif",
+    "bytes": 47450,
+    "sha256": "ffa2defda6217d61ba1d9afe9becdc32bda69d997c70dc9363889c4725267fd1"
+  },
+  {
+    "file": "animated-back/porygon2.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/porygon2.gif",
+    "bytes": 3396,
+    "sha256": "f181b52bd41750b7197c364735490d9041f5fb41cb66394c06611f671bf63bae"
+  },
+  {
+    "file": "animated-back/stantler.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/stantler.gif",
+    "bytes": 29094,
+    "sha256": "7a4d9c007a932d92485d5251c9860a32a868d0d7e637af43888209b5075eecd8"
+  },
+  {
+    "file": "animated-back/smeargle.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/smeargle.gif",
+    "bytes": 26484,
+    "sha256": "61c5da9eb5adc896b11d087ed396e0162d654b9c5eb16ef14be567998ec23290"
+  },
+  {
+    "file": "animated-back/tyrogue.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/tyrogue.gif",
+    "bytes": 13678,
+    "sha256": "3a5ff116e92d1e854dfcd921029ee0dd452e73cae273bac2e1939a91a2cc9a6e"
+  },
+  {
+    "file": "animated-back/hitmontop.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/hitmontop.gif",
+    "bytes": 38600,
+    "sha256": "477ddae07ed4996e98ece64100440223917148f9c79a3aba6b3f8809b1aa0f5a"
+  },
+  {
+    "file": "animated-back/smoochum.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/smoochum.gif",
+    "bytes": 11142,
+    "sha256": "b6d1bb5e0494b0602fb2f5f3b1fca219611d82a58f495dfdb2fd50548451556e"
+  },
+  {
+    "file": "animated-back/elekid.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/elekid.gif",
+    "bytes": 25792,
+    "sha256": "deabfec956bdb0605c7f49fbf46ab5f468546afe701aabe052c9249389cadc00"
+  },
+  {
+    "file": "animated-back/magby.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/magby.gif",
+    "bytes": 8635,
+    "sha256": "4aefc459de632539bbdfd3db61512678b2bbe15c79b2a529ef4e14e44b85025c"
+  },
+  {
+    "file": "animated-back/miltank.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/miltank.gif",
+    "bytes": 26633,
+    "sha256": "b5f0367eae1f9dbae3751530b467b7c2ee8a635d9e9cdd225137e343112dbcdb"
+  },
+  {
+    "file": "animated-back/blissey.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/blissey.gif",
+    "bytes": 31104,
+    "sha256": "e7dce21182b5c484bf4b619cc1b5f2a26175032b98b0e15a4f6e72db10d4f2d2"
+  },
+  {
+    "file": "animated-back/raikou.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/raikou.gif",
+    "bytes": 115221,
+    "sha256": "fef75bac9da91f94329c3486f5cbf55d80b2dfe6b778818f7f961d8bb222c93d"
+  },
+  {
+    "file": "animated-back/entei.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/entei.gif",
+    "bytes": 61028,
+    "sha256": "0585e6ec48988ca582a314db5876ac578234c9b594a2080e701149a1938d2aa2"
+  },
+  {
+    "file": "animated-back/suicune.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/suicune.gif",
+    "bytes": 56261,
+    "sha256": "7d5a4acbef16eb3c5d94e98eb2cd764c985a8898d1ba27e5bd6fdb7b78da1012"
+  },
+  {
+    "file": "animated-back/larvitar.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/larvitar.gif",
+    "bytes": 14908,
+    "sha256": "76dd1fa5b4279de682885b1de4c18a33b9098fe166032ff671a23d07ea7996c0"
+  },
+  {
+    "file": "animated-back/pupitar.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/pupitar.gif",
+    "bytes": 15075,
+    "sha256": "771d574f37a266127bb825ba6efd145eb334b71a9badfc3c7af3ec3908dcc8c8"
+  },
+  {
+    "file": "animated-back/tyranitar.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/tyranitar.gif",
+    "bytes": 35064,
+    "sha256": "6361b4baa13edf17be0633522e3b2cb77669c17db15b79c56c4c3417956e4f67"
+  },
+  {
+    "file": "animated-back/lugia.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/lugia.gif",
+    "bytes": 83181,
+    "sha256": "08948a6854ee1274604ef976bec961425470a676696d0e9a198bba718b3e6a4b"
+  },
+  {
+    "file": "animated-back/hooh.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/hooh.gif",
+    "bytes": 67085,
+    "sha256": "46288b16f49b12a1eae69e1753b54ed0c1c7536767e0f3e862de3a2523b9cb0c"
+  },
+  {
+    "file": "animated-back/celebi.gif",
+    "source": "https://play.pokemonshowdown.com/sprites/gen5ani-back/celebi.gif",
+    "bytes": 56621,
+    "sha256": "a7c1ef466174c5bebc77f4691787143165269e7c42c551eeaae7744023a14330"
+  },
+  {
     "file": "icons/bulbasaur.png",
     "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/bulbasaur.png",
     "bytes": 335,
@@ -4528,5 +6928,605 @@
     "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/mew.png",
     "bytes": 333,
     "sha256": "167f615afd36a63f4be4df127184d7262125b03c6a7c4971809afd5a30c5c00d"
+  },
+  {
+    "file": "icons/chikorita.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/chikorita.png",
+    "bytes": 312,
+    "sha256": "ba29d90bdd2ae888fb55e061226b71ec7216abe465964f51ad8d409556dd78b7"
+  },
+  {
+    "file": "icons/bayleef.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/bayleef.png",
+    "bytes": 377,
+    "sha256": "8ba99235f4e824f1474c37c16885377813f6cceedffe921a33c8693ca3d77a26"
+  },
+  {
+    "file": "icons/meganium.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/meganium.png",
+    "bytes": 451,
+    "sha256": "76afb7b7965696f7043bf008b51d87c2b1c270f54840a8f3b427344383e4d862"
+  },
+  {
+    "file": "icons/cyndaquil.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/cyndaquil.png",
+    "bytes": 333,
+    "sha256": "5eef489c8000ff7bfb81982c21ca735b03bcdcb83e1f4a56f3490fff939fc308"
+  },
+  {
+    "file": "icons/quilava.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/quilava.png",
+    "bytes": 380,
+    "sha256": "d0345e3e0491571dd50459df5d537f827f3dde8e007685db1285401e6a898069"
+  },
+  {
+    "file": "icons/typhlosion.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/typhlosion.png",
+    "bytes": 417,
+    "sha256": "5594c00e010fb9942aa15e342d49709acf406f180da2df2098bc4f2fb8a85062"
+  },
+  {
+    "file": "icons/totodile.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/totodile.png",
+    "bytes": 329,
+    "sha256": "caba8daf6f0780fb6905b137823786ba0bd8c22611f3b80830c876d818110ed0"
+  },
+  {
+    "file": "icons/croconaw.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/croconaw.png",
+    "bytes": 387,
+    "sha256": "fad076b5732b15972a42d7b148a0ad8113db17a384f8a1e94185261d1d5149f8"
+  },
+  {
+    "file": "icons/feraligatr.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/feraligatr.png",
+    "bytes": 502,
+    "sha256": "63fcf56c136d250f7addd62ee1e5470f992db8cd0405b61aa95f3ded704b0627"
+  },
+  {
+    "file": "icons/sentret.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/sentret.png",
+    "bytes": 332,
+    "sha256": "cd0a1a98fac768fdc6412d30a17bdb279f64dedc53de1a74f61d1e1d9c18be6c"
+  },
+  {
+    "file": "icons/furret.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/furret.png",
+    "bytes": 364,
+    "sha256": "010cc0e7cb2981cc1975d1dd13eea8b9f3e5fb1b26bee910bbe7dbcd772d70b8"
+  },
+  {
+    "file": "icons/hoothoot.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/hoothoot.png",
+    "bytes": 299,
+    "sha256": "bf01c15ef7864d7d50e487fd509854f7b4c8e5f79d63b9bf112ea8a54bd1bd99"
+  },
+  {
+    "file": "icons/noctowl.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/noctowl.png",
+    "bytes": 923,
+    "sha256": "cd8965ca50f3855a7b23a330e80346acc2bca142c0749a505c949e9fdfc01b72"
+  },
+  {
+    "file": "icons/ledyba.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/ledyba.png",
+    "bytes": 313,
+    "sha256": "f0641e77e10e424f700c4f82c1b8039eb0a784a61f01f1bc1ddcfcda332fd793"
+  },
+  {
+    "file": "icons/ledian.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/ledian.png",
+    "bytes": 363,
+    "sha256": "a39d428d37520594335e937e13c81b385d351b459c696b1546adb1801b9f2f63"
+  },
+  {
+    "file": "icons/spinarak.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/spinarak.png",
+    "bytes": 316,
+    "sha256": "2c342654623b60cc949f6a415cdca76239238a9832c5b26d5c26396b680bacc5"
+  },
+  {
+    "file": "icons/ariados.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/ariados.png",
+    "bytes": 408,
+    "sha256": "d6e4610c00176828d2a3091312919e7f77cd6b82fc886450074f5962bce46b25"
+  },
+  {
+    "file": "icons/crobat.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/crobat.png",
+    "bytes": 827,
+    "sha256": "cb030213ef97cd581e0a5cb22fb0e851e829ed23979da9016359ada66fce35f8"
+  },
+  {
+    "file": "icons/chinchou.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/chinchou.png",
+    "bytes": 307,
+    "sha256": "fb2023ae4fe9d3d96a8b25cec40d84ebe8397654db0ac35c8cf472fc5403380a"
+  },
+  {
+    "file": "icons/lanturn.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/lanturn.png",
+    "bytes": 761,
+    "sha256": "4633b14e6d97c8ef07e8e966d5308a2d7f879282049cd6c52b5ea7b7bc00e7a7"
+  },
+  {
+    "file": "icons/pichu.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/pichu.png",
+    "bytes": 282,
+    "sha256": "b4cc3554ceafb891d086d362956e8d2ca1ffd992d9edb2384857121d68d57017"
+  },
+  {
+    "file": "icons/cleffa.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/cleffa.png",
+    "bytes": 281,
+    "sha256": "de2b838788c673b4dcd3a845e2c742f5737440a3c57698990bc1edc281de1b41"
+  },
+  {
+    "file": "icons/igglybuff.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/igglybuff.png",
+    "bytes": 291,
+    "sha256": "d5336448aa43df133b6fe80ff031e4564f8e3f2c953bd01c5de66aa5f60cc745"
+  },
+  {
+    "file": "icons/togepi.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/togepi.png",
+    "bytes": 329,
+    "sha256": "86663e1e0c48305bf1e27bed7154711a696e4704984374fd7f8feae125e8864f"
+  },
+  {
+    "file": "icons/togetic.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/togetic.png",
+    "bytes": 325,
+    "sha256": "5f24120df94481833613a218d7f8f768d77bd764ad4e0ee4301bad1c8bd7a947"
+  },
+  {
+    "file": "icons/natu.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/natu.png",
+    "bytes": 293,
+    "sha256": "ab6865caea72f09c205775e998aaa13eb9d54919c0f4bd43dc41efa46f200715"
+  },
+  {
+    "file": "icons/xatu.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/xatu.png",
+    "bytes": 781,
+    "sha256": "f4ab598a1df98428e385bc08ed01b3492f37e597b269d535c9a72748cdb08ae0"
+  },
+  {
+    "file": "icons/mareep.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/mareep.png",
+    "bytes": 393,
+    "sha256": "9871ba3fcff5daf0d940240965356e5615c6aae069e99dcc1d9a984d9d7fdb8d"
+  },
+  {
+    "file": "icons/flaaffy.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/flaaffy.png",
+    "bytes": 375,
+    "sha256": "0e4acdc7b5126f9f3a863c8d0f6ee6506e056948961e48272757728ed93e935d"
+  },
+  {
+    "file": "icons/ampharos.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/ampharos.png",
+    "bytes": 367,
+    "sha256": "b608bffc3694a2f79f949598f0560de12c266171f17c444490243b1426162c27"
+  },
+  {
+    "file": "icons/bellossom.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/bellossom.png",
+    "bytes": 834,
+    "sha256": "ddaf582876d843e9d4347c5c7fdd76cc93555c39fb309e765484049eb18be70d"
+  },
+  {
+    "file": "icons/marill.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/marill.png",
+    "bytes": 342,
+    "sha256": "feb9097bc986fbe2bf7d6ec7989aaa3ce9fabe001e59a9ae9833edc1b25021e3"
+  },
+  {
+    "file": "icons/azumarill.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/azumarill.png",
+    "bytes": 694,
+    "sha256": "453927e5753e2689288eb197599890900e0ab08b8603d4f7590677d44e40c880"
+  },
+  {
+    "file": "icons/sudowoodo.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/sudowoodo.png",
+    "bytes": 797,
+    "sha256": "f55e2d25ae1830177d36bb3d5b2aaafb59c37a336902768236a644212c42547e"
+  },
+  {
+    "file": "icons/politoed.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/politoed.png",
+    "bytes": 837,
+    "sha256": "70da79eebd8fab25e33d508422c755e59f8b880f6b13c83631a50a33e239fbac"
+  },
+  {
+    "file": "icons/hoppip.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/hoppip.png",
+    "bytes": 348,
+    "sha256": "ebd39a9078acbc61139943fda37b3c3b9c174a5fbab64f61200143908b383ab3"
+  },
+  {
+    "file": "icons/skiploom.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/skiploom.png",
+    "bytes": 323,
+    "sha256": "deb6f1b0121b82cbd90eaa4a27560318b33c9b06a2a965d7e222f21eb62d9796"
+  },
+  {
+    "file": "icons/jumpluff.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/jumpluff.png",
+    "bytes": 366,
+    "sha256": "ee9894393bf32f3645756917145994dbbb0e234caa595d5b4c842e64418e6481"
+  },
+  {
+    "file": "icons/aipom.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/aipom.png",
+    "bytes": 383,
+    "sha256": "96e318542d1ea90542e47a9f18af4edd8ea80c12b04c30ce9af5c8b8ac076cc8"
+  },
+  {
+    "file": "icons/sunkern.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/sunkern.png",
+    "bytes": 312,
+    "sha256": "1f8f68849577e581ebdd6fd437a6bacd392411f9534603e7947eaff699d280cb"
+  },
+  {
+    "file": "icons/sunflora.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/sunflora.png",
+    "bytes": 415,
+    "sha256": "0ca209d11aed076abee6d29b3a0693ab1d16d87ddce0dcd96265d8c3f05f1a6e"
+  },
+  {
+    "file": "icons/yanma.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/yanma.png",
+    "bytes": 387,
+    "sha256": "a74815d562dd84b6e4573ae4793651e7f60e9b956773b9ed26c3a191418f7d1e"
+  },
+  {
+    "file": "icons/wooper.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/wooper.png",
+    "bytes": 312,
+    "sha256": "fab7a0368723e194a8246cb9d1f4f19453d48af2ce0e9d782f56df0af1bf9af4"
+  },
+  {
+    "file": "icons/quagsire.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/quagsire.png",
+    "bytes": 647,
+    "sha256": "cfe7cbe31412534bb5635f8cbdc5a12c849aa14c6c417bad1859990c7357b8b2"
+  },
+  {
+    "file": "icons/espeon.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/espeon.png",
+    "bytes": 824,
+    "sha256": "511ac2cf1bf0806c7c76fc9152fbfcc5ab11c45ca619395617036240be5c2c60"
+  },
+  {
+    "file": "icons/umbreon.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/umbreon.png",
+    "bytes": 670,
+    "sha256": "4b998be92bf20183211caa295b37b91a72e77b38d3e9a924e732eeedcd4be09f"
+  },
+  {
+    "file": "icons/murkrow.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/murkrow.png",
+    "bytes": 321,
+    "sha256": "1b76c17ae6b8226d688b9a813fd0beed9383d26cfe6aef34b26712e999f11b79"
+  },
+  {
+    "file": "icons/slowking.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/slowking.png",
+    "bytes": 1154,
+    "sha256": "14bfbd69471ba3ec0489dcc2935aa0490f4c4204483cb31a62a00fc02fc48032"
+  },
+  {
+    "file": "icons/misdreavus.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/misdreavus.png",
+    "bytes": 352,
+    "sha256": "33a3b53819613d92b6168e68aae193b31eaa27b930bf0b45d1794aa48d36f7f7"
+  },
+  {
+    "file": "icons/unown.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/unown.png",
+    "bytes": 197,
+    "sha256": "15ec36d2cec3702c48b19a5fb98c24bd13b91552b57dfef4165787097a055da9"
+  },
+  {
+    "file": "icons/wobbuffet.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/wobbuffet.png",
+    "bytes": 780,
+    "sha256": "4de56676c1f6d96b3f04202e795f3cd1222f8076e3989f68490403841ba8edce"
+  },
+  {
+    "file": "icons/girafarig.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/girafarig.png",
+    "bytes": 397,
+    "sha256": "286daaa3a6eccc88430a593b993e4e20ac8779af1bc5ff47b5aa89c81fb22969"
+  },
+  {
+    "file": "icons/pineco.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/pineco.png",
+    "bytes": 333,
+    "sha256": "8ff00123840aa266f268fa09aaec8f05f953303cb70de4f60e6cdb4bfa828f8e"
+  },
+  {
+    "file": "icons/forretress.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/forretress.png",
+    "bytes": 363,
+    "sha256": "6e71e3d40160bd8197321b0e82c8879c18d8f9bef98ac662021e9a31e5aa6b72"
+  },
+  {
+    "file": "icons/dunsparce.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/dunsparce.png",
+    "bytes": 711,
+    "sha256": "06de9925206a7c0f67df6e418b0cf07be3df76bd95246debb3a53e8c6efc174b"
+  },
+  {
+    "file": "icons/gligar.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/gligar.png",
+    "bytes": 413,
+    "sha256": "1293247507c67321ad1e25c3e8fdcbfe0c240b0221feb1be21b1d2f0d550347d"
+  },
+  {
+    "file": "icons/steelix.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/steelix.png",
+    "bytes": 1217,
+    "sha256": "979664e96b21e12180ae9bb4c4bcddea703a47d1e940050d7061827fd0fe4af2"
+  },
+  {
+    "file": "icons/snubbull.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/snubbull.png",
+    "bytes": 371,
+    "sha256": "63bd5554e1e1cda0e8ac5b6735dbf51a02b5e6fc51e10e085fe02214da34ec61"
+  },
+  {
+    "file": "icons/granbull.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/granbull.png",
+    "bytes": 365,
+    "sha256": "9495286b0a1516a45cdbf9817cc9c968df9f018244ebdc8d6019e764527b889d"
+  },
+  {
+    "file": "icons/qwilfish.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/qwilfish.png",
+    "bytes": 749,
+    "sha256": "47db7980f29af79e493ecff63a4c362e6ea5c1a021ee02bd9cfb7cbe620165a9"
+  },
+  {
+    "file": "icons/scizor.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/scizor.png",
+    "bytes": 876,
+    "sha256": "2eac12e1774f0dc00f4c15c30171e0300cadc53ef7b400b39ff0d5e23436874d"
+  },
+  {
+    "file": "icons/shuckle.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/shuckle.png",
+    "bytes": 629,
+    "sha256": "b74ca07a5945cbdc707d248750800e11f9697b60668e1528175319dcf591bd63"
+  },
+  {
+    "file": "icons/heracross.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/heracross.png",
+    "bytes": 923,
+    "sha256": "0be0d4758b285d89853657346da903c458617dec8ad75de499617a240d490bca"
+  },
+  {
+    "file": "icons/sneasel.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/sneasel.png",
+    "bytes": 366,
+    "sha256": "b644895a50f86a4f61e75892ec8db6cd42f854edc1779ff32cd1946a59cc04ce"
+  },
+  {
+    "file": "icons/teddiursa.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/teddiursa.png",
+    "bytes": 321,
+    "sha256": "b6a1511be0efa808bea7c1c9d902ad021091ed38722a85698304d4ca7d3d7782"
+  },
+  {
+    "file": "icons/ursaring.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/ursaring.png",
+    "bytes": 372,
+    "sha256": "5853c86ce70eb2e58e0c61ec120a0989009a31ab000156c0d38648200547513b"
+  },
+  {
+    "file": "icons/slugma.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/slugma.png",
+    "bytes": 327,
+    "sha256": "e29007894eeb53edb720303a7efdf48e8ac534d6c3cda1b096b67229eaabd0cc"
+  },
+  {
+    "file": "icons/magcargo.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/magcargo.png",
+    "bytes": 398,
+    "sha256": "bd678e507cfe98e4c5bcbff923975d2cd81f59529e1e8a88bc3c8746f44ba83a"
+  },
+  {
+    "file": "icons/swinub.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/swinub.png",
+    "bytes": 250,
+    "sha256": "4e53f6527b9fd6901dd17b02dc14e83e80342056fddc92c9dba9f52c5079225a"
+  },
+  {
+    "file": "icons/piloswine.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/piloswine.png",
+    "bytes": 340,
+    "sha256": "7aee71df6f341d4cae540e92cd11dcd879f2c6bdac433e0095e1126e0b57c3cd"
+  },
+  {
+    "file": "icons/corsola.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/corsola.png",
+    "bytes": 360,
+    "sha256": "05bccc933152f66f5019a36eca00fe7d88a47698c55f7ae5bb98b426eeafa51d"
+  },
+  {
+    "file": "icons/remoraid.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/remoraid.png",
+    "bytes": 257,
+    "sha256": "7b6be3b82c006323b928d0806093808263986569156afe5910ba7e6cc363778d"
+  },
+  {
+    "file": "icons/octillery.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/octillery.png",
+    "bytes": 696,
+    "sha256": "0c054946b7305d1291b68552330d844d9b4c20daa9bbb29e4555a99c7203c40b"
+  },
+  {
+    "file": "icons/delibird.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/delibird.png",
+    "bytes": 767,
+    "sha256": "528c3cd6960921733256d0a5a813ac3cc54b2396ba3cf2e0d767c46d9461ea7e"
+  },
+  {
+    "file": "icons/mantine.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/mantine.png",
+    "bytes": 837,
+    "sha256": "bb5e70ce83cf9e9ac11d117d2b546af3d3018feaca72723b2d018483eec7e4ae"
+  },
+  {
+    "file": "icons/skarmory.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/skarmory.png",
+    "bytes": 874,
+    "sha256": "4ddaf46eea0f8a695f46c450a77bef29dd15c62c0bbab80a34d4f0b473af9af6"
+  },
+  {
+    "file": "icons/houndour.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/houndour.png",
+    "bytes": 326,
+    "sha256": "623168c6bb15357ae6ec342be62e410c4966641696f4bfe46a982250fce9048a"
+  },
+  {
+    "file": "icons/houndoom.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/houndoom.png",
+    "bytes": 348,
+    "sha256": "b5f41e22656e91f0a891401ae9b8495afb11d44044f7b096c7150d488113abab"
+  },
+  {
+    "file": "icons/kingdra.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/kingdra.png",
+    "bytes": 786,
+    "sha256": "c57cd57420f53c921ba7ed1f88ef0963e69ffca205f8aa89bfb5524e4cca85ed"
+  },
+  {
+    "file": "icons/phanpy.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/phanpy.png",
+    "bytes": 290,
+    "sha256": "b330b0ab6b9cb4dacc0b80cb49424a0ec8c8f815c7736c0e7c3b9276e1328acd"
+  },
+  {
+    "file": "icons/donphan.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/donphan.png",
+    "bytes": 430,
+    "sha256": "82b904a7880373ae01e8b3e2250740f48c1e3ab88b84b5e447c72c6318e242b6"
+  },
+  {
+    "file": "icons/porygon2.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/porygon2.png",
+    "bytes": 702,
+    "sha256": "130c5564b948a770779d730be398f6052d64db4eabea9962cce3165746fa0ddb"
+  },
+  {
+    "file": "icons/stantler.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/stantler.png",
+    "bytes": 411,
+    "sha256": "a56be2dd7e25fa6ce79d680eb13da1e50e9706ed91b3a118269ccec817ed374f"
+  },
+  {
+    "file": "icons/smeargle.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/smeargle.png",
+    "bytes": 396,
+    "sha256": "07e422194657a95f27d8c306d7f241d31e709246829a6a36b7150bf5f5ec48ec"
+  },
+  {
+    "file": "icons/tyrogue.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/tyrogue.png",
+    "bytes": 312,
+    "sha256": "b09b4b56ea3dbe95aeda7af31330fac4d5cda4cee2e5bb04ef01d42fef4d19f8"
+  },
+  {
+    "file": "icons/hitmontop.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/hitmontop.png",
+    "bytes": 885,
+    "sha256": "05f3511d0bc9921dec71ce40165f20919b6e361b869a79b91b4e4c7cab8bf1bb"
+  },
+  {
+    "file": "icons/smoochum.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/smoochum.png",
+    "bytes": 321,
+    "sha256": "2b1fce4bfae8c8563f6884e497c01be3fce123723ac4504d633528d9a56eec6b"
+  },
+  {
+    "file": "icons/elekid.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/elekid.png",
+    "bytes": 339,
+    "sha256": "e5dd16a9c780f815e573616198c26e88a1c313f29c86aefbff2c1e5da1d7adb0"
+  },
+  {
+    "file": "icons/magby.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/magby.png",
+    "bytes": 321,
+    "sha256": "f42063facd77bc21bbc04d29d6337d68118bb7903359f5c1b5b7381b6a4182fa"
+  },
+  {
+    "file": "icons/miltank.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/miltank.png",
+    "bytes": 928,
+    "sha256": "adaf40b617616cb1fdea128e36e4416a1dce7ae6ec2e681daeec5dd10de927bb"
+  },
+  {
+    "file": "icons/blissey.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/blissey.png",
+    "bytes": 970,
+    "sha256": "c6bb04aab108b97391ab2881b8eb0b192d201ac7bdbcf683d719396bd0c65a1c"
+  },
+  {
+    "file": "icons/raikou.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/raikou.png",
+    "bytes": 1313,
+    "sha256": "9a39c46eb7bae75084809cd1c6e34e6b6c544c3153b1f40081e6f21c41082f00"
+  },
+  {
+    "file": "icons/entei.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/entei.png",
+    "bytes": 1168,
+    "sha256": "4ef19ff06fc1efe2e1a1219534c01bd96d3b8bbf0f124a4ddbab593b99fa7945"
+  },
+  {
+    "file": "icons/suicune.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/suicune.png",
+    "bytes": 1247,
+    "sha256": "553766642bcb4efa4db8d4b6cab7edb54c3742e181c4887df07532ebf44093e4"
+  },
+  {
+    "file": "icons/larvitar.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/larvitar.png",
+    "bytes": 304,
+    "sha256": "4955adcd469a5cae83c9bd8171b740f8fca03b0c7b6d9b9b1e8b4e15eee42607"
+  },
+  {
+    "file": "icons/pupitar.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/pupitar.png",
+    "bytes": 308,
+    "sha256": "359a7b2c572d8d0fc310565368432822b4f11d77a94c3599ecd58b1c23d74eaa"
+  },
+  {
+    "file": "icons/tyranitar.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/tyranitar.png",
+    "bytes": 1026,
+    "sha256": "8ecaeb59a1cc463c46e2d74339943a983a13c3dab0d0dd86ef6bf7cd2c357ea5"
+  },
+  {
+    "file": "icons/lugia.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/lugia.png",
+    "bytes": 931,
+    "sha256": "678c0ad22fd40969811ca8dd6d02275a3720b7758cb09cd8fb3168a233332029"
+  },
+  {
+    "file": "icons/hooh.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/ho-oh.png",
+    "bytes": 1440,
+    "sha256": "fb8028bf35b3c5fe08c73104fad29145ca87e2abcea2b2e45266ad15ff9dd2b0"
+  },
+  {
+    "file": "icons/celebi.png",
+    "source": "https://raw.githubusercontent.com/msikma/pokesprite/c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e/pokemon-gen8/regular/celebi.png",
+    "bytes": 315,
+    "sha256": "2aa47d779a428e346af6696685247751467012a7bba54740c3a1319dccd88758"
   }
 ]
