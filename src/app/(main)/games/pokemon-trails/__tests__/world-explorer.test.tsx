@@ -10,6 +10,7 @@ import {
 import type { PokemonCollection } from '@/domains/typing/pokemon';
 import type { TrailDirection } from '@/domains/typing/pokemon-world';
 import type { TrailTrainer } from '@/domains/typing/pokemon-trainer';
+import { TRAIL_STEP_MS } from '../trail-motion';
 jest.mock('../world.module.css', () => ({}));
 
 const collection: PokemonCollection = {
@@ -68,7 +69,10 @@ function map() {
   return host.querySelector<HTMLDivElement>('[aria-label^="Walkable world"]')!;
 }
 function key(key: string) {
-  act(() => map().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })));
+  act(() => {
+    map().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    map().dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }));
+  });
 }
 function button(prefix: string) {
   return [...host.querySelectorAll('button')].find((b) => b.textContent?.startsWith(prefix))!;
@@ -167,6 +171,53 @@ it('animates the selected trainer in the facing row while walking', () => {
   expect(map().querySelector('[data-trainer="brendan"]')?.getAttribute('data-frame')).toBe('1');
   act(() => jest.advanceTimersByTime(160));
   expect(map().querySelector('[data-trainer="brendan"]')?.getAttribute('data-frame')).toBe('0');
+});
+it('uses the same visual step duration for the trainer and clamped camera', () => {
+  saved = { ...collection, world: { ...initialTrailWorld(), x: 10 } };
+  act(() =>
+    root.render(
+      <WorldExplorer
+        key="camera"
+        collection={saved}
+        disabled={false}
+        onTravel={travel}
+        onChooseTrainer={chooseTrainer}
+      />,
+    ),
+  );
+  key('ArrowRight');
+  expect(map().querySelector<SVGGElement>('[data-world-camera]')!.style.transform).toBe(
+    'translate(-32px, -192px)',
+  );
+  expect(map().querySelector<SVGGElement>('[data-world-trainer]')!.style.transform).toBe(
+    'translate(352px, 368px)',
+  );
+  expect(host.querySelector('section')!.style.getPropertyValue('--trail-step-duration')).toBe(
+    `${TRAIL_STEP_MS}ms`,
+  );
+});
+it('walks steadily while a key is held, ignores OS repeats, and stops on keyup or blur', async () => {
+  act(() =>
+    map().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })),
+  );
+  act(() =>
+    map().dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', repeat: true, bubbles: true }),
+    ),
+  );
+  expect(map().getAttribute('aria-label')).toContain('Position 5, 12');
+  await act(async () => jest.advanceTimersByTime(TRAIL_STEP_MS * 3));
+  expect(map().getAttribute('aria-label')).toContain('Position 8, 12');
+  act(() => map().dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowRight', bubbles: true })));
+  await act(async () => jest.advanceTimersByTime(TRAIL_STEP_MS * 2));
+  expect(map().getAttribute('aria-label')).toContain('Position 8, 12');
+  act(() => {
+    map().focus();
+    map().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    map().blur();
+  });
+  await act(async () => jest.advanceTimersByTime(TRAIL_STEP_MS * 2));
+  expect(map().getAttribute('aria-label')).toContain('Position 9, 12');
 });
 it.each(['brendan', 'ethan', 'lyra', 'may'] as const)(
   'clips %s to one native-sized frame in each direction',

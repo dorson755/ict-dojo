@@ -1,0 +1,93 @@
+.transition {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  color: #f5f4e9;
+  background: #101a2130;
+  animation: encounterDim var(--encounter-duration) ease-out both;
+}
+.shutter {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.band {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: calc(100% / 7 + 1px);
+  background: #101a21;
+  transform: translateX(var(--entry-side));
+  animation: encounterBand calc(var(--encounter-duration) * 0.75) cubic-bezier(0.2, 0.7, 0.2, 1)
+    both;
+}
+.notice {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  animation: encounterNotice var(--encounter-duration) ease-out both;
+}
+.notice p {
+  margin: 0;
+  font: 700 1rem/1.5 var(--font-body, system-ui, sans-serif);
+  text-shadow: 0 2px 6px #101a21;
+}
+.skip {
+  position: absolute;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #f5f4e980;
+  border-radius: 5px;
+  background: #101a21;
+  color: #f5f4e9;
+  font: 600 0.8rem/1.4 var(--font-body, system-ui, sans-serif);
+  cursor: pointer;
+}
+.skip:focus-visible {
+  outline: 3px solid #f6d580;
+  outline-offset: 3px;
+}
+@keyframes encounterBand {
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes encounterDim {
+  to {
+    background: #101a21;
+  }
+}
+@keyframes encounterNotice {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  25%,
+  85% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .transition,
+  .band,
+  .notice {
+    animation: none;
+  }
+  .band {
+    transform: none;
+  }
+}

@@ -51,6 +51,19 @@ class AutotileTests(unittest.TestCase):
             colors = [color for _, color in art.getcolors(maxcolors=1024)]
             self.assertNotIn((255, 0, 255, 255), colors, f"neighborhood {mask}")
 
+    def test_enlarged_grass_stays_aligned_across_world_tile_edges(self):
+        texture = Image.new("RGBA", (48, 48))
+        for y in range(48):
+            for x in range(48):
+                texture.putpixel((x, y), (x, y, 10, 255))
+        for world_x, world_y in ((0, 0), (32, 0), (64, 32), (96, 64)):
+            art = ASSETS.repeat_texture(texture, world_x, world_y)
+            for x, y in ((0, 0), (15, 15), (31, 31), (0, 31), (31, 0)):
+                self.assertEqual(
+                    art.getpixel((x, y)),
+                    ((world_x + x) % 48, (world_y + y) % 48, 10, 255),
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

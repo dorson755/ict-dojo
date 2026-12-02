@@ -45,6 +45,14 @@ battles are not implemented.
   needs retrying. A failed save retains the pending path. Unload warns when a path
   is unsaved. Reload restores the last acknowledged server position and discoveries.
   Returning from a battle keeps that position. Finds do not award platform XP.
+- Each accepted step glides the trainer and camera together over 140 ms. Holding
+  a direction walks one tile per 140 ms, ignoring OS key repeat; key release,
+  map blur, window blur, and hidden tabs stop it. Routine saves show their
+  overlay only after 300 ms, so quick batch saves do not flash.
+- New encounters open with a 720 ms horizontal band wipe and status message. The
+  typing clock does not start until the battle input receives focus. Skip
+  animation or Escape enters immediately. Resumed encounters and
+  `prefers-reduced-motion` skip the wipe; reduced motion also disables gliding.
 
 ## Learning and gameplay
 
@@ -132,7 +140,8 @@ clearance. Downloaded assets comprise 1,255 sprites/icons (15,667,294 bytes tota
 with source URLs and hashes in the manifest. No hotlinking, external game scripts,
 game music, or fonts. The meadow illustration, discovery markers, and shrine icons
 are original. The terrain, trees, bridges, and camp building use native-scale crops
-from the user-supplied Ekat's Public Tiles pack. Its credits and source hashes are
+(tall grass is enlarged 1.5× with nearest-neighbor sampling, world-aligned across
+tiles) from the user-supplied Ekat's Public Tiles pack. Its credits and source hashes are
 retained in `world/CREDITS.txt` and `world/manifest.json`; no separate license was
 supplied. The 1152×768 PNG scene is baked from the existing `worldTile` layout,
 without changing gameplay or saves. A layout-hash test prevents stale map artwork.
@@ -197,7 +206,7 @@ neighbor combinations without sampling placeholder cells.
 | --- | --- |
 | Framework/build | Next.js 16.4.3, React 19.2.8; `npm run dev`, `npm run build` |
 | World lifecycle/input | `WorldExplorer.tsx`: map-local key events, ref-backed pending path, idle-save timeout cleanup, unload warning |
-| World artwork | `scripts/prepare-pokemon-world-assets.py`, `public/pokemon-trails/world`: native-scale Ekat crops composed against the shared domain map; scene/source hashes and retained credits |
+| World artwork | `scripts/prepare-pokemon-world-assets.py`, `public/pokemon-trails/world`: native-scale Ekat crops (1.5× nearest-neighbor tall grass) composed against the shared domain map; scene/source hashes and retained credits |
 | Trainer appearance | `pokemon-trainer.ts`, `WorldExplorer.tsx`, `PokemonCollection.trainer`: saved Brendan/Ethan/Lyra/May selection and reduced-motion-aware direction-row animation |
 | World state/collisions | `pokemon-world.ts`: `walkTrailWorld`, `inspectTrailWorld`, `chooseWorldOpponent`; shared client preview/server rules |
 | Content IDs/assets | `pokemon.ts`, `pokemon-johto.ts`: stable families/species and national order; `public/pokemon-trails/manifest.json` |

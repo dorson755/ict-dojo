@@ -174,6 +174,17 @@
   aspect-ratio: 20/13;
   image-rendering: pixelated;
 }
+.worldCamera,
+.worldTrainer {
+  transform-origin: 0 0;
+  transition: transform var(--trail-step-duration, 140ms) linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .worldCamera,
+  .worldTrainer {
+    transition: none;
+  }
+}
 .focusHint {
   position: absolute;
   bottom: 10px;

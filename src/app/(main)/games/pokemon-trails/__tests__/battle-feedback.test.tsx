@@ -6,9 +6,11 @@ import { prepareTrailEncounter, finishTrailEncounter } from '../actions';
 import { TrailAudio, TRAIL_MUSIC_KEY, TRAIL_SOUND_KEY } from '../trail-audio';
 import type { PokemonCollection, PokemonEncounter } from '@/domains/typing/pokemon';
 import { fallbackQuestContent, QUEST_STAGES } from '@/domains/typing/quest';
+import { TRAIL_ENCOUNTER_MS } from '../trail-motion';
 
 jest.mock('../trails.module.css', () => ({}));
 jest.mock('../world.module.css', () => ({}));
+jest.mock('../encounter-transition.module.css', () => ({}));
 jest.mock('../actions', () => ({
   changeTrailPartner: jest.fn(),
   chooseTrailTrainer: jest.fn(),
@@ -77,6 +79,7 @@ function button(text: string) {
 }
 async function start() {
   await act(async () => button('Explore the meadow').click());
+  act(() => button('Skip animation').click());
   return host.querySelector<HTMLInputElement>('#trail-typing')!;
 }
 function type(keys: string) {
@@ -223,4 +226,51 @@ it('pauses sound with typing focus and reports unavailable audio without blockin
   expect(host.querySelector('[aria-label="Opponent HP"]')!.getAttribute('aria-valuenow')).toBe(
     '72',
   );
+});
+describe('encounter transition', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+    window.matchMedia = undefined as unknown as typeof window.matchMedia;
+  });
+  it('plays a short focused wipe before the battle and keeps the typing clock stopped', async () => {
+    jest.useFakeTimers();
+    await act(async () => button('Explore the meadow').click());
+    const dialog = host.querySelector('[data-encounter-transition="battle"]')!;
+    expect(dialog.getAttribute('role')).toBe('dialog');
+    expect(dialog.textContent).toContain('A wild Pokémon appeared!');
+    expect(document.activeElement?.textContent).toBe('Skip animation');
+    expect(host.querySelector('#trail-typing')).toBeNull();
+    expect(host.firstElementChild!.hasAttribute('inert')).toBe(true);
+    act(() => jest.advanceTimersByTime(TRAIL_ENCOUNTER_MS - 1));
+    expect(host.querySelector('#trail-typing')).toBeNull();
+    act(() => jest.advanceTimersByTime(1));
+    expect(host.querySelector('[data-encounter-transition]')).toBeNull();
+    expect(document.activeElement?.id).toBe('trail-typing');
+  });
+  it('lets Escape skip the wipe', async () => {
+    await act(async () => button('Explore the meadow').click());
+    act(() =>
+      host
+        .querySelector('[data-encounter-transition]')!
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+    );
+    expect(host.querySelector('#trail-typing')).not.toBeNull();
+  });
+  it('skips the wipe when resuming a saved encounter or when motion is reduced', async () => {
+    act(() =>
+      root.render(
+        <TrailsClient key="resume" initialCollection={{ ...collection, active: encounter }} />,
+      ),
+    );
+    await act(async () => button('Resume encounter').click());
+    expect(host.querySelector('[data-encounter-transition]')).toBeNull();
+    expect(host.querySelector('#trail-typing')).not.toBeNull();
+    window.matchMedia = jest
+      .fn()
+      .mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+    act(() => root.render(<TrailsClient key="reduced" initialCollection={collection} />));
+    await act(async () => button('Explore the meadow').click());
+    expect(host.querySelector('[data-encounter-transition]')).toBeNull();
+    expect(host.querySelector('#trail-typing')).not.toBeNull();
+  });
 });

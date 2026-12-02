@@ -1,6 +1,7 @@
 'use client';
 
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { PokemonCollection } from '@/domains/typing/pokemon';
 import {
   initialTrailWorld,
@@ -18,6 +19,7 @@ import {
 import type { TrailDirection } from '@/domains/typing/pokemon-world';
 import { TRAIL_TRAINERS } from '@/domains/typing/pokemon-trainer';
 import type { TrailTrainer } from '@/domains/typing/pokemon-trainer';
+import { prefersReducedTrailMotion, TRAIL_STEP_MS, TRAIL_WALK_FRAME_MS } from './trail-motion';
 import styles from './world.module.css';
 
 const TILE = 32;
@@ -46,15 +48,24 @@ const directions: Record<string, TrailDirection> = {
 function TrainerSprite({
   trainer,
   direction = 'down',
-  frame = 0,
+  walking = false,
   className,
 }: {
   trainer: TrailTrainer;
   direction?: TrailDirection;
-  frame?: number;
+  walking?: boolean;
   className?: string;
 }) {
   const sprite = TRAIL_TRAINERS[trainer];
+  const [walkFrame, setWalkFrame] = useState(0);
+  useEffect(() => {
+    if (!walking) return;
+    const timer = window.setInterval(() => {
+      if (!prefersReducedTrailMotion()) setWalkFrame((frame) => frame + 1);
+    }, TRAIL_WALK_FRAME_MS);
+    return () => window.clearInterval(timer);
+  }, [walking]);
+  const frame = walking ? walkFrame % sprite.columns : 0;
   return (
     <svg
       className={className}
@@ -164,7 +175,8 @@ export default function WorldExplorer({
   const [trainerSaving, setTrainerSaving] = useState(false);
   const [trainerError, setTrainerError] = useState('');
   const [walking, setWalking] = useState(false);
-  const [walkFrame, setWalkFrame] = useState(0);
+  const [heldDirection, setHeldDirection] = useState<TrailDirection | null>(null);
+  const heldKeys = useRef(new Map<string, TrailDirection>());
   const current = useRef(world);
   const saved = useRef(world);
   const pending = useRef<TrailDirection[]>([]);
@@ -174,21 +186,14 @@ export default function WorldExplorer({
   const changeTrainerButton = useRef<HTMLButtonElement>(null);
   const wasChoosingTrainer = useRef(false);
   const walkingTimer = useRef<number | null>(null);
-  const lastStep = useRef(0);
   const interactionAttempt = useRef(false);
   const active = !!collection.active;
   const trainer = collection.trainer ? TRAIL_TRAINERS[collection.trainer] : null;
-  const frameCount = trainer?.columns ?? 4;
   const area = worldArea(world.x, world.y);
   const nearby = nearbyWorldObject(world);
   const cx = Math.max(0, Math.min(WORLD_WIDTH - VIEW_W, world.x - Math.floor(VIEW_W / 2)));
   const cy = Math.max(0, Math.min(WORLD_HEIGHT - VIEW_H, world.y - Math.floor(VIEW_H / 2)));
 
-  useEffect(() => {
-    if (!walking) return;
-    const timer = window.setInterval(() => setWalkFrame((frame) => frame + 1), 100);
-    return () => window.clearInterval(timer);
-  }, [walking]);
   useEffect(
     () => () => {
       if (walkingTimer.current !== null) window.clearTimeout(walkingTimer.current);
@@ -200,21 +205,50 @@ export default function WorldExplorer({
     else if (wasChoosingTrainer.current) changeTrainerButton.current?.focus();
     wasChoosingTrainer.current = choosingTrainer;
   }, [choosingTrainer]);
-  function animateStep() {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const stopHeldKeys = useCallback(() => {
+    heldKeys.current.clear();
+    setHeldDirection(null);
+  }, []);
+  useEffect(() => {
+    const hidden = () => {
+      if (document.hidden) stopHeldKeys();
+    };
+    window.addEventListener('blur', stopHeldKeys);
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      window.removeEventListener('blur', stopHeldKeys);
+      document.removeEventListener('visibilitychange', hidden);
+    };
+  }, [stopHeldKeys]);
+  // Routine batch saves usually finish quickly; showing the overlay at once makes held walking flicker.
+  const [showSaving, setShowSaving] = useState(false);
+  const saving = syncing || disabled;
+  useEffect(() => {
+    if (!saving) return;
+    const timer = window.setTimeout(() => setShowSaving(true), 300);
+    return () => {
+      window.clearTimeout(timer);
+      setShowSaving(false);
+    };
+  }, [saving]);
+  const animateStep = useCallback(() => {
+    if (prefersReducedTrailMotion()) {
+      setWalking(false);
+      return;
+    }
     setWalking(true);
     if (walkingTimer.current !== null) window.clearTimeout(walkingTimer.current);
     walkingTimer.current = window.setTimeout(() => {
       setWalking(false);
       walkingTimer.current = null;
-    }, 260);
-  }
+    }, TRAIL_STEP_MS + 40);
+  }, []);
   async function chooseTrainer(trainerId: TrailTrainer) {
     setTrainerSaving(true);
     setTrainerError('');
     try {
       await onChooseTrainer(trainerId);
-      setWalkFrame(0);
+      setWalking(false);
       setChoosingTrainer(false);
       setMessage(
         `${TRAIL_TRAINERS[trainerId].name} is ready to explore. Your collection and trail progress are unchanged.`,
@@ -261,26 +295,35 @@ export default function WorldExplorer({
     },
     [disabled, active, choosingTrainer, collection.trainer, onTravel],
   );
-  function move(direction: TrailDirection) {
-    if (
-      lock.current ||
-      disabled ||
-      active ||
-      failed ||
-      journal ||
-      choosingTrainer ||
-      !collection.trainer
-    )
-      return;
-    const previous = current.current;
-    const next = walkTrailWorld(previous, [direction]);
-    current.current = next.world;
-    pending.current.push(direction);
-    setDirty(true);
-    setWorld(next.world);
-    if (next.world.steps > previous.steps) animateStep();
-    if (next.trigger || pending.current.length >= 24) void sync();
-  }
+  const move = useCallback(
+    (direction: TrailDirection) => {
+      if (
+        lock.current ||
+        disabled ||
+        active ||
+        failed ||
+        journal ||
+        choosingTrainer ||
+        !collection.trainer
+      )
+        return;
+      const previous = current.current;
+      const next = walkTrailWorld(previous, [direction]);
+      if (next.world.steps === previous.steps && previous.facing === direction) return;
+      current.current = next.world;
+      pending.current.push(direction);
+      setDirty(true);
+      setWorld(next.world);
+      if (next.world.steps > previous.steps) animateStep();
+      if (next.trigger || pending.current.length >= 24) void sync();
+    },
+    [disabled, active, failed, journal, choosingTrainer, collection.trainer, sync, animateStep],
+  );
+  useEffect(() => {
+    if (!heldDirection || disabled || active || failed || journal || choosingTrainer) return;
+    const timer = window.setInterval(() => move(heldDirection), TRAIL_STEP_MS);
+    return () => window.clearInterval(timer);
+  }, [heldDirection, move, disabled, active, failed, journal, choosingTrainer]);
   // Save short walks too; the timeout is cancelled while the student keeps moving.
   useEffect(() => {
     if (!pending.current.length || syncing || failed) return;
@@ -299,7 +342,11 @@ export default function WorldExplorer({
   }, []);
 
   return (
-    <section className={styles.explorer} aria-label="Pokémon overworld">
+    <section
+      className={styles.explorer}
+      aria-label="Pokémon overworld"
+      style={{ '--trail-step-duration': `${TRAIL_STEP_MS}ms` } as CSSProperties}
+    >
       <header className={styles.heading}>
         <div>
           <span className={styles.eyebrow}>Kanto + Johto · Field expedition</span>
@@ -388,21 +435,32 @@ export default function WorldExplorer({
             const direction = directions[event.key];
             if (direction) {
               event.preventDefault();
-              if (performance.now() - lastStep.current < 105 && event.repeat) return;
-              lastStep.current = performance.now();
+              const key = event.key.toLowerCase();
+              if (heldKeys.current.has(key)) return;
+              heldKeys.current.set(key, direction);
+              setHeldDirection(direction);
               move(direction);
             } else if (event.key === 'e' || event.key === 'E' || event.key === 'Enter') {
               event.preventDefault();
               if (!event.repeat && !journal) void sync(true);
             }
           }}
+          onKeyUp={(event) => {
+            heldKeys.current.delete(event.key.toLowerCase());
+            setHeldDirection([...heldKeys.current.values()].at(-1) ?? null);
+          }}
+          onBlur={stopHeldKeys}
         >
           <svg
             viewBox={`0 0 ${VIEW_W * TILE} ${VIEW_H * TILE}`}
             className={styles.map}
             aria-hidden="true"
           >
-            <g transform={`translate(${-cx * TILE} ${-cy * TILE})`}>
+            <g
+              className={styles.worldCamera}
+              style={{ transform: `translate(${-cx * TILE}px, ${-cy * TILE}px)` }}
+              data-world-camera=""
+            >
               <WorldTerrain />
               {WORLD_DISCOVERIES.filter((d) => !world.discoveries.includes(d.id)).map((d) => (
                 <g key={d.id} transform={`translate(${d.x * TILE} ${d.y * TILE})`}>
@@ -418,12 +476,16 @@ export default function WorldExplorer({
               ))}
               {collection.trainer ? (
                 <g
-                  transform={`translate(${world.x * TILE + (TILE - trainer!.frameWidth) / 2} ${world.y * TILE - 16})`}
+                  className={styles.worldTrainer}
+                  style={{
+                    transform: `translate(${world.x * TILE + (TILE - trainer!.frameWidth) / 2}px, ${world.y * TILE - 16}px)`,
+                  }}
+                  data-world-trainer=""
                 >
                   <TrainerSprite
                     trainer={collection.trainer}
                     direction={world.facing}
-                    frame={walking ? walkFrame % frameCount : 0}
+                    walking={walking}
                     className={styles.mapTrainer}
                   />
                 </g>
@@ -438,12 +500,12 @@ export default function WorldExplorer({
             </g>
           </svg>
           <span className={styles.focusHint}>Click the map to walk · WASD / arrows</span>
-          {syncing && (
+          {syncing && showSaving && (
             <div className={styles.mapStatus} role="status">
               Checking the trail…
             </div>
           )}
-          {(disabled || active || choosingTrainer || !collection.trainer) && (
+          {(active || choosingTrainer || !collection.trainer || (disabled && showSaving)) && (
             <div className={styles.mapStatus} role="status">
               {choosingTrainer || !collection.trainer
                 ? 'Choose a trainer before exploring.'
@@ -562,8 +624,9 @@ export default function WorldExplorer({
         {message}
       </p>
       <p id="world-controls" className={styles.instructions}>
-        Focus the map to walk with WASD or arrow keys. E / Enter examines a nearby object. Tab
-        leaves the map. Walking pauses during saves, battles, and while the journal is open.
+        Focus the map to walk with WASD or arrow keys; hold a key to keep walking. E / Enter
+        examines a nearby object. Tab leaves the map. Walking pauses during saves, battles, and
+        while the journal is open.
       </p>
       {journal && (
         <section className={styles.journal} aria-label="Discovery journal">

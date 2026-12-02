@@ -15,6 +15,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 TILE = 32
+GRASS_SCALE = 1.5
 SOURCES = {
     "lawn": ("Tall Grass.png", (0, 0, 16, 16)),
     "grass": ("Tall Grass.png", (0, 48, 32, 32)),
@@ -85,6 +86,15 @@ def autotile(source, connected):
     return result
 
 
+def repeat_texture(source, world_x, world_y):
+    """Sample a world-aligned texture without restarting its pattern at tile edges."""
+    result = Image.new("RGBA", (TILE, TILE))
+    for y in range(-(world_y % source.height), TILE, source.height):
+        for x in range(-(world_x % source.width), TILE, source.width):
+            result.paste(source, (x, y))
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pack", type=Path)
@@ -99,11 +109,17 @@ def main():
         with Image.open(path) as original:
             image = original.convert("RGBA")
         sources[name] = crop(image, rectangle)
+        if name == "grass":
+            sources[name] = sources[name].resize(
+                (round(rectangle[2] * GRASS_SCALE), round(rectangle[3] * GRASS_SCALE)),
+                Image.Resampling.NEAREST,
+            )
         records.append({
             "role": name,
             "file": filename,
             "sourceSize": list(image.size),
             "crop": list(rectangle),
+            "renderScale": GRASS_SCALE if name == "grass" else 1,
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
             "credits": SPECIFIC_CREDITS.get(filename, PACK_CREDITS),
             "creditNote": (
@@ -130,7 +146,7 @@ def main():
             kind = tile(x, y)
             art = lawn
             if kind == "grass":
-                art = sources["grass"]
+                art = repeat_texture(sources["grass"], x * TILE, y * TILE)
             elif kind in ("path", "sand", "stone", "water"):
                 group = {kind}
                 if kind == "path":
@@ -174,7 +190,7 @@ def main():
             "sha256": hashlib.sha256(retained_credits.read_bytes()).hexdigest(),
             "normalization": "LF line endings and trimmed trailing whitespace; all credit text retained.",
         },
-        "edits": "Native-resolution crops and deterministic composition; no palette changes or resampling.",
+        "edits": "Native-resolution crops; tall grass enlarged 1.5x with nearest-neighbor sampling. World-aligned deterministic composition; no palette changes.",
         "tileSize": TILE,
         "layoutSha256": layout_hash,
         "sources": records,

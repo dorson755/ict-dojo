@@ -6,6 +6,7 @@ import type { PokemonCollection } from '@/domains/typing/pokemon';
 
 jest.mock('../trails.module.css', () => ({}));
 jest.mock('../world.module.css', () => ({}));
+jest.mock('../encounter-transition.module.css', () => ({}));
 jest.mock('../actions', () => ({
   changeTrailPartner: jest.fn(),
   chooseTrailTrainer: jest.fn(),
