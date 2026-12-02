@@ -15,6 +15,7 @@ import {
   STARTERS,
 } from '@/domains/typing/pokemon';
 import type { PokemonCollection, PokemonFamily } from '@/domains/typing/pokemon';
+import { isTrailTrainer } from '@/domains/typing/pokemon-trainer';
 import {
   chooseWorldOpponent,
   initialTrailWorld,
@@ -39,6 +40,17 @@ export async function chooseTrailStarter(value: unknown) {
   if (!isPokemonFamily(value) || !STARTERS.includes(value))
     throw new Error('Choose one of the six starters.');
   return PokemonRepository.chooseStarter(user.id, value);
+}
+export async function chooseTrailTrainer(value: unknown) {
+  const { user } = await learner();
+  if (!isTrailTrainer(value)) throw new Error('Choose one of the available trainers.');
+  const collection = await PokemonRepository.get(user.id);
+  if (!collection) throw new Error('Choose a starter first.');
+  if (collection.trainer === value) return collection;
+  return PokemonRepository.replace(user.id, collection, {
+    ...collection,
+    trainer: value,
+  });
 }
 export async function changeTrailPartner(value: unknown) {
   const { user } = await learner();
@@ -109,6 +121,7 @@ export async function travelTrailWorld(
     throw new Error('Invalid trail movement.');
   const collection = await PokemonRepository.get(user.id);
   if (!collection) throw new Error('Choose a starter first.');
+  if (!collection.trainer) throw new Error('Choose your trainer before walking.');
   if (collection.active) throw new Error('Finish or leave your encounter before walking.');
   const start = collection.world ?? initialTrailWorld();
   if (start.steps !== expectedSteps)

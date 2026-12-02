@@ -9,6 +9,12 @@ ICT Dojo is not affiliated with or endorsed by these companies.
   - Pinned revision: c5aaa610ff2acdf7fd8e2dccd181bca8be9fcb3e
   - PokéSprite distinguishes Pokémon image copyrights from its MIT-licensed code.
 - Additional source reviewed, not bundled: https://github.com/hexparrot/pokemon-assets
+- Trainer movement sprites: the user-provided FRLG Accurate NPC Megapack (Relic Castle Edition),
+  v1.0, compiled by SoulfulLex and released October 3, 2021. Its README says the pack was posted
+  for public use and credits Brendan/May extra sprites to GreenWithAwesome / 15avaughn, and Ethan/
+  Lyra sprites among Pokésho, Marnic, Reign, and KisiroKitsune. No standalone license file was
+  included in the supplied pack; retain the project’s clearance and the pack’s attribution notes.
+  Per-file details and hashes are in `trainers/manifest.json`.
 
 The platform owner reported obtaining fair-use clearance in the project conversation
 on November 1, 2026. This records the owner's statement, not an independent legal
@@ -16,9 +22,8 @@ determination or a new license grant. Retain the actual clearance and its scope 
 the project's permission records. Reassess it before expanding use or distribution.
 
 No Showdown client code, Pokémon game music, game fonts, or audio are bundled.
-The meadow illustration and tile-based overworld (terrain, trainer, cabin, discoveries,
-and shrines) are original ICT Dojo SVG artwork. No Nintendo map tiles or trainer sprites
-are bundled.
+The meadow illustration and tile-based overworld (terrain, cabin, discoveries, and shrines)
+are original ICT Dojo SVG artwork. No Nintendo map tiles are bundled.
 
 `manifest.json` records the original URL, byte size, and SHA-256 of each downloaded
 image. The Kanto and Johto expansion includes all 251 species, with five sprite variants per

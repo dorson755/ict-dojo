@@ -35,6 +35,123 @@
 .progress span:first-child {
   font-weight: 700;
 }
+.currentTrainer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px 16px;
+  font-size: 0.82rem;
+}
+.currentTrainerSprite {
+  display: block;
+  width: auto;
+  height: 48px;
+  image-rendering: pixelated;
+}
+.changeTrainer,
+.keepTrainer {
+  min-height: 44px;
+  padding: 9px 13px;
+  border: 1px solid #9da98e;
+  border-radius: 5px;
+  background: #fcfbef;
+  color: #243e35;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.changeTrainer {
+  margin-left: auto;
+}
+.changeTrainer:hover:not(:disabled),
+.keepTrainer:hover:not(:disabled) {
+  background: #e4ead2;
+}
+.changeTrainer:focus-visible,
+.keepTrainer:focus-visible,
+.trainerChoice:focus-visible {
+  outline: 3px solid #28635c;
+  outline-offset: 3px;
+}
+.changeTrainer:disabled,
+.keepTrainer:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.trainerPicker {
+  margin: 0 20px 16px;
+  padding: 16px;
+  border: 1px solid #a7b5a2;
+  border-radius: 8px;
+  background: #e8ecdc;
+}
+.trainerPickerHeading h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.trainerPickerHeading p {
+  margin: 6px 0 14px;
+  color: #52634d;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.trainerGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.trainerChoice {
+  display: flex;
+  min-width: 0;
+  min-height: 136px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid #9da98e;
+  border-radius: 7px;
+  background: #fcfbef;
+  color: #243e35;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.trainerChoice:hover:not(:disabled),
+.trainerChoice[aria-pressed='true'] {
+  border-color: #28635c;
+  background: #f5f4e9;
+}
+.trainerChoice:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.trainerPreview {
+  display: block;
+  width: auto;
+  height: 96px;
+  image-rendering: pixelated;
+}
+.trainerChoice span {
+  text-align: center;
+}
+.trainerError {
+  margin: 10px 0 0;
+  color: #8d332d;
+  font-size: 0.8rem;
+}
+.keepTrainer {
+  margin-top: 12px;
+}
+.mapTrainer {
+  display: block;
+  image-rendering: pixelated;
+  overflow: hidden;
+}
 .frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 210px;
@@ -229,6 +346,16 @@
   }
   .eyebrow {
     font-size: 0.58rem;
+  }
+  .currentTrainer {
+    padding-inline: 14px;
+    gap: 8px;
+  }
+  .trainerPicker {
+    margin-inline: 12px;
+  }
+  .trainerGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .toolbar {
     padding: 12px 12px 0;

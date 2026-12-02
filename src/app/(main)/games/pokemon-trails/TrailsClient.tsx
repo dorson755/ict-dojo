@@ -25,9 +25,11 @@ import type {
   TrailBattle,
   TrailInput,
 } from '@/domains/typing/pokemon';
+import type { TrailTrainer } from '@/domains/typing/pokemon-trainer';
 import type { TrailReceipt } from '@/lib/aws/repositories/pokemon.repository';
 import {
   changeTrailPartner,
+  chooseTrailTrainer,
   chooseTrailStarter,
   finishTrailEncounter,
   leaveTrailEncounter,
@@ -414,6 +416,17 @@ export default function TrailsClient({
       setCollection(await changeTrailPartner(family));
     } catch {
       setError('Finish or leave your current encounter before changing partners.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function selectTrainer(trainer: TrailTrainer) {
+    setBusy(true);
+    setError('');
+    try {
+      const next = await chooseTrailTrainer(trainer);
+      setCollection(next);
+      return next;
     } finally {
       setBusy(false);
     }
@@ -922,8 +935,9 @@ export default function TrailsClient({
         <>
           <WorldExplorer
             collection={collection}
-            disabled={busy || !!collection.active}
+            disabled={busy}
             onTravel={travel}
+            onChooseTrainer={selectTrainer}
           />
           <section className={`${styles.camp} ${styles.campCompact}`}>
             <div className={styles.campCopy}>

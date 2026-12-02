@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import type { PokemonCollection } from '@/domains/typing/pokemon';
 import {
   initialTrailWorld,
@@ -16,11 +16,19 @@ import {
   WORLD_WIDTH,
 } from '@/domains/typing/pokemon-world';
 import type { TrailDirection } from '@/domains/typing/pokemon-world';
+import { TRAIL_TRAINERS } from '@/domains/typing/pokemon-trainer';
+import type { TrailTrainer } from '@/domains/typing/pokemon-trainer';
 import styles from './world.module.css';
 
 const TILE = 32;
 const VIEW_W = 20,
   VIEW_H = 13;
+const DIRECTION_ROW: Record<TrailDirection, number> = {
+  down: 0,
+  left: 1,
+  right: 2,
+  up: 3,
+};
 const directions: Record<string, TrailDirection> = {
   ArrowUp: 'up',
   w: 'up',
@@ -35,6 +43,39 @@ const directions: Record<string, TrailDirection> = {
   d: 'right',
   D: 'right',
 };
+function TrainerSprite({
+  trainer,
+  direction = 'down',
+  frame = 0,
+  className,
+}: {
+  trainer: TrailTrainer;
+  direction?: TrailDirection;
+  frame?: number;
+  className?: string;
+}) {
+  const sprite = TRAIL_TRAINERS[trainer];
+  return (
+    <svg
+      className={className}
+      viewBox={`${(frame % sprite.columns) * sprite.frameWidth} ${DIRECTION_ROW[direction] * 48} ${sprite.frameWidth} 48`}
+      width={sprite.frameWidth}
+      height="48"
+      overflow="hidden"
+      preserveAspectRatio="none"
+      data-trainer={trainer}
+      data-frame={frame % sprite.columns}
+      aria-hidden="true"
+    >
+      <image
+        href={`/pokemon-trails/trainers/${sprite.file}`}
+        width={sprite.columns * sprite.frameWidth}
+        height="192"
+        style={{ imageRendering: 'pixelated' }}
+      />
+    </svg>
+  );
+}
 const terrainColor = {
   grass: '#76a759',
   lawn: '#a7bf77',
@@ -151,6 +192,7 @@ export default function WorldExplorer({
   collection,
   disabled,
   onTravel,
+  onChooseTrainer,
 }: {
   collection: PokemonCollection;
   disabled: boolean;
@@ -159,6 +201,7 @@ export default function WorldExplorer({
     expectedSteps: number,
     interact: boolean,
   ) => Promise<{ collection: PokemonCollection; message: string }>;
+  onChooseTrainer: (trainer: TrailTrainer) => Promise<PokemonCollection>;
 }) {
   const [world, setWorld] = useState(() => collection.world ?? initialTrailWorld());
   const [syncing, setSyncing] = useState(false);
@@ -168,50 +211,125 @@ export default function WorldExplorer({
     'Your journey begins at camp. Focus the map, then use WASD or arrow keys to walk.',
   );
   const [journal, setJournal] = useState(false);
+  const [choosingTrainer, setChoosingTrainer] = useState(!collection.trainer);
+  const [trainerSaving, setTrainerSaving] = useState(false);
+  const [trainerError, setTrainerError] = useState('');
+  const [walking, setWalking] = useState(false);
+  const [walkFrame, setWalkFrame] = useState(0);
   const current = useRef(world);
   const saved = useRef(world);
   const pending = useRef<TrailDirection[]>([]);
   const lock = useRef(false);
   const map = useRef<HTMLDivElement>(null);
+  const firstTrainerChoice = useRef<HTMLButtonElement>(null);
+  const changeTrainerButton = useRef<HTMLButtonElement>(null);
+  const wasChoosingTrainer = useRef(false);
+  const walkingTimer = useRef<number | null>(null);
   const lastStep = useRef(0);
   const interactionAttempt = useRef(false);
+  const active = !!collection.active;
+  const trainer = collection.trainer ? TRAIL_TRAINERS[collection.trainer] : null;
+  const frameCount = trainer?.columns ?? 4;
   const area = worldArea(world.x, world.y);
   const nearby = nearbyWorldObject(world);
   const cx = Math.max(0, Math.min(WORLD_WIDTH - VIEW_W, world.x - Math.floor(VIEW_W / 2)));
   const cy = Math.max(0, Math.min(WORLD_HEIGHT - VIEW_H, world.y - Math.floor(VIEW_H / 2)));
 
-  async function sync(interact = false) {
-    if (lock.current || disabled || (!pending.current.length && !interact)) return;
-    lock.current = true;
-    interactionAttempt.current = interact;
-    setSyncing(true);
-    setFailed(false);
+  useEffect(() => {
+    if (!walking) return;
+    const timer = window.setInterval(() => setWalkFrame((frame) => frame + 1), 100);
+    return () => window.clearInterval(timer);
+  }, [walking]);
+  useEffect(
+    () => () => {
+      if (walkingTimer.current !== null) window.clearTimeout(walkingTimer.current);
+    },
+    [],
+  );
+  useEffect(() => {
+    if (choosingTrainer) firstTrainerChoice.current?.focus();
+    else if (wasChoosingTrainer.current) changeTrainerButton.current?.focus();
+    wasChoosingTrainer.current = choosingTrainer;
+  }, [choosingTrainer]);
+  function animateStep() {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    setWalking(true);
+    if (walkingTimer.current !== null) window.clearTimeout(walkingTimer.current);
+    walkingTimer.current = window.setTimeout(() => {
+      setWalking(false);
+      walkingTimer.current = null;
+    }, 260);
+  }
+  async function chooseTrainer(trainerId: TrailTrainer) {
+    setTrainerSaving(true);
+    setTrainerError('');
     try {
-      const result = await onTravel([...pending.current], saved.current.steps, interact);
-      const next = result.collection.world ?? saved.current;
-      current.current = next;
-      saved.current = next;
-      pending.current = [];
-      setDirty(false);
-      setWorld(next);
-      setMessage(result.collection.active ? 'A Pokémon appeared!' : result.message);
-    } catch {
-      setFailed(true);
+      await onChooseTrainer(trainerId);
+      setWalkFrame(0);
+      setChoosingTrainer(false);
       setMessage(
-        'Trail save failed. Retry before walking again. If another tab changed your trail, reload to restore its saved position.',
+        `${TRAIL_TRAINERS[trainerId].name} is ready to explore. Your collection and trail progress are unchanged.`,
       );
+    } catch {
+      setTrainerError('Your trainer could not be saved. Please try again.');
     } finally {
-      lock.current = false;
-      setSyncing(false);
+      setTrainerSaving(false);
     }
   }
+  const sync = useCallback(
+    async (interact = false) => {
+      if (
+        lock.current ||
+        disabled ||
+        active ||
+        choosingTrainer ||
+        !collection.trainer ||
+        (!pending.current.length && !interact)
+      )
+        return;
+      lock.current = true;
+      interactionAttempt.current = interact;
+      setSyncing(true);
+      setFailed(false);
+      try {
+        const result = await onTravel([...pending.current], saved.current.steps, interact);
+        const next = result.collection.world ?? saved.current;
+        current.current = next;
+        saved.current = next;
+        pending.current = [];
+        setDirty(false);
+        setWorld(next);
+        setMessage(result.collection.active ? 'A Pokémon appeared!' : result.message);
+      } catch {
+        setFailed(true);
+        setMessage(
+          'Trail save failed. Retry before walking again. If another tab changed your trail, reload to restore its saved position.',
+        );
+      } finally {
+        lock.current = false;
+        setSyncing(false);
+      }
+    },
+    [disabled, active, choosingTrainer, collection.trainer, onTravel],
+  );
   function move(direction: TrailDirection) {
-    if (lock.current || disabled || failed || journal) return;
-    const next = walkTrailWorld(current.current, [direction]);
+    if (
+      lock.current ||
+      disabled ||
+      active ||
+      failed ||
+      journal ||
+      choosingTrainer ||
+      !collection.trainer
+    )
+      return;
+    const previous = current.current;
+    const next = walkTrailWorld(previous, [direction]);
     current.current = next.world;
     pending.current.push(direction);
     setDirty(true);
     setWorld(next.world);
+    if (next.world.steps > previous.steps) animateStep();
     if (next.trigger || pending.current.length >= 24) void sync();
   }
   // Save short walks too; the timeout is cancelled while the student keeps moving.
@@ -219,7 +337,7 @@ export default function WorldExplorer({
     if (!pending.current.length || syncing || failed) return;
     const timer = window.setTimeout(() => void sync(), 900);
     return () => window.clearTimeout(timer);
-  }); // The latest rendered path is the pending batch.
+  }, [world, syncing, failed, sync]);
   useEffect(() => {
     const protect = (event: BeforeUnloadEvent) => {
       if (pending.current.length) {
@@ -245,6 +363,68 @@ export default function WorldExplorer({
           </span>
         </div>
       </header>
+      {collection.trainer && !choosingTrainer && (
+        <div className={styles.currentTrainer}>
+          <TrainerSprite trainer={collection.trainer} className={styles.currentTrainerSprite} />
+          <span>
+            Exploring as <strong>{trainer?.name}</strong>
+          </span>
+          <button
+            ref={changeTrainerButton}
+            type="button"
+            className={styles.changeTrainer}
+            disabled={disabled || trainerSaving || syncing || dirty}
+            onClick={() => {
+              setTrainerError('');
+              setChoosingTrainer(true);
+            }}
+          >
+            Change trainer
+          </button>
+        </div>
+      )}
+      {choosingTrainer && (
+        <section className={styles.trainerPicker} aria-label="Choose your trainer">
+          <div className={styles.trainerPickerHeading}>
+            <h3>{collection.trainer ? 'Choose a different trainer' : 'Choose your trainer'}</h3>
+            <p>
+              Your Pokémon collection and trail progress stay saved when you choose or change your
+              trainer.
+            </p>
+          </div>
+          <div className={styles.trainerGrid} role="group" aria-label="Available trainers">
+            {(Object.keys(TRAIL_TRAINERS) as TrailTrainer[]).map((trainerId, index) => (
+              <button
+                key={trainerId}
+                ref={index === 0 ? firstTrainerChoice : undefined}
+                type="button"
+                className={styles.trainerChoice}
+                aria-pressed={collection.trainer === trainerId}
+                disabled={disabled || trainerSaving}
+                onClick={() => void chooseTrainer(trainerId)}
+              >
+                <TrainerSprite trainer={trainerId} className={styles.trainerPreview} />
+                <span>Choose {TRAIL_TRAINERS[trainerId].name}</span>
+              </button>
+            ))}
+          </div>
+          {trainerError && (
+            <p className={styles.trainerError} role="alert">
+              {trainerError}
+            </p>
+          )}
+          {collection.trainer && (
+            <button
+              type="button"
+              className={styles.keepTrainer}
+              disabled={trainerSaving}
+              onClick={() => setChoosingTrainer(false)}
+            >
+              Keep {trainer?.name}
+            </button>
+          )}
+        </section>
+      )}
       <div className={styles.frame}>
         <div
           ref={map}
@@ -287,26 +467,25 @@ export default function WorldExplorer({
                   <path d="M16 11v12m-6-6h12" stroke="#fff2bd" strokeWidth="2" />
                 </g>
               ))}
-              <g
-                transform={`translate(${world.x * TILE + 4} ${world.y * TILE - 4})`}
-                data-facing={world.facing}
-              >
-                <use href="#trail-person" width="24" height="32" />
-                <path
-                  d={
-                    world.facing === 'up'
-                      ? 'm9-4 3-3 3 3'
-                      : world.facing === 'left'
-                        ? 'm-2 9-3 3 3 3'
-                        : world.facing === 'right'
-                          ? 'm26 9 3 3-3 3'
-                          : 'm9 35 3 3 3-3'
-                  }
-                  stroke="#fff3cf"
-                  strokeWidth="2"
-                  fill="none"
-                />
-              </g>
+              {collection.trainer ? (
+                <g
+                  transform={`translate(${world.x * TILE + (TILE - trainer!.frameWidth) / 2} ${world.y * TILE - 16})`}
+                >
+                  <TrainerSprite
+                    trainer={collection.trainer}
+                    direction={world.facing}
+                    frame={walking ? walkFrame % frameCount : 0}
+                    className={styles.mapTrainer}
+                  />
+                </g>
+              ) : (
+                <g
+                  transform={`translate(${world.x * TILE + 4} ${world.y * TILE - 4})`}
+                  data-facing={world.facing}
+                >
+                  <use href="#trail-person" width="24" height="32" />
+                </g>
+              )}
             </g>
           </svg>
           <span className={styles.focusHint}>Click the map to walk · WASD / arrows</span>
@@ -315,9 +494,13 @@ export default function WorldExplorer({
               Checking the trail…
             </div>
           )}
-          {disabled && (
-            <div className={styles.mapStatus}>
-              Resume or leave your unfinished encounter to walk.
+          {(disabled || active || choosingTrainer || !collection.trainer) && (
+            <div className={styles.mapStatus} role="status">
+              {choosingTrainer || !collection.trainer
+                ? 'Choose a trainer before exploring.'
+                : active
+                  ? 'Resume or leave your unfinished encounter to walk.'
+                  : 'Saving your expedition…'}
             </div>
           )}
         </div>
@@ -372,7 +555,15 @@ export default function WorldExplorer({
               key={direction}
               type="button"
               aria-label={`Walk ${direction}`}
-              disabled={disabled || syncing || failed || journal}
+              disabled={
+                disabled ||
+                active ||
+                syncing ||
+                failed ||
+                journal ||
+                choosingTrainer ||
+                !collection.trainer
+              }
               onClick={() => {
                 move(direction);
                 map.current?.focus();
@@ -385,7 +576,15 @@ export default function WorldExplorer({
         <button
           type="button"
           className={styles.interact}
-          disabled={disabled || syncing || failed || journal}
+          disabled={
+            disabled ||
+            active ||
+            syncing ||
+            failed ||
+            journal ||
+            choosingTrainer ||
+            !collection.trainer
+          }
           onClick={() => {
             void sync(true);
             map.current?.focus();
@@ -395,7 +594,7 @@ export default function WorldExplorer({
         </button>
         <button
           type="button"
-          disabled={syncing}
+          disabled={syncing || choosingTrainer}
           aria-expanded={journal}
           onClick={() => {
             setJournal(!journal);

@@ -8,6 +8,7 @@ jest.mock('../trails.module.css', () => ({}));
 jest.mock('../world.module.css', () => ({}));
 jest.mock('../actions', () => ({
   changeTrailPartner: jest.fn(),
+  chooseTrailTrainer: jest.fn(),
   chooseTrailStarter: jest.fn(),
   finishTrailEncounter: jest.fn(),
   leaveTrailEncounter: jest.fn(),

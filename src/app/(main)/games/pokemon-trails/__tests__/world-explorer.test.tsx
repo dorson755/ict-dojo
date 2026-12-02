@@ -9,6 +9,7 @@ import {
 } from '@/domains/typing/pokemon-world';
 import type { PokemonCollection } from '@/domains/typing/pokemon';
 import type { TrailDirection } from '@/domains/typing/pokemon-world';
+import type { TrailTrainer } from '@/domains/typing/pokemon-trainer';
 jest.mock('../world.module.css', () => ({}));
 
 const collection: PokemonCollection = {
@@ -19,14 +20,20 @@ const collection: PokemonCollection = {
   guardian: false,
   rewardDay: '',
   rewardsToday: 0,
+  trainer: 'brendan',
 };
 let host: HTMLDivElement, root: Root;
 let saved: PokemonCollection;
 const travel = jest.fn();
+const chooseTrainer = jest.fn();
 beforeEach(() => {
   jest.useFakeTimers();
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   saved = { ...collection };
+  chooseTrainer.mockReset().mockImplementation(async (trainer: TrailTrainer) => {
+    saved = { ...saved, trainer, version: saved.version + 1 };
+    return saved;
+  });
   travel
     .mockReset()
     .mockImplementation(async (directions: TrailDirection[], steps: number, interact: boolean) => {
@@ -41,7 +48,16 @@ beforeEach(() => {
   host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);
-  act(() => root.render(<WorldExplorer collection={saved} disabled={false} onTravel={travel} />));
+  act(() =>
+    root.render(
+      <WorldExplorer
+        collection={saved}
+        disabled={false}
+        onTravel={travel}
+        onChooseTrainer={chooseTrainer}
+      />,
+    ),
+  );
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -70,13 +86,126 @@ it('walks via keys and buttons, batches a short path, and restores the saved pos
   expect(saved.world).toMatchObject({ x: 6, y: 13, steps: 3 });
   act(() =>
     root.render(
-      <WorldExplorer key="restored" collection={saved} disabled={false} onTravel={travel} />,
+      <WorldExplorer
+        key="restored"
+        collection={saved}
+        disabled={false}
+        onTravel={travel}
+        onChooseTrainer={chooseTrainer}
+      />,
     ),
   );
   expect(map().getAttribute('aria-label')).toContain('Position 6, 13');
   act(() => host.querySelector<HTMLButtonElement>('[aria-label="Walk left"]')!.click());
   expect(map().getAttribute('aria-label')).toContain('Position 5, 13');
   expect(document.activeElement).toBe(map());
+});
+it('lets an existing collection choose an avatar without losing Pokédex or trail progress', async () => {
+  saved = {
+    ...collection,
+    trainer: undefined,
+    caught: { cyndaquil: 6, lugia: 1 },
+    wins: 9,
+    world: {
+      ...initialTrailWorld(),
+      x: 22,
+      y: 16,
+      steps: 31,
+      discoveries: ['grove-relic', 'camp-note'],
+    },
+  };
+  act(() =>
+    root.render(
+      <WorldExplorer
+        key="picker"
+        collection={saved}
+        disabled={false}
+        onTravel={travel}
+        onChooseTrainer={chooseTrainer}
+      />,
+    ),
+  );
+  await act(async () => button('Choose Lyra').click());
+  expect(host.textContent).toContain('Your collection and trail progress are unchanged.');
+  act(() =>
+    root.render(
+      <WorldExplorer
+        key="selected"
+        collection={saved}
+        disabled={false}
+        onTravel={travel}
+        onChooseTrainer={chooseTrainer}
+      />,
+    ),
+  );
+  expect(chooseTrainer).toHaveBeenCalledWith('lyra');
+  expect(saved).toMatchObject({
+    trainer: 'lyra',
+    caught: { cyndaquil: 6, lugia: 1 },
+    wins: 9,
+    world: { x: 22, y: 16, steps: 31, discoveries: ['grove-relic', 'camp-note'] },
+  });
+  expect(host.querySelector('[data-trainer="lyra"]')).not.toBeNull();
+});
+it('animates the selected trainer in the facing row while walking', () => {
+  key('ArrowRight');
+  expect(map().querySelector('[data-trainer="brendan"]')?.getAttribute('viewBox')).toBe(
+    '0 96 32 48',
+  );
+  act(() => jest.advanceTimersByTime(100));
+  expect(map().querySelector('[data-trainer="brendan"]')?.getAttribute('data-frame')).toBe('1');
+  act(() => jest.advanceTimersByTime(160));
+  expect(map().querySelector('[data-trainer="brendan"]')?.getAttribute('data-frame')).toBe('0');
+});
+it.each(['brendan', 'ethan', 'lyra', 'may'] as const)(
+  'clips %s to one native-sized frame in each direction',
+  (trainer) => {
+    saved = { ...collection, trainer };
+    act(() =>
+      root.render(
+        <WorldExplorer
+          collection={saved}
+          disabled={false}
+          onTravel={travel}
+          onChooseTrainer={chooseTrainer}
+        />,
+      ),
+    );
+    const width = trainer === 'lyra' ? 40 : 32;
+    for (const [direction, row] of [
+      ['Down', 0],
+      ['Left', 1],
+      ['Right', 2],
+      ['Up', 3],
+    ] as const) {
+      key(`Arrow${direction}`);
+      const sprite = map().querySelector(`[data-trainer="${trainer}"]`)!;
+      expect(sprite.getAttribute('viewBox')).toBe(`0 ${row * 48} ${width} 48`);
+      expect(sprite.getAttribute('overflow')).toBe('hidden');
+      expect(sprite.getAttribute('width')).toBe(String(width));
+    }
+  },
+);
+it('saves 900 ms after the last step even while animation frames rerender', async () => {
+  key('ArrowRight');
+  for (let i = 0; i < 8; i++) {
+    await act(async () => jest.advanceTimersByTime(100));
+  }
+  expect(travel).not.toHaveBeenCalled();
+  await act(async () => jest.advanceTimersByTime(100));
+  expect(travel).toHaveBeenCalledWith(['right'], 0, false);
+});
+it('keeps an idle sprite while still allowing movement with reduced motion', () => {
+  const original = window.matchMedia;
+  window.matchMedia = jest.fn(() => ({ matches: true })) as unknown as typeof window.matchMedia;
+  try {
+    key('ArrowRight');
+    act(() => jest.advanceTimersByTime(100));
+    expect(map().getAttribute('aria-label')).toContain('Position 5, 12');
+    expect(map().querySelector('[data-trainer="brendan"]')?.getAttribute('data-frame')).toBe('0');
+  } finally {
+    window.matchMedia = original;
+  }
 });
 it('examines an adjacent discovery exactly once and pauses walking while the journal is open', async () => {
   await act(async () => button('Examine Explorer').click());
@@ -122,7 +251,16 @@ it('blocks overlapping saves, preserves failed movement, and retries an interact
   expect(host.textContent).toContain('Explorer’s notebook:');
 });
 it('does not move behind an unfinished encounter or intercept keys outside the map', () => {
-  act(() => root.render(<WorldExplorer collection={saved} disabled onTravel={travel} />));
+  act(() =>
+    root.render(
+      <WorldExplorer
+        collection={saved}
+        disabled
+        onTravel={travel}
+        onChooseTrainer={chooseTrainer}
+      />,
+    ),
+  );
   key('ArrowRight');
   expect(map().getAttribute('aria-label')).toContain('Position 4, 12');
   act(() =>

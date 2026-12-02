@@ -34,6 +34,7 @@ import {
 import type { PokemonCollection, PokemonEncounter, TrailInput } from '@/domains/typing/pokemon';
 import {
   changeTrailPartner,
+  chooseTrailTrainer,
   chooseTrailStarter,
   finishTrailEncounter,
   leaveTrailEncounter,
@@ -51,6 +52,7 @@ const collection: PokemonCollection = {
   guardian: false,
   rewardDay: '',
   rewardsToday: 0,
+  trainer: 'brendan',
 };
 const words = fallbackQuestContent(QUEST_STAGES[0], {});
 beforeEach(() => {
@@ -68,6 +70,7 @@ it.each([null, { id: 'teacher', role: 'teacher' }, { id: 'parent', role: 'parent
   async (user) => {
     (getUserSession as jest.Mock).mockResolvedValue(user);
     await expect(chooseTrailStarter('bulbasaur')).rejects.toThrow();
+    await expect(chooseTrailTrainer('lyra')).rejects.toThrow();
     await expect(prepareTrailEncounter()).rejects.toThrow();
     await expect(changeTrailPartner('bulbasaur')).rejects.toThrow();
     await expect(leaveTrailEncounter('id')).rejects.toThrow();
@@ -85,6 +88,28 @@ it('requires onboarding and only accepts the six starter families', async () => 
 it('chooses a starter using the authenticated user, not a supplied student ID', async () => {
   await chooseTrailStarter('charmander');
   expect(repo.chooseStarter).toHaveBeenCalledWith('student', 'charmander');
+});
+it('saves a trainer choice without resetting collection, world, or active encounter progress', async () => {
+  const original: PokemonCollection = {
+    ...collection,
+    caught: { bulbasaur: 8, hooh: 1 },
+    wins: 12,
+    world: { ...initialTrailWorld(), x: 19, y: 7, steps: 42, discoveries: ['grove-relic'] },
+    active: { id: 'existing', createdAt: new Date().toISOString() } as PokemonEncounter,
+  };
+  repo.get.mockResolvedValue(original);
+  await chooseTrailTrainer('lyra');
+  expect(repo.replace).toHaveBeenCalledWith('student', original, {
+    ...original,
+    trainer: 'lyra',
+  });
+  await expect(chooseTrailTrainer('__proto__')).rejects.toThrow('available trainers');
+  expect(repo.replace).toHaveBeenCalledTimes(1);
+});
+it('requires a saved trainer before accepting overworld movement', async () => {
+  repo.get.mockResolvedValue({ ...collection, trainer: undefined });
+  await expect(travelTrailWorld(['right'], 0)).rejects.toThrow('Choose your trainer');
+  expect(repo.replace).not.toHaveBeenCalled();
 });
 it('creates a server-owned encounter with belt-matched, words-only content', async () => {
   const result = await prepareTrailEncounter();

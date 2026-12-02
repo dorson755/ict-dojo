@@ -1,0 +1,63 @@
+{
+  "sourcePack": "FRLG Accurate NPC Megapack (Relic Castle Edition)",
+  "compiler": "SoulfulLex",
+  "version": "1.0",
+  "released": "2021-10-03",
+  "terms": "The supplied README says the pack was posted for public use and requests credit for original spriters. No standalone license file was included.",
+  "frameHeight": 48,
+  "directions": ["down", "left", "right", "up"],
+  "sprites": [
+    {
+      "id": "brendan",
+      "name": "Brendan",
+      "file": "brendan.png",
+      "sourceFile": "brendan_run.png",
+      "width": 128,
+      "height": 192,
+      "columns": 4,
+      "frameWidth": 32,
+      "sha256": "322a3f79368ececa7fa1c81ece76082ffcbcb6ec748056e34c1e65bb975ad28e",
+      "originalCredits": ["GreenWithAwesome", "15avaughn"],
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ethan",
+      "name": "Ethan",
+      "file": "ethan.png",
+      "sourceFile": "ethan_run.png",
+      "width": 128,
+      "height": 192,
+      "columns": 4,
+      "frameWidth": 32,
+      "sha256": "f8d10659c2608cd81d30dd5f92f658793fed8777afd647c8ff8535cd310c4ae6",
+      "originalCredits": ["Pokésho", "Marnic", "Reign", "KisiroKitsune"],
+      "technical_checks_passed": true
+    },
+    {
+      "id": "lyra",
+      "name": "Lyra",
+      "file": "lyra.png",
+      "sourceFile": "lyra_run.png",
+      "width": 160,
+      "height": 192,
+      "columns": 4,
+      "frameWidth": 40,
+      "sha256": "52c67cde93e555ba2850e8402c683f55eeebbc837e1cc35ca9f97b808437f670",
+      "originalCredits": ["Pokésho", "Marnic", "Reign", "KisiroKitsune"],
+      "technical_checks_passed": true
+    },
+    {
+      "id": "may",
+      "name": "May",
+      "file": "may.png",
+      "sourceFile": "may_run.png",
+      "width": 128,
+      "height": 192,
+      "columns": 4,
+      "frameWidth": 32,
+      "sha256": "e9120d134a31b8b1c03d636faf246043f421a6b0626cbc30effb7350aaf43240",
+      "originalCredits": ["GreenWithAwesome", "15avaughn"],
+      "technical_checks_passed": true
+    }
+  ]
+}

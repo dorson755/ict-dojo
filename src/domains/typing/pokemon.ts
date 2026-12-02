@@ -7,6 +7,7 @@ import {
   typeEffectiveness,
 } from './pokemon-combat';
 import type { PokemonType, TrailAttack } from './pokemon-combat';
+import type { TrailTrainer } from './pokemon-trainer';
 import type { TrailWorld } from './pokemon-world';
 
 // All 151 Kanto species, grouped by evolution family (Pokédex order).
@@ -800,6 +801,7 @@ export interface PokemonCollection {
   active?: PokemonEncounter;
   lastEncounter?: Pick<PokemonEncounter, 'id' | 'createdAt'>;
   world?: TrailWorld;
+  trainer?: TrailTrainer;
 }
 export interface PokemonEncounter {
   id: string;
