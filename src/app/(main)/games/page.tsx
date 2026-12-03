@@ -20,12 +20,22 @@ export default async function GamesPage() {
         <p className={styles.kicker}>Games</p>
         <h1 className={styles.title}>The arcade</h1>
         <p className={styles.subtitle}>
-          Every game logs a real session: XP, streaks, personal records and skill mastery all count,
-          just like practice.
+          Practice games log real sessions: XP, streaks, personal records and skill mastery count.
+          Arcade prototypes are marked separately and keep results local.
         </p>
       </header>
 
       <div className={styles.grid}>
+        <Link href="/games/last-fare" className={styles.card}>
+          <h2>Last Fare</h2>
+          <p>
+            A midnight taxi shift during a zombie outbreak. Type dispatches to dodge wrecks, clear
+            the road, and get your passengers home.
+          </p>
+          <span className={styles.meta}>
+            Arcade prototype · Content warning · Optional pixel gore · No XP
+          </span>
+        </Link>
         <Link href="/games/pokemon-trails" className={styles.card}>
           <h2>Pokémon Typing Trails</h2>
           <p>

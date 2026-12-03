@@ -56,6 +56,7 @@ export default async function Header() {
         {(profile?.platform_level ?? 1) >= 5 && <NavLink href="/programming">Programming</NavLink>}
         {user.role === 'teacher' && <NavLink href="/teacher">Teacher</NavLink>}
         {user.role === 'parent' && <NavLink href="/parent">Family</NavLink>}
+        {user.role !== 'student' && <NavLink href="/games/last-fare">Last Fare</NavLink>}
         <NavLink href="/past-papers">Past papers</NavLink>
         <NavLink href="/study" matchPrefix="/study">
           Study library
