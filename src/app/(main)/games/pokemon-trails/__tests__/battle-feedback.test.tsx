@@ -27,6 +27,7 @@ const player = {
   configure: jest.fn(),
   configureMusic: jest.fn(),
   setMusicActive: jest.fn(),
+  setMusicTrack: jest.fn(),
   unlock: jest.fn(),
   play: jest.fn(),
   stop: jest.fn(),
@@ -134,12 +135,16 @@ it('keeps battle music opt-in and pauses it when typing loses focus', async () =
   });
   expect(JSON.parse(localStorage.getItem(TRAIL_MUSIC_KEY)!).volume).toBe(0.6);
 
-  const input = await start();
-  expect(player.setMusicActive).toHaveBeenLastCalledWith(true);
+  expect(player.setMusicTrack).toHaveBeenLastCalledWith('town');
+  await act(async () => button('Explore the meadow').click());
+  expect(player.setMusicTrack).toHaveBeenLastCalledWith('battle');
+  act(() => button('Skip animation').click());
+  const input = host.querySelector<HTMLInputElement>('#trail-typing')!;
+  expect(player.setMusicTrack).toHaveBeenLastCalledWith('battle');
   act(() => input.blur());
-  expect(player.setMusicActive).toHaveBeenLastCalledWith(false);
+  expect(player.setMusicTrack).toHaveBeenLastCalledWith(null);
   act(() => input.focus());
-  expect(player.setMusicActive).toHaveBeenLastCalledWith(true);
+  expect(player.setMusicTrack).toHaveBeenLastCalledWith('battle');
 
   await act(async () => button('Music on').click());
   expect(button('Music off').getAttribute('aria-pressed')).toBe('false');
@@ -181,8 +186,10 @@ it('finishes capture once, plays the celebration, and keeps returning to camp re
   expect(host.querySelector('[data-feedback="capture"]')).not.toBeNull();
   expect(player.play).toHaveBeenCalledWith({ cue: 'capture', damage: 0, counter: 0 }, 'ember');
   expect(finishTrailEncounter).toHaveBeenCalledTimes(1);
+  expect(player.setMusicTrack).toHaveBeenLastCalledWith('victory');
   act(() => button('Return to camp').click());
   expect(player.stop).toHaveBeenCalled();
+  expect(player.setMusicTrack).toHaveBeenLastCalledWith('town');
   await start();
   expect(host.querySelector('[data-feedback]')).toBeNull();
   expect(host.querySelector('[aria-label="Partner HP"]')!.getAttribute('aria-valuenow')).toBe(

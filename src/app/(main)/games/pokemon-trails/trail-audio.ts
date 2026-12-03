@@ -1,4 +1,6 @@
 import type { TrailElement, TrailFeedback } from './trail-feedback';
+import { TRAIL_MUSIC, trailMusicUrl } from './trail-music';
+import type { TrailMusicFormat, TrailMusicTrack } from './trail-music';
 
 export interface TrailSoundPreferences {
   enabled: boolean;
@@ -59,7 +61,39 @@ export function writeTrailMusic(preferences: TrailMusicPreferences) {
   }
 }
 
-/** Original synthesized effects and a battle loop. No downloaded audio or audio requests. */
+const TRAIL_MUSIC_NEXT: Record<TrailMusicTrack, TrailMusicTrack | null> = {
+  route: 'battle',
+  town: 'battle',
+  battle: 'victory',
+  victory: null,
+};
+const MUSIC_FADE_SECONDS = 0.3;
+interface MusicVoice {
+  track: TrailMusicTrack;
+  source: AudioBufferSourceNode;
+  gain: GainNode;
+  stopTimer: ReturnType<typeof setTimeout> | null;
+}
+type TrackFetcher = (url: string) => Promise<ArrayBuffer>;
+async function fetchTrack(url: string) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Music request failed: ${response.status}`);
+  return response.arrayBuffer();
+}
+function musicFormats(): TrailMusicFormat[] {
+  try {
+    if (document.createElement('audio').canPlayType('audio/ogg; codecs="opus"'))
+      return ['opus', 'm4a'];
+  } catch {
+    /* Fall through to the widely supported format. */
+  }
+  return ['m4a', 'opus'];
+}
+
+/**
+ * Synthesized effects plus looping soundtrack music. Tracks load only when music is
+ * enabled and needed; the original synthesized battle loop covers a failed battle track.
+ */
 export class TrailAudio {
   private context: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -70,11 +104,17 @@ export class TrailAudio {
   private volume = DEFAULT_TRAIL_SOUND.volume;
   private musicEnabled = DEFAULT_TRAIL_MUSIC.enabled;
   private musicVolume = DEFAULT_TRAIL_MUSIC.volume;
-  private musicActive = false;
+  private musicTrack: TrailMusicTrack | null = null;
   private musicTimer: ReturnType<typeof setInterval> | null = null;
   private musicStep = 0;
+  private musicToken = 0;
+  private playing: MusicVoice | null = null;
+  private trackVoices = new Set<MusicVoice>();
+  private buffers = new Map<TrailMusicTrack, Promise<AudioBuffer | null>>();
   private lastCue = -Infinity;
   private disposed = false;
+
+  constructor(private readonly loadTrackData: TrackFetcher = fetchTrack) {}
 
   configure(preferences: TrailSoundPreferences) {
     this.enabled = preferences.enabled;
@@ -102,10 +142,20 @@ export class TrailAudio {
     if (!this.musicEnabled || !this.musicVolume) this.stopMusic();
     else this.startMusicIfPossible();
   }
+  /** Selects the scene's music; `null` fades it out. Repeating the current track keeps it playing. */
+  setMusicTrack(track: TrailMusicTrack | null) {
+    this.musicTrack = track;
+    this.startMusicIfPossible();
+  }
   setMusicActive(active: boolean) {
-    this.musicActive = active;
-    if (!active) this.stopMusic();
-    else this.startMusicIfPossible();
+    this.setMusicTrack(active ? 'battle' : null);
+  }
+  get currentMusicTrack() {
+    return this.playing && this.playing.stopTimer === null
+      ? this.playing.track
+      : this.musicTimer !== null
+        ? 'battle'
+        : null;
   }
   /** Call only from a user gesture, never while loading saved preferences. */
   async unlock(): Promise<boolean> {
@@ -202,28 +252,138 @@ export class TrailAudio {
     this.voices.clear();
   }
   private startMusicIfPossible() {
+    const track = this.musicTrack;
     if (
-      !this.musicActive ||
+      !track ||
       !this.musicEnabled ||
       !this.musicVolume ||
+      this.disposed ||
       !this.context ||
-      this.context.state !== 'running' ||
-      this.musicTimer !== null
-    )
+      this.context.state !== 'running'
+    ) {
+      this.musicToken++;
+      this.fadeOutMusic();
       return;
-    this.musicStep = 0;
-    try {
-      this.playMusicStep();
-      this.musicTimer = setInterval(() => {
-        try {
-          this.playMusicStep();
-        } catch {
-          this.stopMusic();
-        }
-      }, MUSIC_STEP_SECONDS * 1000);
-    } catch {
-      this.stopMusic();
     }
+    const current = this.playing;
+    if (current?.track === track) {
+      if (current.stopTimer !== null) this.reviveMusic(current);
+      return;
+    }
+    if (track === 'battle' && this.musicTimer !== null) return;
+    this.fadeOutMusic();
+    const token = ++this.musicToken;
+    void this.loadMusic(track).then((buffer) => {
+      if (
+        token !== this.musicToken ||
+        this.musicTrack !== track ||
+        !this.musicEnabled ||
+        !this.musicVolume ||
+        this.context?.state !== 'running'
+      )
+        return;
+      try {
+        if (buffer) this.playBuffer(track, buffer);
+        else if (track === 'battle') this.startSynthMusic();
+      } catch {
+        this.stopMusic();
+      }
+      const next = TRAIL_MUSIC_NEXT[track];
+      for (const cached of this.buffers.keys())
+        if (cached !== track && cached !== next) this.buffers.delete(cached);
+      if (next) void this.loadMusic(next);
+    });
+  }
+  private loadMusic(track: TrailMusicTrack): Promise<AudioBuffer | null> {
+    const cached = this.buffers.get(track);
+    if (cached) return cached;
+    const context = this.context;
+    const pending = (async () => {
+      if (!context || typeof context.decodeAudioData !== 'function') return null;
+      for (const format of musicFormats()) {
+        try {
+          return await context.decodeAudioData(
+            await this.loadTrackData(trailMusicUrl(track, format)),
+          );
+        } catch {
+          /* Try the next encoding. */
+        }
+      }
+      return null;
+    })();
+    this.buffers.set(track, pending);
+    void pending.then((buffer) => {
+      // Retry a failed download on the next scene change instead of staying silent.
+      if (!buffer && this.buffers.get(track) === pending) this.buffers.delete(track);
+    });
+    return pending;
+  }
+  private playBuffer(track: TrailMusicTrack, buffer: AudioBuffer) {
+    const context = this.context;
+    if (!context || !this.musicMaster) return;
+    const { loopStart, loopEnd } = TRAIL_MUSIC[track];
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    source.buffer = buffer;
+    source.loop = true;
+    source.loopStart = loopStart;
+    source.loopEnd = Math.min(loopEnd, buffer.duration);
+    const now = context.currentTime;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(1, now + (track === 'battle' ? 0.05 : 0.6));
+    source.connect(gain);
+    gain.connect(this.musicMaster);
+    const voice: MusicVoice = { track, source, gain, stopTimer: null };
+    this.trackVoices.add(voice);
+    this.playing = voice;
+    source.start(now);
+  }
+  private reviveMusic(voice: MusicVoice) {
+    if (voice.stopTimer !== null) clearTimeout(voice.stopTimer);
+    voice.stopTimer = null;
+    const now = this.context?.currentTime ?? 0;
+    voice.gain.gain.cancelScheduledValues(now);
+    voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+    voice.gain.gain.linearRampToValueAtTime(1, now + 0.1);
+  }
+  private fadeOutMusic() {
+    this.stopSynthMusic();
+    const voice = this.playing;
+    if (!voice || voice.stopTimer !== null) return;
+    try {
+      const now = this.context?.currentTime ?? 0;
+      voice.gain.gain.cancelScheduledValues(now);
+      voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+      voice.gain.gain.linearRampToValueAtTime(0, now + MUSIC_FADE_SECONDS);
+      voice.stopTimer = setTimeout(() => this.endMusicVoice(voice), MUSIC_FADE_SECONDS * 1000 + 50);
+    } catch {
+      this.endMusicVoice(voice);
+    }
+  }
+  private endMusicVoice(voice: MusicVoice) {
+    if (voice.stopTimer !== null) clearTimeout(voice.stopTimer);
+    voice.stopTimer = null;
+    try {
+      voice.source.stop();
+    } catch {
+      /* The source may not have started. */
+    }
+    voice.source.disconnect();
+    voice.gain.disconnect();
+    this.trackVoices.delete(voice);
+    if (this.playing === voice) this.playing = null;
+  }
+  private startSynthMusic() {
+    if (this.musicTimer !== null) return;
+    this.musicStep = 0;
+    this.playMusicStep();
+    this.musicTimer = setInterval(() => {
+      try {
+        this.playMusicStep();
+      } catch {
+        this.stopMusic();
+      }
+    }, MUSIC_STEP_SECONDS * 1000);
   }
   private playMusicStep() {
     const context = this.context;
@@ -263,7 +423,7 @@ export class TrailAudio {
     oscillator.start(start);
     oscillator.stop(start + duration + 0.01);
   }
-  private stopMusic() {
+  private stopSynthMusic() {
     if (this.musicTimer !== null) {
       clearInterval(this.musicTimer);
       this.musicTimer = null;
@@ -278,16 +438,24 @@ export class TrailAudio {
     this.musicVoices.clear();
     this.musicStep = 0;
   }
+  private stopMusic() {
+    this.musicToken++;
+    this.stopSynthMusic();
+    for (const voice of [...this.trackVoices]) this.endMusicVoice(voice);
+  }
+  /** Silences everything for a hidden tab or blurred battle; the chosen track resumes on unlock. */
   pause() {
     this.stop();
-    this.setMusicActive(false);
+    this.stopMusic();
     if (this.context && this.context.state !== 'closed')
       void this.context.suspend().catch(() => {});
   }
   destroy() {
     this.disposed = true;
     this.stop();
-    this.setMusicActive(false);
+    this.musicTrack = null;
+    this.stopMusic();
+    this.buffers.clear();
     if (this.context && this.context.state !== 'closed') void this.context.close().catch(() => {});
   }
 }

@@ -20,6 +20,7 @@ import type { TrailDirection } from '@/domains/typing/pokemon-world';
 import { TRAIL_TRAINERS } from '@/domains/typing/pokemon-trainer';
 import type { TrailTrainer } from '@/domains/typing/pokemon-trainer';
 import { prefersReducedTrailMotion, TRAIL_STEP_MS, TRAIL_WALK_FRAME_MS } from './trail-motion';
+import { trailMusicScene } from './trail-music';
 import styles from './world.module.css';
 
 const TILE = 32;
@@ -153,6 +154,7 @@ export default function WorldExplorer({
   disabled,
   onTravel,
   onChooseTrainer,
+  onSceneChange,
 }: {
   collection: PokemonCollection;
   disabled: boolean;
@@ -162,6 +164,7 @@ export default function WorldExplorer({
     interact: boolean,
   ) => Promise<{ collection: PokemonCollection; message: string }>;
   onChooseTrainer: (trainer: TrailTrainer) => Promise<PokemonCollection>;
+  onSceneChange?: (scene: 'town' | 'route') => void;
 }) {
   const [world, setWorld] = useState(() => collection.world ?? initialTrailWorld());
   const [syncing, setSyncing] = useState(false);
@@ -193,6 +196,8 @@ export default function WorldExplorer({
   const nearby = nearbyWorldObject(world);
   const cx = Math.max(0, Math.min(WORLD_WIDTH - VIEW_W, world.x - Math.floor(VIEW_W / 2)));
   const cy = Math.max(0, Math.min(WORLD_HEIGHT - VIEW_H, world.y - Math.floor(VIEW_H / 2)));
+  const scene = trailMusicScene(world.x, world.y);
+  useEffect(() => onSceneChange?.(scene), [scene, onSceneChange]);
 
   useEffect(
     () => () => {

@@ -1,0 +1,99 @@
+{
+  "source": "User-supplied Pokémon Ruby/Sapphire/Emerald music folder (RSE Music).",
+  "rights": "Music © Nintendo / Creatures Inc. / GAME FREAK inc. The platform owner reported holding a permission letter covering web distribution (December 2, 2026); not independently verified.",
+  "edits": "Trimmed 50 ms after each source's tagged loop end; re-encoded to Opus 80 kb/s and AAC 96 kb/s. Loop starts for Battle (-1545 samples) and Oldale Town (-12) corrected by waveform correlation. No other changes.",
+  "tracks": {
+    "route": {
+      "title": "Route 101",
+      "sourceFile": "RSE 111 Route 101.ogg",
+      "sourceSha256": "639dcce60a6f54474b63481d33fa1d3c1433a4d6706e82b5eddd62d078c6f955",
+      "sampleRate": 44100,
+      "taggedLoopStartSample": 1154487,
+      "loopStartSample": 1154487,
+      "loopEndSample": 2644400,
+      "loopStart": 26.178844,
+      "loopEnd": 59.963719,
+      "files": {
+        "opus": {
+          "file": "route-101.opus",
+          "bytes": 688351,
+          "sha256": "d44d62b6029560c41bea2157583775c600ee242dff7f46401d5db5dcc33ff091"
+        },
+        "m4a": {
+          "file": "route-101.m4a",
+          "bytes": 736491,
+          "sha256": "2a2db5800a8a83919b4b47d8321a43536e573a5057bbdfd86c679eee51aca564"
+        }
+      }
+    },
+    "town": {
+      "title": "Oldale Town",
+      "sourceFile": "RSE 112 Oldale Town.ogg",
+      "sourceSha256": "1d45df5af356d296f683d9a338ea17a6453c99ca167fe3458e8a940b4a5fa56a",
+      "sampleRate": 44100,
+      "taggedLoopStartSample": 427344,
+      "loopStartSample": 427332,
+      "loopEndSample": 2125876,
+      "loopStart": 9.690068,
+      "loopEnd": 48.205805,
+      "files": {
+        "opus": {
+          "file": "oldale-town.opus",
+          "bytes": 543716,
+          "sha256": "ec03153d19343657fcefbcb55a2d696f7f320ac5a2a8e1762fed409fa89e7eef"
+        },
+        "m4a": {
+          "file": "oldale-town.m4a",
+          "bytes": 590082,
+          "sha256": "2957272182519b366bd69cee8561a546f6802b6527a98da4fded3aa20a6c4c6b"
+        }
+      }
+    },
+    "battle": {
+      "title": "Battle! (Trainer Battle)",
+      "sourceFile": "RSE 117 Battle! (Trainer Battle).ogg",
+      "sourceSha256": "1a0b1689c9bb54af1ecaf7de9d75d4dc0f4d7e42626887b8ff224f5a1c00cd72",
+      "sampleRate": 44100,
+      "taggedLoopStartSample": 2809969,
+      "loopStartSample": 2808424,
+      "loopEndSample": 6240159,
+      "loopStart": 63.683084,
+      "loopEnd": 141.500204,
+      "files": {
+        "opus": {
+          "file": "trainer-battle.opus",
+          "bytes": 1337686,
+          "sha256": "8d98b55a11193be5a30fc7220caa9a49d93df990481593d1307a7c8aee143797"
+        },
+        "m4a": {
+          "file": "trainer-battle.m4a",
+          "bytes": 1729578,
+          "sha256": "7ddb588029cd71d9a08725a41b1485044cad32dd432e409e0a7277c3b9a2d23b"
+        }
+      }
+    },
+    "victory": {
+      "title": "Victory! (Trainer Battle)",
+      "sourceFile": "RSE 118 Victory! (Trainer Battle).ogg",
+      "sourceSha256": "931f6231f71ee65bf871c0204c485faba106f614b9a0a0af0e11070386db9a02",
+      "sampleRate": 44100,
+      "taggedLoopStartSample": 712517,
+      "loopStartSample": 712517,
+      "loopEndSample": 1336936,
+      "loopStart": 16.156848,
+      "loopEnd": 30.316009,
+      "files": {
+        "opus": {
+          "file": "trainer-victory.opus",
+          "bytes": 311878,
+          "sha256": "3abf8e87ec82252cdaf9b0ebac968ce2211ed2927dd18210cfde1aa7be22efda"
+        },
+        "m4a": {
+          "file": "trainer-victory.m4a",
+          "bytes": 374329,
+          "sha256": "6b39e53b60c700e22221c64e5dd7b86e7424376faaad43d56c46801393c85c96"
+        }
+      }
+    }
+  }
+}

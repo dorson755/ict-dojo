@@ -30,12 +30,43 @@ function oscillator() {
     onended: null as (() => void) | null,
   };
 }
+function bufferSource() {
+  return {
+    buffer: null as unknown,
+    loop: false,
+    loopStart: 0,
+    loopEnd: 0,
+    connect: jest.fn(),
+    disconnect: jest.fn(),
+    start: jest.fn(),
+    stop: jest.fn(),
+  };
+}
 const voices: ReturnType<typeof oscillator>[] = [];
+const sources: ReturnType<typeof bufferSource>[] = [];
+const gains: { gain: ReturnType<typeof parameter> & { value: number } }[] = [];
 const context = {
   currentTime: 1,
   state: 'suspended',
   destination: {},
-  createGain: jest.fn(() => ({ gain: parameter(), connect: jest.fn(), disconnect: jest.fn() })),
+  createGain: jest.fn(() => {
+    const node = {
+      gain: { ...parameter(), cancelScheduledValues: jest.fn(), value: 1 },
+      connect: jest.fn(),
+      disconnect: jest.fn(),
+    };
+    gains.push(node);
+    return node;
+  }),
+  createBufferSource: jest.fn(() => {
+    const source = bufferSource();
+    sources.push(source);
+    return source;
+  }),
+  decodeAudioData: jest.fn(async (data: ArrayBuffer) => {
+    if (!data.byteLength) throw new Error('Undecodable');
+    return { duration: 200, size: data.byteLength };
+  }),
   createOscillator: jest.fn(() => {
     const voice = oscillator();
     voices.push(voice);
@@ -57,6 +88,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   localStorage.clear();
   voices.length = 0;
+  sources.length = 0;
+  gains.length = 0;
   context.currentTime = 1;
   context.state = 'suspended';
   Object.defineProperty(window, 'AudioContext', { configurable: true, value: Audio });
@@ -108,19 +141,30 @@ it('never creates or resumes audio just because preferences were restored', asyn
   expect(Audio).toHaveBeenCalledTimes(1);
   audio.destroy();
 });
-it('loops the original theme only while music is enabled and the battle is active', async () => {
-  const audio = new TrailAudio();
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+const tracks = (fetcher: jest.Mock) => fetcher.mock.calls.map(([url]) => url as string);
+it('falls back to the original synthesized loop only when the battle track cannot load', async () => {
+  const fetcher = jest.fn(async () => {
+    throw new Error('Offline');
+  });
+  const audio = new TrailAudio(fetcher);
   audio.configureMusic({ enabled: true, volume: 0.3 });
   expect(await audio.unlock()).toBe(true);
   expect(voices).toHaveLength(0);
 
+  audio.setMusicTrack('route');
+  await flush();
+  expect(voices).toHaveLength(0);
+  expect(sources).toHaveLength(0);
+
   jest.useFakeTimers();
   try {
     audio.setMusicActive(true);
-    expect(voices).toHaveLength(2);
+    await jest.runOnlyPendingTimersAsync();
     expect(voices[0].type).toBe('square');
     expect(voices[0].frequency.setValueAtTime).toHaveBeenCalledWith(659.25, 1.025);
     expect(voices[1].type).toBe('triangle');
+    expect(audio.currentMusicTrack).toBe('battle');
 
     jest.advanceTimersByTime(4000);
     expect(voices.length).toBeGreaterThan(10);
@@ -131,16 +175,112 @@ it('loops the original theme only while music is enabled and the battle is activ
     jest.advanceTimersByTime(1000);
     expect(voices).toHaveLength(stoppedCount);
 
-    audio.setMusicActive(true);
-    expect(voices).toHaveLength(stoppedCount + 2);
     audio.configureMusic({ enabled: false, volume: 0.3 });
-    const mutedCount = voices.length;
+    audio.setMusicActive(true);
+    await jest.runOnlyPendingTimersAsync();
     jest.advanceTimersByTime(1000);
-    expect(voices).toHaveLength(mutedCount);
+    expect(voices).toHaveLength(stoppedCount);
   } finally {
     audio.destroy();
     jest.useRealTimers();
   }
+});
+it('never downloads music while it is off or before a user gesture', async () => {
+  const fetcher = jest.fn(async () => new ArrayBuffer(8));
+  const audio = new TrailAudio(fetcher);
+  audio.setMusicTrack('route');
+  audio.configureMusic({ enabled: true, volume: 0.3 });
+  await flush();
+  expect(fetcher).not.toHaveBeenCalled();
+  audio.configureMusic({ enabled: false, volume: 0.3 });
+  audio.configure({ enabled: true, volume: 0.3 });
+  await audio.unlock();
+  await flush();
+  expect(fetcher).not.toHaveBeenCalled();
+  audio.destroy();
+});
+it('loops each scene track at its tagged loop points and crossfades between scenes', async () => {
+  const fetcher = jest.fn(async () => new ArrayBuffer(8));
+  const audio = new TrailAudio(fetcher);
+  audio.configureMusic({ enabled: true, volume: 0.3 });
+  await audio.unlock();
+  audio.setMusicTrack('town');
+  await flush();
+  await flush();
+  expect(tracks(fetcher)).toEqual([
+    '/pokemon-trails/music/oldale-town.m4a',
+    '/pokemon-trails/music/trainer-battle.m4a',
+  ]);
+  expect(sources).toHaveLength(1);
+  expect(sources[0]).toMatchObject({ loop: true, loopStart: 9.690068, loopEnd: 48.205805 });
+  expect(sources[0].start).toHaveBeenCalledWith(1);
+  expect(audio.currentMusicTrack).toBe('town');
+
+  audio.setMusicTrack('town');
+  await flush();
+  expect(sources).toHaveLength(1);
+
+  jest.useFakeTimers();
+  try {
+    audio.setMusicTrack('battle');
+    const townGain = gains.at(-1)!;
+    expect(townGain.gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 1.3);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(sources).toHaveLength(2);
+    expect(sources[1]).toMatchObject({ loopStart: 63.683084, loopEnd: 141.500204 });
+    expect(tracks(fetcher)).toHaveLength(3);
+    expect(tracks(fetcher)[2]).toContain('trainer-victory');
+    expect(sources[0].stop).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(400);
+    expect(sources[0].stop).toHaveBeenCalled();
+    expect(audio.currentMusicTrack).toBe('battle');
+
+    // A brief pause, such as the typing input refocusing, keeps the same performance.
+    audio.setMusicTrack(null);
+    expect(audio.currentMusicTrack).toBeNull();
+    audio.setMusicTrack('battle');
+    await jest.advanceTimersByTimeAsync(400);
+    expect(sources).toHaveLength(2);
+    expect(sources[1].stop).not.toHaveBeenCalled();
+    expect(audio.currentMusicTrack).toBe('battle');
+  } finally {
+    audio.destroy();
+    jest.useRealTimers();
+  }
+  expect(sources[1].stop).toHaveBeenCalled();
+});
+it('prefers Opus when supported and falls back to AAC when a file cannot be decoded', async () => {
+  jest.spyOn(HTMLMediaElement.prototype, 'canPlayType').mockReturnValue('probably');
+  const fetcher = jest.fn(async (url: string) => new ArrayBuffer(url.endsWith('.opus') ? 0 : 8));
+  const audio = new TrailAudio(fetcher);
+  audio.configureMusic({ enabled: true, volume: 0.3 });
+  await audio.unlock();
+  audio.setMusicTrack('victory');
+  await flush();
+  await flush();
+  expect(tracks(fetcher)).toEqual([
+    '/pokemon-trails/music/trainer-victory.opus',
+    '/pokemon-trails/music/trainer-victory.m4a',
+  ]);
+  expect(sources).toHaveLength(1);
+  expect(sources[0]).toMatchObject({ loopStart: 16.156848, loopEnd: 30.316009 });
+  audio.destroy();
+});
+it('silences music while paused and resumes the chosen scene on the next unlock', async () => {
+  const fetcher = jest.fn(async () => new ArrayBuffer(8));
+  const audio = new TrailAudio(fetcher);
+  audio.configureMusic({ enabled: true, volume: 0.3 });
+  await audio.unlock();
+  audio.setMusicTrack('route');
+  await flush();
+  audio.pause();
+  expect(sources[0].stop).toHaveBeenCalled();
+  expect(audio.currentMusicTrack).toBeNull();
+  await audio.unlock();
+  await flush();
+  expect(sources).toHaveLength(2);
+  expect(audio.currentMusicTrack).toBe('route');
+  audio.destroy();
 });
 it('plays distinct elemental attacks and a delayed counterattack with bounded voices', async () => {
   const audio = new TrailAudio();

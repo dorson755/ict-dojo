@@ -138,7 +138,8 @@ are available to the existing recommendation flow.
 See `public/pokemon-trails/ASSET-CREDITS.md` for source URLs and the owner's reported
 clearance. Downloaded assets comprise 1,255 sprites/icons (15,667,294 bytes total),
 with source URLs and hashes in the manifest. No hotlinking, external game scripts,
-game music, or fonts. The meadow illustration, discovery markers, and shrine icons
+or fonts. Four Ruby/Sapphire soundtrack tracks are bundled under the owner's reported
+permission letter (see the asset record and `music/manifest.json`). The meadow illustration, discovery markers, and shrine icons
 are original. The terrain, trees, bridges, and camp building use native-scale crops
 (tall grass is enlarged 1.5× with nearest-neighbor sampling, world-aligned across
 tiles) from the user-supplied Ekat's Public Tiles pack. Its credits and source hashes are
@@ -172,13 +173,17 @@ prompt, or determine damage. Rapid turns replace the previous visual effect
 instead of queuing animations. Reduced-motion mode disables movement and HP
 transitions, hides projectiles, and keeps text feedback available.
 
-Sound effects and battle music are both off by default, with independent volume
+Sound effects and music are both off by default, with independent volume
 controls and browser-local preferences (`ict-dojo:trail-sound`,
 `ict-dojo:trail-music`). Web Audio starts only from a user gesture, even when an
-enabled preference is restored. The original, four-second chiptune-style battle
-loop is synthesized in the browser and runs only during a focused encounter.
-Word, warning, elemental attack, guard, counterattack, and capture effects also
-use original synthesis, with no external audio files, game soundtrack, or cries.
+enabled preference is restored. With music on, the overworld plays Route 101, base
+camp (lawn x ≤ 6, y 10–14) plays Oldale Town, encounters play Battle! (Trainer Battle)
+from the entry wipe onward, and a won battle plays Victory! until returning to camp.
+Tracks loop at their tagged loop points and crossfade over 0.3 s. Each track downloads
+only when needed (Opus where supported, otherwise AAC; 0.3–1.7 MB each), and the next
+likely track is prefetched. Only the current and next decoded tracks stay in memory.
+If the battle track cannot load, the original synthesized battle loop plays instead.
+Effects use original synthesis, with no cries.
 Repeated typo sounds are throttled and effects are capped at 12
 simultaneous/scheduled voices. Muting effects, losing focus, hiding the tab,
 leaving, or unmounting stops pending sound and music; completion can finish its
@@ -212,4 +217,5 @@ neighbor combinations without sampling placeholder cells.
 | Content IDs/assets | `pokemon.ts`, `pokemon-johto.ts`: stable families/species and national order; `public/pokemon-trails/manifest.json` |
 | Combat/replay | `pokemon-combat.ts` plus `applyTrailInput`/`replayTrail` in `pokemon.ts`; seeded state, no animation-driven outcomes |
 | Persistence | `travelTrailWorld` in `actions.ts`; existing `PokemonRepository.replace` optimistic writes and `finish` atomic reward transaction |
+| Music | `trail-music.ts`, `trail-audio.ts`, `scripts/prepare-pokemon-music.py`, `public/pokemon-trails/music`: scene-driven tracks, loop points, hashes |
 | Browser QA | Isolated, gitignored fixture with actual `TrailsClient`/`WorldExplorer` and in-memory actions; never live student writes |

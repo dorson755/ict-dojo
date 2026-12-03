@@ -23,12 +23,21 @@ ICT Dojo is not affiliated with or endorsed by these companies.
   No separate license was included. Native-scale crops, source hashes, and
   deterministic composition details are recorded in `world/manifest.json`.
 
+- Music: four tracks from the user-supplied **RSE Music** folder (Pokémon Ruby/Sapphire/
+  Emerald soundtrack): Route 101, Oldale Town, Battle! (Trainer Battle), and Victory!
+  (Trainer Battle). Music © Nintendo / Creatures Inc. / GAME FREAK inc. On December 2, 2026,
+  the platform owner reported holding a permission letter that covers web distribution.
+  Files are trimmed 50 ms after their tagged loop end and re-encoded to Opus and AAC; source and
+  output hashes plus loop points are in `music/manifest.json`. Regenerate with
+  `python scripts/prepare-pokemon-music.py "/path/to/RSE Music"` (needs ffmpeg).
+
 The platform owner reported obtaining fair-use clearance in the project conversation
 on November 1, 2026. This records the owner's statement, not an independent legal
 determination or a new license grant. Retain the actual clearance and its scope with
 the project's permission records. Reassess it before expanding use or distribution.
 
-No Showdown client code, Pokémon game music, game fonts, or audio are bundled.
+No Showdown client code, game fonts, or cries are bundled; the only game music is the four
+listed soundtrack tracks.
 The meadow illustration, discovery markers, and shrine icons are original ICT Dojo SVG
 artwork. The world layout is original; its terrain and camp artwork now use the
 user-supplied Ekat pack, which includes edited game graphics. This records provenance,

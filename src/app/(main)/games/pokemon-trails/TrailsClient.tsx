@@ -39,6 +39,9 @@ import {
 import WorldExplorer from './WorldExplorer';
 import EncounterTransition from './EncounterTransition';
 import { prefersReducedTrailMotion } from './trail-motion';
+import { trailMusicScene } from './trail-music';
+import type { TrailMusicTrack } from './trail-music';
+import { initialTrailWorld } from '@/domains/typing/pokemon-world';
 import { attackHitChance, trailMove } from '@/domains/typing/pokemon-combat';
 import styles from './trails.module.css';
 import { trailElement, trailFeedback } from './trail-feedback';
@@ -104,6 +107,10 @@ export default function TrailsClient({
   const [collection, setCollection] = useState(initialCollection);
   const [encounter, setEncounter] = useState<PokemonEncounter | null>(null);
   const [entry, setEntry] = useState<PokemonCollection | null>(null);
+  const [scene, setScene] = useState(() => {
+    const world = initialCollection?.world ?? initialTrailWorld();
+    return trailMusicScene(world.x, world.y);
+  });
   const entryCollection = useRef<PokemonCollection | null>(null);
   const [battle, setBattle] = useState<TrailBattle | null>(null);
   const [receipt, setReceipt] = useState<TrailReceipt | null>(null);
@@ -215,9 +222,33 @@ export default function TrailsClient({
       audio.current = null;
     };
   }, []);
+  const battleOver = !!battle && trailFinished(battle);
+  const battleWon = battleOver && battle.opponentHp === 0 && battle.phase !== 'lost';
+  const musicTrack: TrailMusicTrack | null = entry
+    ? 'battle'
+    : encounter
+      ? battleOver
+        ? battleWon
+          ? 'victory'
+          : null
+        : paused
+          ? null
+          : 'battle'
+      : scene;
   useEffect(() => {
-    audio.current?.setMusicActive(!!encounter && !receipt && !paused);
-  }, [encounter, paused, receipt]);
+    audio.current?.setMusicTrack(musicTrack);
+  }, [musicTrack]);
+  useEffect(() => {
+    if (!music.enabled || encounter) return;
+    // The browser allows resuming audio only after an interaction, e.g. after a hidden tab.
+    const resume = () => void audio.current?.unlock();
+    window.addEventListener('pointerdown', resume);
+    window.addEventListener('keydown', resume);
+    return () => {
+      window.removeEventListener('pointerdown', resume);
+      window.removeEventListener('keydown', resume);
+    };
+  }, [music.enabled, encounter]);
   async function toggleSound() {
     const preferences = { ...sound, enabled: !sound.enabled };
     setSound(preferences);
@@ -282,7 +313,6 @@ export default function TrailsClient({
   async function explore(guardian = false) {
     void audio.current?.unlock();
     audio.current?.stop();
-    audio.current?.setMusicActive(false);
     setFeedback(null);
     setBusy(true);
     setError('');
@@ -305,7 +335,6 @@ export default function TrailsClient({
     entryCollection.current = null;
     setEntry(null);
     audio.current?.stop();
-    audio.current?.setMusicActive(false);
     setFeedback(null);
     setReceipt(null);
     setCollection(next);
@@ -329,7 +358,6 @@ export default function TrailsClient({
       return;
     }
     audio.current?.stop();
-    audio.current?.setMusicActive(false);
     setFeedback(null);
     setReceipt(null);
     setCollection(next);
@@ -412,7 +440,6 @@ export default function TrailsClient({
           clock.current.start = null;
         }
         setPaused(true);
-        audio.current?.setMusicActive(false);
         void save(inputs.current);
       }
     } catch {
@@ -421,7 +448,6 @@ export default function TrailsClient({
   }
   async function leave(id = encounter?.id ?? collection?.active?.id) {
     if (!id) return;
-    audio.current?.setMusicActive(false);
     setBusy(true);
     setError('');
     try {
@@ -876,7 +902,6 @@ export default function TrailsClient({
                           type="button"
                           onClick={() => {
                             audio.current?.stop();
-                            audio.current?.setMusicActive(false);
                             setFeedback(null);
                             setEncounter(null);
                             setBattle(null);
@@ -975,6 +1000,7 @@ export default function TrailsClient({
               disabled={busy}
               onTravel={travel}
               onChooseTrainer={selectTrainer}
+              onSceneChange={setScene}
             />
             <section className={`${styles.camp} ${styles.campCompact}`}>
               <div className={styles.campCopy}>
