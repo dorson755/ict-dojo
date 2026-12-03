@@ -56,10 +56,17 @@ battles are not implemented.
 
 ## Learning and gameplay
 
-- Authenticated, onboarded students only. Words use the learner's current belt
-  and weak keys through the existing words-only, validated 24-hour AI cache.
-  No per-turn AI calls, generated dialogue, or additional model dependencies.
-- Two words (including their separating space) power an attack. Typos do not
+- Authenticated, onboarded students only. New encounters use fresh, local
+  belt-based prompts mixing adventure vocabulary and general typing practice.
+  Weak keys weight word selection. Trails no longer uses the 24-hour AI word
+  cache; other practice modes are unchanged. No model calls are needed.
+- White uses three 4–6-letter words per attack, Yellow three 4–7-letter words,
+  and Orange four 5–8-letter words. Green introduces sentences with capitals
+  and periods; Blue adds commas, exclamation marks, and questions; Purple adds
+  apostrophes and quotes; Brown adds numbers; Black adds symbols. Sentence
+  prompts mostly practice the current tier, with some review of earlier tiers.
+  Pokémon names, moves, and the encounter area personalize the sentences.
+- Type the whole line exactly, including spaces, to power an attack. Typos do not
   advance the cursor. Three consecutive clean turns power a focus move.
   Two one-word guards per encounter recover health
   and reduce incoming damage. The tutorial opponent deals no damage.
@@ -81,8 +88,10 @@ battles are not implemented.
   12/18 HP response. Neither legacy format is converted during a deployment.
 - No countdown or speed-based damage. The input pauses its practice clock on
   blur; hidden pages blur the input. WPM measures focused typing time.
-- A wild win leads to a three-word capture packet requiring 90% accuracy, with
-  one retry. Failed captures and guardian losses still count as valid practice.
+- A wild win leads to another belt-matched line requiring 90% accuracy, with
+  one retry. Existing encounters without stored prompts keep their original
+  two-word attacks and three-word captures. Failed captures and guardian losses
+  still count as valid practice.
 - Each valid completed encounter trains the active partner once. Evolution is
   at four and nine training encounters for three-stage lines (displayed levels
   5 and 10), and six for two-stage lines (level 7). Single-form partners do not
@@ -99,7 +108,7 @@ optimistic version, daily reward count, partner, guardian status, and at most on
 active encounter. An optional `world` field adds the schema, position, facing,
 step count, deterministic world seed, last encounter step, and discovery IDs.
 Old collections default to camp without modifying caught Pokémon or training.
-The server chooses the encounter ID, opponent, words, belt, combat seed, and partner
+The server chooses the encounter ID, opponent, words, prompts, belt, combat seed, and partner
 snapshot. World actions accept at most 24 direction names, the acknowledged step
 count, and an interaction flag. They recompute collisions, encounter triggers,
 nearby items, shrine prerequisites, and opponents; never accept client coordinates,
@@ -207,15 +216,16 @@ neighbor combinations without sampling placeholder cells.
 
 ### Integration map
 
-| Contract | Implementation |
-| --- | --- |
-| Framework/build | Next.js 16.4.3, React 19.2.8; `npm run dev`, `npm run build` |
-| World lifecycle/input | `WorldExplorer.tsx`: map-local key events, ref-backed pending path, idle-save timeout cleanup, unload warning |
-| World artwork | `scripts/prepare-pokemon-world-assets.py`, `public/pokemon-trails/world`: native-scale Ekat crops (1.5× nearest-neighbor tall grass) composed against the shared domain map; scene/source hashes and retained credits |
-| Trainer appearance | `pokemon-trainer.ts`, `WorldExplorer.tsx`, `PokemonCollection.trainer`: saved Brendan/Ethan/Lyra/May selection and reduced-motion-aware direction-row animation |
-| World state/collisions | `pokemon-world.ts`: `walkTrailWorld`, `inspectTrailWorld`, `chooseWorldOpponent`; shared client preview/server rules |
-| Content IDs/assets | `pokemon.ts`, `pokemon-johto.ts`: stable families/species and national order; `public/pokemon-trails/manifest.json` |
-| Combat/replay | `pokemon-combat.ts` plus `applyTrailInput`/`replayTrail` in `pokemon.ts`; seeded state, no animation-driven outcomes |
-| Persistence | `travelTrailWorld` in `actions.ts`; existing `PokemonRepository.replace` optimistic writes and `finish` atomic reward transaction |
-| Music | `trail-music.ts`, `trail-audio.ts`, `scripts/prepare-pokemon-music.py`, `public/pokemon-trails/music`: scene-driven tracks, loop points, hashes |
-| Browser QA | Isolated, gitignored fixture with actual `TrailsClient`/`WorldExplorer` and in-memory actions; never live student writes |
+| Contract               | Implementation                                                                                                                                                                                                        |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework/build        | Next.js 16.4.3, React 19.2.8; `npm run dev`, `npm run build`                                                                                                                                                          |
+| World lifecycle/input  | `WorldExplorer.tsx`: map-local key events, ref-backed pending path, idle-save timeout cleanup, unload warning                                                                                                         |
+| World artwork          | `scripts/prepare-pokemon-world-assets.py`, `public/pokemon-trails/world`: native-scale Ekat crops (1.5× nearest-neighbor tall grass) composed against the shared domain map; scene/source hashes and retained credits |
+| Trainer appearance     | `pokemon-trainer.ts`, `WorldExplorer.tsx`, `PokemonCollection.trainer`: saved Brendan/Ethan/Lyra/May selection and reduced-motion-aware direction-row animation                                                       |
+| World state/collisions | `pokemon-world.ts`: `walkTrailWorld`, `inspectTrailWorld`, `chooseWorldOpponent`; shared client preview/server rules                                                                                                  |
+| Content IDs/assets     | `pokemon.ts`, `pokemon-johto.ts`: stable families/species and national order; `public/pokemon-trails/manifest.json`                                                                                                   |
+| Combat/replay          | `pokemon-combat.ts` plus `applyTrailInput`/`replayTrail` in `pokemon.ts`; seeded state, no animation-driven outcomes                                                                                                  |
+| Typing prompts         | `pokemon-typing.ts`: fresh belt-based word groups and ASCII sentences, weak-key word weighting, stored prompts shared by client and server replay                                                                     |
+| Persistence            | `travelTrailWorld` in `actions.ts`; existing `PokemonRepository.replace` optimistic writes and `finish` atomic reward transaction                                                                                     |
+| Music                  | `trail-music.ts`, `trail-audio.ts`, `scripts/prepare-pokemon-music.py`, `public/pokemon-trails/music`: scene-driven tracks, loop points, hashes                                                                       |
+| Browser QA             | Isolated, gitignored fixture with actual `TrailsClient`/`WorldExplorer` and in-memory actions; never live student writes                                                                                              |

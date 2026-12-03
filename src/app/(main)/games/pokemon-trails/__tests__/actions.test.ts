@@ -12,7 +12,6 @@ jest.mock('@/lib/aws/repositories/pokemon.repository', () => ({
 jest.mock('@/lib/aws/repositories/user.repository', () => ({
   UserRepository: { getTypingDNA: jest.fn() },
 }));
-jest.mock('@/lib/groq/quest-generator', () => ({ generateQuestContent: jest.fn() }));
 jest.mock('node:crypto', () => ({
   ...jest.requireActual('node:crypto'),
   randomInt: jest.fn(),
@@ -23,8 +22,6 @@ import { getUserSession } from '@/lib/aws/auth-utils';
 import { getQuestAccess } from '@/lib/quest-access';
 import { PokemonRepository } from '@/lib/aws/repositories/pokemon.repository';
 import { UserRepository } from '@/lib/aws/repositories/user.repository';
-import { generateQuestContent } from '@/lib/groq/quest-generator';
-import { fallbackQuestContent, QUEST_STAGES } from '@/domains/typing/quest';
 import {
   applyTrailInput,
   createTrailBattle,
@@ -42,7 +39,11 @@ import {
   travelTrailWorld,
 } from '../actions';
 import { initialTrailWorld } from '@/domains/typing/pokemon-world';
+import { createTrailTyping } from '@/domains/typing/pokemon-typing';
 
+function seeded(seed: number) {
+  return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+}
 const repo = PokemonRepository as jest.Mocked<typeof PokemonRepository>;
 const collection: PokemonCollection = {
   version: 1,
@@ -54,13 +55,11 @@ const collection: PokemonCollection = {
   rewardsToday: 0,
   trainer: 'brendan',
 };
-const words = fallbackQuestContent(QUEST_STAGES[0], {});
 beforeEach(() => {
   jest.resetAllMocks();
   (randomInt as jest.Mock).mockImplementation((max: number) => max - 1);
   (getUserSession as jest.Mock).mockResolvedValue({ id: 'student', role: 'student' });
   (getQuestAccess as jest.Mock).mockResolvedValue({ profile: { grade_level: 5 }, belt: 0 });
-  (generateQuestContent as jest.Mock).mockResolvedValue(words);
   (UserRepository.getTypingDNA as jest.Mock).mockResolvedValue({ weak_keys: { i: 3 } });
   repo.get.mockResolvedValue(collection);
   repo.replace.mockImplementation(async (_id, _previous, next) => next);
@@ -111,14 +110,18 @@ it('requires a saved trainer before accepting overworld movement', async () => {
   await expect(travelTrailWorld(['right'], 0)).rejects.toThrow('Choose your trainer');
   expect(repo.replace).not.toHaveBeenCalled();
 });
-it('creates a server-owned encounter with belt-matched, words-only content', async () => {
+it('creates a server-owned encounter with belt-matched words and attack prompts', async () => {
   const result = await prepareTrailEncounter();
-  expect(generateQuestContent).toHaveBeenCalledWith(QUEST_STAGES[0], { i: 3 }, { scroll: false });
+  const active = result.active!;
+  expect(UserRepository.getTypingDNA).toHaveBeenCalledWith('student');
+  expect(active.words.every((word) => /^[a-z]{4,6}$/.test(word))).toBe(true);
+  expect(active.prompts!.length).toBeGreaterThanOrEqual(12);
+  expect(active.prompts!.every((prompt) => prompt.split(' ').length === 3)).toBe(true);
+  expect(createTrailBattle(active).prompt).toBe(active.prompts![0]);
   expect(result.active).toMatchObject({
     tutorial: true,
     guardian: false,
     belt: 0,
-    words: words.words,
     rulesVersion: 3,
     partner: 'bulbasaur',
     seed: expect.any(Number),
@@ -149,7 +152,7 @@ it('resumes an active encounter without burning more model tokens', async () => 
   const result = await prepareTrailEncounter();
   expect(result.active?.id).toBe('existing');
   expect(result.active?.rulesVersion).toBeUndefined();
-  expect(generateQuestContent).not.toHaveBeenCalled();
+  expect(UserRepository.getTypingDNA).not.toHaveBeenCalled();
 });
 it('blocks premature guardians and expired encounters', async () => {
   await expect(prepareTrailEncounter(true)).rejects.toThrow('three');
@@ -194,7 +197,7 @@ it('saves validated positions and discovers nearby items without awarding XP or 
   expect(result.collection.caught).toEqual(collection.caught);
   expect(result.collection.wins).toBe(0);
   expect(result.message).toContain('Explorer’s notebook');
-  expect(generateQuestContent).not.toHaveBeenCalled();
+  expect(UserRepository.getTypingDNA).not.toHaveBeenCalled();
   expect(repo.finish).not.toHaveBeenCalled();
 });
 it('blocks stale paths and walking during unfinished encounters', async () => {
@@ -210,7 +213,7 @@ it('checks shrine relics and wins on the server, then creates a capturable legen
   const locked = await travelTrailWorld([], 50, true);
   expect(locked.collection.active).toBeUndefined();
   expect(locked.message).toContain('three relics');
-  expect(generateQuestContent).not.toHaveBeenCalled();
+  expect(UserRepository.getTypingDNA).not.toHaveBeenCalled();
   repo.get.mockResolvedValue({
     ...collection,
     wins: 5,
@@ -245,8 +248,13 @@ it('returns an existing receipt without applying rewards again', async () => {
 it('evaluates a complete replay on the server and rejects forged or unfinished results', async () => {
   const active: PokemonEncounter = {
     id: '12345678-1234-1234-1234-123456789012',
-    words: words.words,
-    belt: 0,
+    ...createTrailTyping(
+      7,
+      {},
+      { partner: 'Mr. Mime', opponent: "Farfetch'd", area: 'Emberfall Ruins' },
+      seeded(7),
+    ),
+    belt: 7,
     opponent: 'caterpie',
     guardian: false,
     tutorial: true,
@@ -265,6 +273,8 @@ it('evaluates a complete replay on the server and rejects forged or unfinished r
       state = applyTrailInput(state, active, event);
     }
   }
+  expect(state.passage).toMatch(/[A-Z]/);
+  expect(state.passage).toMatch(/[0-9]/);
   await finishTrailEncounter(active.id, inputs);
   expect(repo.finish).toHaveBeenCalledWith(
     'student',

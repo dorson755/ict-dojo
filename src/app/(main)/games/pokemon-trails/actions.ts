@@ -5,12 +5,12 @@ import { getUserSession } from '@/lib/aws/auth-utils';
 import { getQuestAccess } from '@/lib/quest-access';
 import { PokemonRepository } from '@/lib/aws/repositories/pokemon.repository';
 import { UserRepository } from '@/lib/aws/repositories/user.repository';
-import { generateQuestContent } from '@/lib/groq/quest-generator';
-import { QUEST_STAGES } from '@/domains/typing/quest';
+import { createTrailTyping } from '@/domains/typing/pokemon-typing';
 import {
   encounterPool,
   isPokemonFamily,
   pokemonForm,
+  pokemonName,
   replayTrail,
   STARTERS,
 } from '@/domains/typing/pokemon';
@@ -86,19 +86,23 @@ async function newEncounter(
   area = 'Meadow Trail',
 ) {
   const dna = await UserRepository.getTypingDNA(userId).catch(() => null);
-  const content = await generateQuestContent(QUEST_STAGES[belt], dna?.weak_keys ?? {}, {
-    scroll: false,
+  const partner = pokemonForm(collection.partner, collection.caught[collection.partner] ?? 0);
+  const typing = createTrailTyping(belt, dna?.weak_keys ?? {}, {
+    partner: pokemonName(partner),
+    opponent: pokemonName(guardian ? 'pidgeotto' : opponent),
+    area,
   });
   return {
     id: randomUUID(),
     opponent,
     guardian,
     tutorial: collection.wins === 0,
-    words: content.words,
+    words: typing.words,
+    prompts: typing.prompts,
     createdAt: new Date().toISOString(),
     belt,
     rulesVersion: 3 as const,
-    partner: pokemonForm(collection.partner, collection.caught[collection.partner] ?? 0),
+    partner,
     seed: randomInt(0x7fffffff),
     legendary: LEGENDARIES.includes(opponent),
     area,

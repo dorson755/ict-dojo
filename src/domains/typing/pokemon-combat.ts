@@ -98,6 +98,7 @@ const moves: Record<PokemonType, readonly [string, string]> = {
   Steel: ['Metal Claw', 'Flash Cannon'],
   Fairy: ['Fairy Wind', 'Dazzling Gleam'],
 };
+export const TRAIL_MOVE_NAMES: readonly string[] = Object.values(moves).flat();
 /** Stable server-seeded rolls. Never depend on timestamps or the number of typos. */
 export function trailRoll(seed: number, turn: number, channel = 0): number {
   let value = (seed ^ Math.imul(turn + 1, 0x9e3779b1) ^ Math.imul(channel + 1, 0x85ebca6b)) >>> 0;

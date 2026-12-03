@@ -1,3 +1,4 @@
+import { isTrailPrompt } from './pokemon-typing';
 import type { KeystrokeEvent } from './types';
 import { JOHTO_INFO, JOHTO_LINES } from './pokemon-johto';
 import {
@@ -809,6 +810,8 @@ export interface PokemonEncounter {
   guardian: boolean;
   tutorial: boolean;
   words: string[];
+  /** Ready-made attack prompts. Encounters created before belt-based prompts omit this. */
+  prompts?: string[];
   createdAt: string;
   belt: number;
   rulesVersion?: 2 | 3;
@@ -869,23 +872,35 @@ export function trailCounterDamage(
   return guarding ? Math.ceil(damage / 4) : damage;
 }
 function nextPrompt(state: TrailBattle, encounter: PokemonEncounter, count: number): TrailBattle {
-  const prompt = Array.from(
-    { length: count },
-    (_, i) => encounter.words[(state.wordOffset + i) % encounter.words.length],
-  ).join(' ');
+  const prompts = encounter.prompts;
+  const prompt = prompts?.length
+    ? prompts[state.wordOffset % prompts.length]
+    : Array.from(
+        { length: count },
+        (_, i) => encounter.words[(state.wordOffset + i) % encounter.words.length],
+      ).join(' ');
   return {
     ...state,
     prompt,
     cursor: 0,
     clean: true,
     promptAttempts: 0,
-    wordOffset: state.wordOffset + count,
+    wordOffset: state.wordOffset + (prompts?.length ? 1 : count),
     passage: state.passage ? `${state.passage}\n${prompt}` : prompt,
   };
 }
 export function createTrailBattle(encounter: PokemonEncounter): TrailBattle {
   if (encounter.words.length < 16 || encounter.words.some((word) => !/^[a-z]{3,9}$/.test(word)))
     throw new Error('This encounter needs valid typing words.');
+  if (
+    encounter.prompts !== undefined &&
+    (!Array.isArray(encounter.prompts) ||
+      encounter.prompts.length < 8 ||
+      encounter.prompts.length > 80 ||
+      !encounter.prompts.every(isTrailPrompt))
+  )
+    throw new Error('This encounter needs valid typing prompts.');
+  const lines = !!encounter.prompts;
   const hp = encounter.guardian ? 160 : encounter.tutorial ? 60 : encounter.legendary ? 140 : 100;
   return nextPrompt(
     {
@@ -898,7 +913,9 @@ export function createTrailBattle(encounter: PokemonEncounter): TrailBattle {
       combo: 0,
       turns: 0,
       captureTries: 0,
-      message: 'Type both words, including the space, to use your move.',
+      message: lines
+        ? 'Type the whole line exactly, including spaces, capitals, and punctuation.'
+        : 'Type both words, including the space, to use your move.',
       prompt: '',
       cursor: 0,
       clean: true,
@@ -928,7 +945,10 @@ export function applyTrailInput(
       throw new Error('Guard is only available before typing a turn.');
     // Replace the untouched attack prompt; do not log words that were never typed.
     const prefix = state.passage.slice(0, -state.prompt.length);
-    const prompt = state.prompt.split(' ')[0];
+    // Belt prompts may start with a name or punctuation; guards always use a plain word.
+    const prompt = encounter.prompts
+      ? encounter.words[(state.turns + state.guards) % encounter.words.length]
+      : state.prompt.split(' ')[0];
     return {
       ...state,
       guarding: true,
@@ -980,7 +1000,9 @@ export function applyTrailInput(
       {
         ...typed,
         captureTries: typed.captureTries + 1,
-        message: 'One more chance. Aim for at least 90% accuracy in these three words.',
+        message: encounter.prompts
+          ? 'One more chance. Aim for at least 90% accuracy on this line.'
+          : 'One more chance. Aim for at least 90% accuracy in these three words.',
       },
       encounter,
       3,
@@ -1030,7 +1052,7 @@ export function applyTrailInput(
         ...turn,
         phase: 'capture',
         captureTries: 1,
-        message: `${attackMessage ? attackMessage + ' ' : ''}Ready to befriend? Type these three words with at least 90% accuracy.`,
+        message: `${attackMessage ? attackMessage + ' ' : ''}Ready to befriend? Type ${encounter.prompts ? 'this line' : 'these three words'} with at least 90% accuracy.`,
       },
       encounter,
       3,
