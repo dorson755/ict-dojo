@@ -95,10 +95,35 @@ it('clean actions earn tips, repair damage, change lanes, deliver fares, and cle
     expect(run.cursor).toBe(0);
     expect(run.taskIndex).toBe(prior.taskIndex + 1);
   }
-  expect(run.fares).toBe(2);
+  expect(run.fares).toBe(1);
   expect(run.kills).toBe(7);
+  expect(run.nearMisses).toBe(3);
   expect(run.health).toBe(100);
   expect(run.bestCombo).toBe(6);
+});
+
+it('swerve lines name the turn, put the wreck in the cab lane, and steer to an adjacent lane', () => {
+  for (const mode of LAST_FARE_MODES) {
+    let run = createFareRun(mode, 31);
+    let swerves = 0;
+    const directions = new Set<string>();
+    for (let i = 0; i < 40; i++) {
+      const { task } = run;
+      expect(task.from).toBe(run.lane);
+      if (task.action === 'swerve') {
+        swerves++;
+        expect(Math.abs(task.lane - task.from)).toBe(1);
+        expect(task.direction).toBe(task.lane < task.from ? 'left' : 'right');
+        expect(task.prompt.toLowerCase()).toContain(task.direction!);
+        directions.add(task.direction!);
+      } else expect(task.direction).toBeNull();
+      run = i % 8 === 7 ? advanceFare(run, task.budget) : complete(run);
+      // A missed swerve hits the wreck, so the cab stays where it was.
+      expect(run.lane).toBe(i % 8 === 7 ? task.from : task.lane);
+    }
+    expect(swerves).toBeGreaterThan(10);
+    expect(directions).toEqual(new Set(['left', 'right']));
+  }
 });
 
 it('ends exactly at 90 seconds, never after it, and freezes the receipt', () => {

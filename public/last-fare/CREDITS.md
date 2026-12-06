@@ -1,4 +1,4 @@
-# Last Fare: original asset record
+# Last Fare: asset record
 
 This fictional arcade prototype uses no Mortal Kombat, Midway, Crazy Taxi,
 Pokémon, or other franchise art, music, characters, logos, or extracted assets.
@@ -11,9 +11,18 @@ Any future franchise assets require separately confirmed rights before use.
 - `sprites.png`: original project-authored geometric pixel sprites for a yellow
   taxi, wreck, zombie, and passenger. Four fixed 32×64 atlas cells. Rebuild with
   `scripts/prepare-last-fare-assets.py`.
-- Blood particles and detached pixel body parts: original runtime rectangles,
-  shown only when the user explicitly enables pixel gore. Turning gore off
-  clears them immediately. Gore has no effect on scoring or difficulty.
+- `gore.png`: a 448×162 atlas shown only when the user explicitly enables pixel
+  gore. Turning gore off clears every effect, including road stains. Gore has no
+  effect on scoring or difficulty. Cells are repacked without recoloring from:
+  - "Gore - Blood, Gibs, Meat Chunks" by Reactorcore, CC0 1.0:
+    https://opengameart.org/content/gore-blood-gibs-meat-chunks (blood blast and
+    burst animations, meat gibs, blood mist).
+  - "Blood Splatters" by AntumDeluge, CC0 1.0:
+    https://opengameart.org/content/blood-splatters (red and green road stains).
+  - Severed zombie head, torso, arm, and leg cells: original project-authored
+    pixel art cut from the zombie sprite design.
+    CC0 requires no attribution; the authors are credited anyway. Download hashes
+    are pinned in `scripts/prepare-last-fare-assets.py` and recorded in `manifest.json`.
 
-Rendering uses nearest-neighbor sampling. No external asset requests, fonts,
+Rendering uses nearest-neighbor sampling. No runtime requests to external hosts, fonts,
 audio recordings, or third-party game engine scripts are included.

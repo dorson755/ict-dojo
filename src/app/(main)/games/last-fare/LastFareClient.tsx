@@ -136,7 +136,7 @@ export default function LastFareClient() {
         <h2 id="content-heading">Not your usual school run.</h2>
         <p>
           Last Fare is a fictional zombie-driving arcade game with dark humor and cartoon violence.
-          Turning pixel gore on adds blood and dismemberment. There is no realistic violence.
+          Turning pixel gore on adds blood, gibs, and zombies torn apart in pixel art.
         </p>
         <p>Gore is off by default. You can change it at any time. Leave if this is not for you.</p>
         {settings}
@@ -165,8 +165,9 @@ export default function LastFareClient() {
             The living might.
           </h2>
           <p>
-            Type each dispatch to dodge wrecks, clear zombies, and deliver fares. Clean lines earn
-            cash and repair the cab. Miss a deadline and take 26 damage. Wrong keys cost 1 HP.
+            Type each dispatch to steer: swerve lines name the turn, so typing them drifts the cab
+            around wrecks. Clear zombies and deliver fares too. Clean lines earn cash and repair the
+            cab. Miss a deadline and take 26 damage. Wrong keys cost 1 HP.
           </p>
           <fieldset className={styles.modes}>
             <legend>Choose your shift</legend>
@@ -258,6 +259,10 @@ export default function LastFareClient() {
                   <div>
                     <dt>Zombies cleared</dt>
                     <dd>{status?.kills}</dd>
+                  </div>
+                  <div>
+                    <dt>Near misses</dt>
+                    <dd>{status?.nearMisses}</dd>
                   </div>
                   <div>
                     <dt>Typing</dt>

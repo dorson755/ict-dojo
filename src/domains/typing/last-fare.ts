@@ -8,7 +8,12 @@ export type FareTask = {
   prompt: string;
   label: string;
   radio: string;
+  /** Lane the cab ends in after a clean dispatch. */
   lane: number;
+  /** Lane the cab occupies when the dispatch appears; swerves put the wreck here. */
+  from: number;
+  /** Swerve prompts name the turn, so typing is what steers. */
+  direction: 'left' | 'right' | null;
   budget: number;
 };
 export type FareRun = {
@@ -21,6 +26,7 @@ export type FareRun = {
   cash: number;
   fares: number;
   kills: number;
+  nearMisses: number;
   combo: number;
   bestCombo: number;
   cleared: number;
@@ -53,9 +59,18 @@ const RADIO = [
   'Keep the change. It might be contagious.',
   'Is that the engine knocking, or the passenger?',
 ];
-const ACTIONS: readonly FareAction[] = ['swerve', 'ram', 'pickup', 'boost', 'ram', 'pickup'];
-const SHORT: Record<FareAction, readonly string[]> = {
-  swerve: ['neon avenue', 'midnight detour', 'swerve left', 'boneyard lane', 'take cover'],
+const ACTIONS: readonly FareAction[] = [
+  'swerve',
+  'ram',
+  'swerve',
+  'pickup',
+  'ram',
+  'swerve',
+  'boost',
+  'ram',
+];
+const SWERVE_VERBS = ['swerve', 'hard', 'cut', 'drift', 'veer', 'swing'];
+const SHORT: Record<Exclude<FareAction, 'swerve'>, readonly string[]> = {
   ram: ['bumper buffet', 'clear the road', 'zombie bowling', 'street sweeper', 'night patrol'],
   pickup: ['last passenger', 'meter running', 'graveyard fare', 'backseat panic', 'cash only'],
   boost: ['full throttle', 'nitro express', 'burn rubber', 'green light', 'escape route'],
@@ -67,25 +82,52 @@ function roll(seed: number, index: number, channel: number) {
   value = Math.imul(value ^ (value >>> 15), 0x846ca68b);
   return ((value ^ (value >>> 16)) >>> 0) / 4294967296;
 }
-function task(mode: FareMode, seed: number, index: number): FareTask {
+function task(mode: FareMode, seed: number, index: number, from: number): FareTask {
   const action = ACTIONS[index % ACTIONS.length];
   const street = STREETS[Math.floor(roll(seed, index, 1) * STREETS.length)];
-  const lane = Math.floor(roll(seed, index, 2) * 3);
-  const choice = Math.floor(roll(seed, index, 3) * SHORT[action].length);
-  const medium: Record<FareAction, string> = {
-    swerve: `Turn onto ${street}.`,
-    ram: 'Clear the road, not the sidewalk!',
-    pickup: `Next fare: ${street}.`,
-    boost: 'No brakes, no brains, no problem!',
+  const pick = <T>(items: readonly T[], channel: number) =>
+    items[Math.floor(roll(seed, index, channel) * items.length)];
+  let lane: number;
+  if (action === 'swerve') {
+    // The wreck blocks the cab's lane; the safe lane is always adjacent.
+    lane = from === 0 ? 1 : from === 2 ? 1 : roll(seed, index, 2) < 0.5 ? 0 : 2;
+  } else if (action === 'pickup') {
+    lane = roll(seed, index, 2) < 0.5 ? 0 : 2;
+  } else {
+    lane = Math.floor(roll(seed, index, 2) * 3);
+  }
+  const direction = action === 'swerve' ? (lane < from ? 'left' : 'right') : null;
+  const dir = direction ?? 'left';
+  const Dir = dir === 'left' ? 'Left' : 'Right';
+  const n = index + 1;
+  const verb = pick(SWERVE_VERBS, 3);
+  const rookie =
+    action === 'swerve'
+      ? `${verb} ${dir}`
+      : pick(SHORT[action as Exclude<FareAction, 'swerve'>], 3);
+  const medium: Record<FareAction, readonly string[]> = {
+    swerve: [
+      `Hard ${dir} onto ${street}.`,
+      `Swerve ${dir}, wreck ahead!`,
+      `Drift ${dir} past the wreck.`,
+      `${Dir}! Now! Move it!`,
+    ],
+    ram: ['Clear the road, not the sidewalk!', 'Floor it through the horde.'],
+    pickup: [`Next fare: ${street}.`, 'Pull over, a live one!'],
+    boost: ['No brakes, no brains, no problem!', 'Hit the gas, skip the light.'],
   };
-  const long: Record<FareAction, string> = {
-    swerve: `Detour #${index + 1}: ${street}, then left!`,
-    ram: `Dispatch: "Clear ${3 + (index % 4)} zombies & keep the change!"`,
-    pickup: `Fare #${index + 1}: $${20 + index * 3} to ${street}.`,
-    boost: 'Engine @ 110%; passengers: "Please slow down!"',
+  const long: Record<FareAction, readonly string[]> = {
+    swerve: [
+      `Detour #${n}: hard ${dir} @ ${street}!`,
+      `Wreck ahead -> swerve ${dir} (${40 + (n % 5) * 9} mph)!`,
+      `Cut ${dir} & drift: 2 wheels, 0 brakes, 100% panic!`,
+    ],
+    ram: [`Dispatch: "Clear ${3 + (index % 4)} zombies & keep the change!"`],
+    pickup: [`Fare #${n}: $${20 + index * 3} to ${street}.`],
+    boost: ['Engine @ 110%; passengers: "Please slow down!"'],
   };
   const prompt =
-    mode === 'rookie' ? SHORT[action][choice] : mode === 'night' ? medium[action] : long[action];
+    mode === 'rookie' ? rookie : mode === 'night' ? pick(medium[action], 4) : pick(long[action], 4);
   // A full task allows roughly 20 / 30 / 38 WPM, plus reaction time.
   const wpm = mode === 'rookie' ? 20 : mode === 'night' ? 30 : 38;
   return {
@@ -99,6 +141,8 @@ function task(mode: FareMode, seed: number, index: number): FareTask {
     }[action],
     radio: RADIO[index % RADIO.length],
     lane,
+    from,
+    direction,
     budget: Math.max(7_000, (prompt.length / (wpm * 5)) * 60_000 + 2_500),
   };
 }
@@ -114,6 +158,7 @@ export function createFareRun(mode: FareMode, seed: number): FareRun {
     cash: 0,
     fares: 0,
     kills: 0,
+    nearMisses: 0,
     combo: 0,
     bestCombo: 0,
     cleared: 0,
@@ -125,7 +170,7 @@ export function createFareRun(mode: FareMode, seed: number): FareRun {
     taskIndex: 0,
     taskElapsed: 0,
     lane: 1,
-    task: task(mode, seed, 0),
+    task: task(mode, seed, 0, 1),
     eventId: 0,
     effect: 'none',
     message: 'Keep the cab alive for 90 seconds. Type the dispatch line.',
@@ -136,7 +181,7 @@ function nextTask(run: FareRun): FareRun {
   return {
     ...run,
     taskIndex,
-    task: task(run.mode, run.seed, taskIndex),
+    task: task(run.mode, run.seed, taskIndex, run.lane),
     taskElapsed: 0,
     cursor: 0,
   };
@@ -170,7 +215,7 @@ export function advanceFare(run: FareRun, delta: number): FareRun {
         message:
           health === 0
             ? 'Cab totaled. Dispatch is sending a hearse.'
-            : 'Too late! Cab damage +26. Catch the next dispatch.',
+            : `${{ swerve: 'Smashed the wreck!', ram: 'The horde swarmed the cab!', pickup: 'The fare got eaten.', boost: 'Missed the shortcut, clipped a wall.' }[next.task.action]} Cab damage +26.`,
       };
       if (health > 0) next = nextTask(next);
     }
@@ -210,6 +255,7 @@ export function typeFareKey(run: FareRun, key: string): FareRun {
     cash: run.cash + cash,
     fares: run.fares + Number(fare),
     kills: run.kills + kills,
+    nearMisses: run.nearMisses + Number(action === 'swerve'),
     combo,
     bestCombo: Math.max(run.bestCombo, combo),
     cleared: run.cleared + 1,
@@ -219,7 +265,7 @@ export function typeFareKey(run: FareRun, key: string): FareRun {
     lane: run.task.lane,
     eventId: run.eventId + 1,
     effect: action,
-    message: `${{ swerve: 'Wreck dodged.', ram: `${kills} zombies cleared.`, pickup: 'Passenger delivered.', boost: 'Shortcut nailed.' }[action]} +$${cash}. Clean dispatch repairs 4 HP.`,
+    message: `${{ swerve: 'Near miss!', ram: `${kills} zombies cleared.`, pickup: 'Passenger delivered.', boost: 'Shortcut nailed.' }[action]} +$${cash}. Clean dispatch repairs 4 HP.`,
   });
 }
 export function fareStats(run: FareRun) {

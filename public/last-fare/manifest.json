@@ -22,6 +22,7 @@
         320
       ],
       "alpha": false,
+      "max_colors": 32,
       "source": {
         "kind": "generated",
         "tool": "GenerateImage",
@@ -40,6 +41,7 @@
         64
       ],
       "alpha": true,
+      "max_colors": 32,
       "source": {
         "kind": "code-authored",
         "file": "scripts/prepare-last-fare-assets.py"
@@ -55,6 +57,93 @@
       "collision": "Dispatch simulation, not sprite-alpha collision.",
       "sha256": "3f5bede2bb8266a997848a8716dd697f0a5d1d9d555e4bcd206335eedca21e8b",
       "bytes": 914,
+      "technical_checks_passed": true
+    },
+    {
+      "file": "gore.png",
+      "size": [
+        448,
+        162
+      ],
+      "alpha": true,
+      "max_colors": null,
+      "source": {
+        "kind": "licensed",
+        "downloads": [
+          {
+            "file": "rc_art_-_gore_blood_gibs.zip",
+            "sha256": "59917f2f8aec67316aff9869000d11e19e68b296b7f8f9deb606c587b09c6af5",
+            "url": "https://opengameart.org/content/gore-blood-gibs-meat-chunks",
+            "author": "Reactorcore"
+          },
+          {
+            "file": "blood_red.png",
+            "sha256": "5e7b9e6044d98e2643831d41b0a06a11dc2ffa6b4a0773b3f49131f39577c522",
+            "url": "https://opengameart.org/content/blood-splatters",
+            "author": "AntumDeluge"
+          },
+          {
+            "file": "blood_green.png",
+            "sha256": "50c50eb29ede95763592e5a7022897263e54432ff79958ed7079b2c64cffc4db",
+            "url": "https://opengameart.org/content/blood-splatters",
+            "author": "AntumDeluge"
+          }
+        ],
+        "project_authored": "Severed head, torso, arm, and leg cells."
+      },
+      "license": "CC0 1.0 (Reactorcore; AntumDeluge). Severed parts are original project art.",
+      "edits": "Repacked unmodified frames into one atlas; no recoloring.",
+      "layout": {
+        "size": [
+          448,
+          162
+        ],
+        "blast": {
+          "x": 0,
+          "y": 0,
+          "w": 34,
+          "h": 34,
+          "frames": 13
+        },
+        "burst": {
+          "x": 0,
+          "y": 34,
+          "w": 20,
+          "h": 20,
+          "frames": 9
+        },
+        "gibs": {
+          "x": 0,
+          "y": 54,
+          "w": 12,
+          "h": 12,
+          "frames": 21
+        },
+        "stains": {
+          "x": 0,
+          "y": 66,
+          "w": 32,
+          "h": 32,
+          "frames": 8
+        },
+        "mist": {
+          "x": 0,
+          "y": 98,
+          "w": 64,
+          "h": 64,
+          "frames": 1
+        },
+        "parts": {
+          "x": 64,
+          "y": 98,
+          "w": 16,
+          "h": 16,
+          "frames": 4
+        }
+      },
+      "shown": "Only when the player enables pixel gore.",
+      "sha256": "d5d34fbabf0482608aafeba389e3d78af1cabf1369505f3b6a95d8154d293c6d",
+      "bytes": 19351,
       "technical_checks_passed": true
     }
   ]

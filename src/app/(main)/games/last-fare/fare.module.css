@@ -503,8 +503,12 @@
   .settings {
     gap: 16px;
   }
-  .viewport:has(.receipt) {
-    min-height: 465px;
+  /* The receipt is taller than the canvas on phones, so it flows instead of overlaying. */
+  .viewport:has(.receipt) canvas {
+    display: none;
+  }
+  .viewport:has(.receipt) .overlay {
+    position: relative;
   }
   .viewport:has(.overlay:not(:has(.receipt))) {
     min-height: 280px;
