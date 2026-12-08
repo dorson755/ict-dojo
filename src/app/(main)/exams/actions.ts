@@ -20,6 +20,7 @@ import { UnitExamRepository } from '@/lib/aws/repositories/unit-exam.repository'
 import { UserRepository } from '@/lib/aws/repositories/user.repository';
 import { requireAuthenticatedUser, verifyExamAccessPassword } from '@/lib/unit-exams/auth';
 import {
+  canUploadForAttempt,
   createSubmissionUploadPost,
   examSubmissionsEnabled,
   validateSubmissionFile,
@@ -155,8 +156,9 @@ export async function beginExamFileUpload(input: {
     if (!attempt) {
       return { ok: false, error: 'Unlock the exam before uploading files.' };
     }
-    if (attempt.status === 'submitted') {
-      return { ok: false, error: 'This exam has already been submitted.' };
+    const access = canUploadForAttempt(attempt, input.section);
+    if (!access.allowed) {
+      return { ok: false, error: access.reason };
     }
 
     const { safeName, resolvedContentType } = validateSubmissionFile(
@@ -197,8 +199,9 @@ export async function confirmExamFileUpload(input: {
     if (!attempt) {
       return { ok: false, error: 'Exam session not found.' };
     }
-    if (attempt.status === 'submitted') {
-      return { ok: false, error: 'This exam has already been submitted.' };
+    const access = canUploadForAttempt(attempt, input.section);
+    if (!access.allowed) {
+      return { ok: false, error: access.reason };
     }
 
     const expectedPrefix = `submissions/${KEYBOARDING_EXAM_ID}/${user.id}/${input.section}/`;
@@ -233,7 +236,10 @@ export async function confirmExamFileUpload(input: {
       },
     };
     await UnitExamRepository.saveAttempt(updated);
+    revalidatePath('/exams');
     revalidatePath(`/exams/${KEYBOARDING_EXAM_ID}`);
+    revalidatePath('/teacher/exams');
+    revalidatePath(`/teacher/exams/${user.id}`);
     return { ok: true, data: uploadedFile };
   } catch (error) {
     return {

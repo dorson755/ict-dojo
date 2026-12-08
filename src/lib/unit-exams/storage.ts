@@ -1,7 +1,7 @@
-import { GetObjectCommand, HeadObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import type { UnitExamId, UploadSection } from '@/domains/unit-exams/types';
+import type { UnitExamAttempt, UnitExamId, UploadSection } from '@/domains/unit-exams/types';
 
 export const MAX_SUBMISSION_BYTES = 20 * 1024 * 1024;
 
@@ -77,6 +77,49 @@ export function validateSubmissionFile(
     normalizedType && allowedTypes.includes(normalizedType) ? normalizedType : allowedTypes[0];
 
   return { ext, resolvedContentType, safeName };
+}
+
+export function canUploadForAttempt(
+  attempt: UnitExamAttempt,
+  section: UploadSection,
+): { allowed: true } | { allowed: false; reason: string } {
+  if (attempt.status === 'in_progress') {
+    return { allowed: true };
+  }
+  if (!attempt.uploads[section]) {
+    return { allowed: true };
+  }
+  return {
+    allowed: false,
+    reason: 'This section file has already been attached to your submitted exam.',
+  };
+}
+
+export async function putSubmissionObject(params: {
+  examId: UnitExamId;
+  studentId: string;
+  section: UploadSection;
+  uploadId: string;
+  safeName: string;
+  body: Uint8Array;
+  contentType: string;
+}): Promise<{ key: string; versionId?: string; size: number; contentType: string }> {
+  const key = `submissions/${params.examId}/${params.studentId}/${params.section}/${params.uploadId}-${params.safeName}`;
+  const put = await s3.send(
+    new PutObjectCommand({
+      Bucket: getBucket(),
+      Key: key,
+      Body: params.body,
+      ContentType: params.contentType,
+      ServerSideEncryption: 'AES256',
+    }),
+  );
+  return {
+    key,
+    versionId: put.VersionId && put.VersionId !== 'null' ? put.VersionId : undefined,
+    size: params.body.byteLength,
+    contentType: params.contentType,
+  };
 }
 
 export async function createSubmissionUploadPost(params: {

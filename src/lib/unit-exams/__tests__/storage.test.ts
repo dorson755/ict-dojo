@@ -2,7 +2,13 @@ jest.mock('next/headers', () => ({ cookies: jest.fn() }));
 jest.mock('jose', () => ({ createRemoteJWKSet: jest.fn(), jwtVerify: jest.fn() }));
 
 import { verifyExamAccessPassword } from '../auth';
-import { MAX_SUBMISSION_BYTES, validateSubmissionFile } from '../storage';
+import {
+  MAX_SUBMISSION_BYTES,
+  canUploadForAttempt,
+  validateSubmissionFile,
+} from '../storage';
+import { emptyExamAnswers } from '@/domains/unit-exams/keyboarding-exam';
+import type { UnitExamAttempt } from '@/domains/unit-exams/types';
 
 describe('unit exam auth & upload validation', () => {
   it('verifies the configured class password', () => {
@@ -24,5 +30,34 @@ describe('unit exam auth & upload validation', () => {
     expect(() =>
       validateSubmissionFile('sectionD', 'huge.pdf', MAX_SUBMISSION_BYTES + 1),
     ).toThrow();
+  });
+
+  it('allows uploading missing Section C/D files after submission while locking already attached ones', () => {
+    const attempt: UnitExamAttempt = {
+      examId: 'bgcse-keyboarding-u1',
+      studentId: 'student-1',
+      studentName: 'Student',
+      status: 'submitted',
+      startedAt: '2026-12-08T14:00:00Z',
+      lastSavedAt: '2026-12-08T14:30:00Z',
+      submittedAt: '2026-12-08T14:30:00Z',
+      answers: emptyExamAnswers(),
+      uploads: {
+        sectionC: {
+          section: 'sectionC',
+          key: 'submissions/bgcse-keyboarding-u1/student-1/sectionC/a-letter.docx',
+          filename: 'letter.docx',
+          size: 1000,
+          contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          uploadedAt: '2026-12-08T14:25:00Z',
+        },
+      },
+    };
+
+    expect(canUploadForAttempt(attempt, 'sectionC')).toEqual({
+      allowed: false,
+      reason: 'This section file has already been attached to your submitted exam.',
+    });
+    expect(canUploadForAttempt(attempt, 'sectionD')).toEqual({ allowed: true });
   });
 });

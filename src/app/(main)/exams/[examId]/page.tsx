@@ -10,6 +10,7 @@ import {
 import { computeTotalGrade } from '@/domains/unit-exams/grading';
 import ExamPasswordGate from './ExamPasswordGate';
 import KeyboardingExamClient from './KeyboardingExamClient';
+import PostSubmitAttachments from './PostSubmitAttachments';
 import styles from '../exams.module.css';
 
 function formatElapsed(seconds?: number): string {
@@ -110,6 +111,8 @@ export default async function ExamDetailPage({
             </div>
           )}
         </section>
+
+        <PostSubmitAttachments initialUploads={attempt.uploads} />
       </main>
     );
   }

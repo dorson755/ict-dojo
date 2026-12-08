@@ -3,8 +3,16 @@ Description: Private, encrypted, versioned S3 storage for student unit exam docu
 Parameters:
   AllowedOrigin:
     Type: String
-    Default: https://d1tba7l6rvz1gn.amplifyapp.com
+    Default: https://main.d1tba7l6rvz1gn.amplifyapp.com
     Description: Exact HTTPS site origin, without a trailing slash.
+  RootOrigin:
+    Type: String
+    Default: https://d1tba7l6rvz1gn.amplifyapp.com
+    Description: Amplify root domain origin.
+  WildcardOrigin:
+    Type: String
+    Default: https://*.d1tba7l6rvz1gn.amplifyapp.com
+    Description: Amplify branch wildcard origin.
   DevOrigin:
     Type: String
     Default: http://localhost:3000
@@ -41,6 +49,8 @@ Resources:
         CorsRules:
           - AllowedOrigins:
               - !Ref AllowedOrigin
+              - !Ref RootOrigin
+              - !Ref WildcardOrigin
               - !Ref DevOrigin
               - !Ref AltDevOrigin
             AllowedMethods: [POST, PUT]

@@ -20,23 +20,14 @@ import type {
   ExamAnswers,
   TypingAssessmentResult,
   UnitExamAttempt,
-  UploadSection,
-  UploadedExamFile,
 } from '@/domains/unit-exams/types';
 import {
-  beginExamFileUpload,
-  confirmExamFileUpload,
   saveExamDraft,
   saveTypingBenchmark,
   submitKeyboardingExam,
 } from '../actions';
+import ExamUploadBox from './ExamUploadBox';
 import styles from '../exams.module.css';
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 function renderProofSegment(segment: ProofreadingSegment, key: number) {
   if (segment.mark === 'caret') {
@@ -91,31 +82,30 @@ export default function KeyboardingExamClient({
   const [typingSaving, setTypingSaving] = useState(false);
   const [typingError, setTypingError] = useState('');
 
-  const [uploadingSection, setUploadingSection] = useState<UploadSection | null>(null);
-  const [uploadStatus, setUploadStatus] = useState<Partial<Record<UploadSection, string>>>({});
-  const [uploadError, setUploadError] = useState<Partial<Record<UploadSection, string>>>({});
-
   const [submitting, setSubmitting] = useState(false);
   const [confirmIncomplete, setConfirmIncomplete] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
   const dirtyRef = useRef(false);
 
-  // Restore unsynced local draft if server answers are completely blank and localStorage has edits
+  // Restore unsynced local draft if localStorage has newer edits than the server
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(storageKey);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as { answers?: ExamAnswers; savedAt?: number };
-      if (!parsed?.answers || !parsed.savedAt) return;
-      const serverTime = Date.parse(initialAttempt.lastSavedAt || initialAttempt.startedAt);
-      if (parsed.savedAt > serverTime) {
-        setAnswers(parsed.answers);
-        dirtyRef.current = true;
+    const timer = setTimeout(() => {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as { answers?: ExamAnswers; savedAt?: number };
+        if (!parsed?.answers || !parsed.savedAt) return;
+        const serverTime = Date.parse(initialAttempt.lastSavedAt || initialAttempt.startedAt);
+        if (parsed.savedAt > serverTime) {
+          setAnswers(parsed.answers);
+          dirtyRef.current = true;
+        }
+      } catch {
+        // Ignore malformed localStorage
       }
-    } catch {
-      // Ignore malformed localStorage
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [storageKey, initialAttempt.lastSavedAt, initialAttempt.startedAt]);
 
   const updateAnswers = useCallback(
@@ -180,66 +170,6 @@ export default function KeyboardingExamClient({
       setTypingSaving(false);
     }
   }, []);
-
-  async function handleFileSelect(section: UploadSection, file: File | undefined) {
-    if (!file) return;
-    setUploadingSection(section);
-    setUploadError((prev) => ({ ...prev, [section]: undefined }));
-    setUploadStatus((prev) => ({ ...prev, [section]: 'Preparing secure upload...' }));
-
-    try {
-      const prep = await beginExamFileUpload({
-        section,
-        filename: file.name,
-        size: file.size,
-        contentType: file.type,
-      });
-      if (!prep.ok) {
-        setUploadError((prev) => ({ ...prev, [section]: prep.error }));
-        setUploadStatus((prev) => ({ ...prev, [section]: undefined }));
-        return;
-      }
-
-      setUploadStatus((prev) => ({ ...prev, [section]: `Uploading ${file.name}...` }));
-      const formData = new FormData();
-      for (const [k, v] of Object.entries(prep.data.fields)) {
-        formData.append(k, v);
-      }
-      formData.append('file', file);
-
-      const uploadResponse = await fetch(prep.data.url, {
-        method: 'POST',
-        body: formData,
-      });
-      if (!uploadResponse.ok) {
-        throw new Error(`Upload rejected by storage (${uploadResponse.status}).`);
-      }
-
-      setUploadStatus((prev) => ({ ...prev, [section]: 'Verifying upload...' }));
-      const confirmed = await confirmExamFileUpload({
-        section,
-        key: prep.data.key,
-        filename: file.name,
-        size: file.size,
-      });
-      if (!confirmed.ok) {
-        setUploadError((prev) => ({ ...prev, [section]: confirmed.error }));
-        setUploadStatus((prev) => ({ ...prev, [section]: undefined }));
-        return;
-      }
-
-      setUploads((prev) => ({ ...prev, [section]: confirmed.data as UploadedExamFile }));
-      setUploadStatus((prev) => ({ ...prev, [section]: undefined }));
-    } catch (error) {
-      setUploadError((prev) => ({
-        ...prev,
-        [section]: error instanceof Error ? error.message : 'Upload failed. Please try again.',
-      }));
-      setUploadStatus((prev) => ({ ...prev, [section]: undefined }));
-    } finally {
-      setUploadingSection(null);
-    }
-  }
 
   const sectionADone =
     Boolean(answers.shortAnswers.q1.trim()) &&
@@ -523,38 +453,15 @@ export default function KeyboardingExamClient({
           </div>
         </div>
 
-        <div className={styles.uploadBox}>
-          <div className={styles.uploadRow}>
-            <div>
-              <strong>Upload Business Letter (.docx or .pdf)</strong>
-              <p className={styles.saveStatus}>Maximum file size: 20 MB</p>
-            </div>
-            <label className={styles.secondaryBtn} style={{ cursor: 'pointer' }}>
-              {uploads.sectionC ? 'Replace Letter File' : 'Choose Letter File'}
-              <input
-                type="file"
-                accept=".docx,.doc,.pdf"
-                hidden
-                disabled={uploadingSection !== null}
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  e.target.value = '';
-                  void handleFileSelect('sectionC', f);
-                }}
-              />
-            </label>
-          </div>
-
-          {uploadStatus.sectionC && (
-            <div className={styles.warningBox}>{uploadStatus.sectionC}</div>
-          )}
-          {uploadError.sectionC && <div className={styles.errorBox}>{uploadError.sectionC}</div>}
-          {uploads.sectionC && (
-            <div className={styles.fileMeta}>
-              Uploaded: {uploads.sectionC.filename} ({formatBytes(uploads.sectionC.size)})
-            </div>
-          )}
-        </div>
+        <ExamUploadBox
+          section="sectionC"
+          title="Upload Business Letter (.docx or .pdf)"
+          accept=".docx,.doc,.pdf"
+          chooseLabel="Choose Letter File"
+          replaceLabel="Replace Letter File"
+          existingFile={uploads.sectionC}
+          onUploaded={(file) => setUploads((prev) => ({ ...prev, sectionC: file }))}
+        />
       </section>
 
       {/* Section D */}
@@ -574,38 +481,15 @@ export default function KeyboardingExamClient({
           ))}
         </ol>
 
-        <div className={styles.uploadBox}>
-          <div className={styles.uploadRow}>
-            <div>
-              <strong>Upload Formatted Envelope (.docx, .pdf, or image)</strong>
-              <p className={styles.saveStatus}>Maximum file size: 20 MB</p>
-            </div>
-            <label className={styles.secondaryBtn} style={{ cursor: 'pointer' }}>
-              {uploads.sectionD ? 'Replace Envelope File' : 'Choose Envelope File'}
-              <input
-                type="file"
-                accept=".docx,.doc,.pdf,.png,.jpg,.jpeg,.webp"
-                hidden
-                disabled={uploadingSection !== null}
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  e.target.value = '';
-                  void handleFileSelect('sectionD', f);
-                }}
-              />
-            </label>
-          </div>
-
-          {uploadStatus.sectionD && (
-            <div className={styles.warningBox}>{uploadStatus.sectionD}</div>
-          )}
-          {uploadError.sectionD && <div className={styles.errorBox}>{uploadError.sectionD}</div>}
-          {uploads.sectionD && (
-            <div className={styles.fileMeta}>
-              Uploaded: {uploads.sectionD.filename} ({formatBytes(uploads.sectionD.size)})
-            </div>
-          )}
-        </div>
+        <ExamUploadBox
+          section="sectionD"
+          title="Upload Formatted Envelope (.docx, .pdf, or image)"
+          accept=".docx,.doc,.pdf,.png,.jpg,.jpeg,.webp"
+          chooseLabel="Choose Envelope File"
+          replaceLabel="Replace Envelope File"
+          existingFile={uploads.sectionD}
+          onUploaded={(file) => setUploads((prev) => ({ ...prev, sectionD: file }))}
+        />
       </section>
 
       {/* Submit Panel */}
@@ -661,7 +545,7 @@ export default function KeyboardingExamClient({
             <button
               type="button"
               className={styles.primaryBtn}
-              disabled={submitting || uploadingSection !== null}
+              disabled={submitting}
               onClick={() => void handleFinalSubmit(false)}
             >
               {submitting ? 'Submitting Exam...' : 'Submit Exam'}
