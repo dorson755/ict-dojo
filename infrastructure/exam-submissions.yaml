@@ -1,0 +1,82 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private, encrypted, versioned S3 storage for student unit exam document submissions.
+Parameters:
+  AllowedOrigin:
+    Type: String
+    Default: https://d1tba7l6rvz1gn.amplifyapp.com
+    Description: Exact HTTPS site origin, without a trailing slash.
+  DevOrigin:
+    Type: String
+    Default: http://localhost:3000
+    Description: Local development origin for testing uploads.
+  RuntimeUserName:
+    Type: String
+    Default: ict-dojo-runtime
+    Description: Existing application runtime IAM user.
+Resources:
+  ExamSubmissions:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins:
+              - !Ref AllowedOrigin
+              - !Ref DevOrigin
+            AllowedMethods: [POST, PUT]
+            AllowedHeaders: ['*']
+            MaxAge: 300
+  ExamSubmissionsPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ExamSubmissions
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: RequireTLS
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt ExamSubmissions.Arn
+              - !Sub '${ExamSubmissions.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: false
+  RuntimeSubmissionPolicy:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: !Sub '${AWS::StackName}-runtime'
+      Users:
+        - !Ref RuntimeUserName
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: PrivateSubmissionObjects
+            Effect: Allow
+            Action:
+              - s3:PutObject
+              - s3:GetObject
+              - s3:GetObjectVersion
+            Resource:
+              - !Sub '${ExamSubmissions.Arn}/submissions/*'
+Outputs:
+  BucketName:
+    Value: !Ref ExamSubmissions
+  RuntimeObjectResource:
+    Value: !Sub '${ExamSubmissions.Arn}/submissions/*'

@@ -112,7 +112,10 @@ export default async function TeacherDashboardPage() {
             Welcome, {user.name || 'Mentor'}. {students.length} learners, {started.length} have started practicing.
           </p>
         </div>
-        <Link className="btn btn-secondary" href="/teacher/export">Export CSV</Link>
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <Link className="btn btn-primary" href="/teacher/exams">Exam Grading</Link>
+          <Link className="btn btn-secondary" href="/teacher/export">Export CSV</Link>
+        </div>
       </header>
 
       <section className={styles.overview} aria-label="Class overview">

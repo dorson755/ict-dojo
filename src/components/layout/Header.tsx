@@ -49,12 +49,22 @@ export default async function Header() {
         {user.role === 'student' && <NavLink href="/chunks">Chunks</NavLink>}
         {user.role === 'student' && <NavLink href="/profile">Profile</NavLink>}
         {user.role === 'student' && (
+          <NavLink href="/exams" matchPrefix="/exams">
+            Exams
+          </NavLink>
+        )}
+        {user.role === 'student' && (
           <NavLink href="/document-craft/projects" matchPrefix="/document-craft">
             Documents
           </NavLink>
         )}
         {(profile?.platform_level ?? 1) >= 5 && <NavLink href="/programming">Programming</NavLink>}
         {user.role === 'teacher' && <NavLink href="/teacher">Teacher</NavLink>}
+        {(user.role === 'teacher' || user.role === 'admin') && (
+          <NavLink href="/teacher/exams" matchPrefix="/teacher/exams">
+            Exam grading
+          </NavLink>
+        )}
         {user.role === 'parent' && <NavLink href="/parent">Family</NavLink>}
         {user.role !== 'student' && <NavLink href="/games/last-fare">Last Fare</NavLink>}
         <NavLink href="/past-papers">Past papers</NavLink>

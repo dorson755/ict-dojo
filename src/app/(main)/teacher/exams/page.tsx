@@ -1,0 +1,163 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { getUserSession } from '@/lib/aws/auth-utils';
+import { UnitExamRepository } from '@/lib/aws/repositories/unit-exam.repository';
+import {
+  KEYBOARDING_EXAM_ID,
+  KEYBOARDING_EXAM_META,
+} from '@/domains/unit-exams/keyboarding-exam';
+import { computeTotalGrade, scoreKeyboardingExam } from '@/domains/unit-exams/grading';
+import styles from './teacher-exams.module.css';
+
+function formatDuration(seconds?: number): string {
+  if (seconds === undefined) return '—';
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}m ${secs}s`;
+}
+
+export default async function TeacherExamsPage() {
+  const user = await getUserSession();
+  if (!user) redirect('/login');
+  if (user.role !== 'teacher' && user.role !== 'admin') redirect('/dashboard');
+
+  const attempts = await UnitExamRepository.listExamAttempts(KEYBOARDING_EXAM_ID);
+  const submitted = attempts.filter((a) => a.status === 'submitted');
+  const graded = submitted.filter(
+    (a) => computeTotalGrade(a.autoScore, a.teacherGrades).manualComplete,
+  );
+  const typingWpms = attempts
+    .map((a) => a.typingResult?.wpm)
+    .filter((w): w is number => typeof w === 'number');
+  const avgWpm = typingWpms.length
+    ? Math.round(typingWpms.reduce((sum, v) => sum + v, 0) / typingWpms.length)
+    : 0;
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <div>
+          <p className={styles.kicker}>Teacher Exam Console</p>
+          <h1 className={styles.title}>{KEYBOARDING_EXAM_META.title}</h1>
+          <p className={styles.subtitle}>{KEYBOARDING_EXAM_META.subtitle}</p>
+        </div>
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <Link className="btn btn-primary" href="/teacher/exams/export" prefetch={false}>
+            Export Exam CSV
+          </Link>
+          <Link className="btn btn-secondary" href="/teacher">
+            &larr; Teacher Dashboard
+          </Link>
+        </div>
+      </header>
+
+      <section className={styles.summaryRow}>
+        <div className={styles.summaryCard}>
+          <div className={styles.summaryLabel}>Students Started</div>
+          <div className={styles.summaryValue}>{attempts.length}</div>
+        </div>
+        <div className={styles.summaryCard}>
+          <div className={styles.summaryLabel}>Submitted</div>
+          <div className={styles.summaryValue}>{submitted.length}</div>
+        </div>
+        <div className={styles.summaryCard}>
+          <div className={styles.summaryLabel}>Fully Graded</div>
+          <div className={styles.summaryValue}>
+            {graded.length} / {submitted.length}
+          </div>
+        </div>
+        <div className={styles.summaryCard}>
+          <div className={styles.summaryLabel}>Class Avg Typing Speed</div>
+          <div className={styles.summaryValue}>{avgWpm ? `${avgWpm} WPM` : '—'}</div>
+        </div>
+      </section>
+
+      <section className={styles.tableWrap}>
+        {attempts.length === 0 ? (
+          <p style={{ padding: '2rem', color: 'var(--ink-2)' }}>
+            No students have unlocked the Keyboarding Exam yet. Once students enter the class
+            password, their live status, 2-minute typing benchmark, and uploads will appear here.
+          </p>
+        ) : (
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Status</th>
+                <th>Time Taken</th>
+                <th>2-Min Typing</th>
+                <th>Uploads</th>
+                <th>Auto Score (/25)</th>
+                <th>Total (/78)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {attempts.map((attempt) => {
+                const auto = attempt.autoScore ?? scoreKeyboardingExam(attempt.answers);
+                const grade = computeTotalGrade(auto, attempt.teacherGrades);
+                return (
+                  <tr key={attempt.studentId}>
+                    <td>
+                      <strong>{attempt.studentName}</strong>
+                      {attempt.studentEmail && (
+                        <div style={{ fontSize: '0.75rem', color: 'var(--ink-3)' }}>
+                          {attempt.studentEmail}
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      <span
+                        className={`${styles.badge} ${
+                          attempt.status === 'submitted'
+                            ? grade.manualComplete
+                              ? styles.badgeGraded
+                              : styles.badgeSubmitted
+                            : styles.badgeProgress
+                        }`}
+                      >
+                        {attempt.status === 'submitted'
+                          ? grade.manualComplete
+                            ? 'Graded'
+                            : 'Submitted'
+                          : 'In progress'}
+                      </span>
+                    </td>
+                    <td>{formatDuration(attempt.elapsedSeconds)}</td>
+                    <td>
+                      {attempt.typingResult
+                        ? `${attempt.typingResult.wpm} WPM (${attempt.typingResult.accuracy}%)`
+                        : 'Pending'}
+                    </td>
+                    <td>
+                      {[
+                        attempt.uploads.sectionC ? 'C' : null,
+                        attempt.uploads.sectionD ? 'D' : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' + ') || 'None'}
+                    </td>
+                    <td>{attempt.status === 'submitted' ? `${auto.autoSubtotal} / 25` : '—'}</td>
+                    <td>
+                      {attempt.status === 'submitted'
+                        ? `${grade.total} / ${grade.maxTotal}`
+                        : '—'}
+                    </td>
+                    <td>
+                      <Link
+                        className="btn btn-secondary"
+                        href={`/teacher/exams/${attempt.studentId}`}
+                      >
+                        {attempt.status === 'submitted' ? 'Review & Grade' : 'Inspect'}
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </main>
+  );
+}

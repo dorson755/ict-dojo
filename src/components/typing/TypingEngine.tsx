@@ -15,6 +15,14 @@ interface TypingEngineProps {
   onProgress?: (charsTyped: number, elapsedMs: number) => void;
   /** Games can require each character to be correct before advancing. */
   requireCorrect?: boolean;
+  /** Optional countdown duration in seconds; auto-completes when time expires. */
+  durationSeconds?: number;
+}
+
+function formatTimer(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
 export default function TypingEngine({
@@ -26,6 +34,7 @@ export default function TypingEngine({
   mode = 'accuracy',
   onProgress,
   requireCorrect = false,
+  durationSeconds,
 }: TypingEngineProps) {
   // --------------------------------------------------------
   // State
@@ -37,6 +46,7 @@ export default function TypingEngine({
   const [hasStarted, setHasStarted] = useState(false);
   const [liveWpm, setLiveWpm] = useState(0);
   const [liveAccuracy, setLiveAccuracy] = useState(100);
+  const [remainingSeconds, setRemainingSeconds] = useState(durationSeconds ?? 0);
 
   // Use refs for values needed synchronously inside handleKeyDown
   const startedAtRef = useRef<number | null>(null);
@@ -45,6 +55,7 @@ export default function TypingEngine({
   const isFinishedRef = useRef(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const cursorRef = useRef<HTMLSpanElement>(null);
 
   // Keep refs in sync with state
   useEffect(() => {
@@ -55,11 +66,12 @@ export default function TypingEngine({
   }, [keystrokes]);
 
   // --------------------------------------------------------
-  // Live WPM / Accuracy ticker
+  // Live WPM / Accuracy ticker (+ countdown when durationSeconds is set)
   // --------------------------------------------------------
   useEffect(() => {
     if (!startedAtRef.current || isFinished) return;
 
+    const tickMs = durationSeconds ? 250 : 1000;
     const interval = setInterval(() => {
       const now = Date.now();
       const durationMs = now - startedAtRef.current!;
@@ -78,10 +90,48 @@ export default function TypingEngine({
 
       setLiveWpm(wpm);
       setLiveAccuracy(accuracy);
-    }, 1000);
+
+      if (durationSeconds) {
+        const totalMs = durationSeconds * 1000;
+        const left = Math.max(0, Math.ceil((totalMs - durationMs) / 1000));
+        setRemainingSeconds(left);
+
+        if (durationMs >= totalMs && !isFinishedRef.current) {
+          isFinishedRef.current = true;
+          setIsFinished(true);
+          onComplete({
+            studentId,
+            exerciseId,
+            passage,
+            keystrokes: keystrokesRef.current,
+            startedAt: startedAtRef.current!,
+            completedAt: startedAtRef.current! + totalMs,
+            skillIds,
+            mode,
+          });
+        }
+      }
+    }, tickMs);
 
     return () => clearInterval(interval);
-  }, [isFinished, passage, hasStarted, requireCorrect]);
+  }, [
+    isFinished,
+    passage,
+    hasStarted,
+    requireCorrect,
+    durationSeconds,
+    onComplete,
+    studentId,
+    exerciseId,
+    skillIds,
+    mode,
+  ]);
+
+  useEffect(() => {
+    if (durationSeconds && isFocused && cursorRef.current?.scrollIntoView) {
+      cursorRef.current.scrollIntoView({ block: 'nearest' });
+    }
+  }, [typedChars.length, durationSeconds, isFocused]);
 
   // --------------------------------------------------------
   // Input Handling
@@ -202,9 +252,11 @@ export default function TypingEngine({
           <span className={styles.statValue}>{liveAccuracy}%</span>
         </div>
         <div className={styles.statGroup}>
-          <span className={styles.statLabel}>Progress</span>
+          <span className={styles.statLabel}>{durationSeconds ? 'Time Left' : 'Progress'}</span>
           <span className={styles.statValue}>
-            {Math.round((typedChars.length / passage.length) * 100)}%
+            {durationSeconds
+              ? formatTimer(remainingSeconds)
+              : `${Math.round((typedChars.length / passage.length) * 100)}%`}
           </span>
         </div>
       </div>
@@ -212,7 +264,7 @@ export default function TypingEngine({
       {/* Interactive Typing Area */}
       <div
         ref={containerRef}
-        className={styles.passageContainer}
+        className={`${styles.passageContainer} ${durationSeconds ? styles.timedPassage : ''}`}
         tabIndex={0}
         role="textbox"
         aria-label={`${mode} typing practice passage`}
@@ -243,8 +295,13 @@ export default function TypingEngine({
           if (index < typedChars.length && typedChars[index] !== char && char === ' ') {
             displayChar = '_';
           }
+          const isCursor = index === typedChars.length && isFocused;
           return (
-            <span key={index} className={getCharClassName(index)}>
+            <span
+              key={index}
+              ref={isCursor ? cursorRef : undefined}
+              className={getCharClassName(index)}
+            >
               {displayChar}
             </span>
           );

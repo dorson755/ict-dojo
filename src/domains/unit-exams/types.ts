@@ -1,0 +1,98 @@
+export type UnitExamId = 'bgcse-keyboarding-u1';
+
+export type UploadSection = 'sectionC' | 'sectionD';
+
+export interface UploadedExamFile {
+  section: UploadSection;
+  key: string;
+  filename: string;
+  size: number;
+  contentType: string;
+  uploadedAt: string;
+  versionId?: string;
+}
+
+export interface TypingAssessmentResult {
+  wpm: number;
+  accuracy: number;
+  charsTyped: number;
+  correctChars: number;
+  durationSeconds: number;
+  completedAt: string;
+}
+
+export interface ExamAnswers {
+  shortAnswers: {
+    q1: string;
+    q2: string;
+    q3: string;
+    q4: string;
+  };
+  multipleChoice: {
+    q5?: string;
+    q6?: string;
+    q7?: string;
+    q8?: string;
+    q9?: string;
+    q10?: string;
+  };
+  matching: {
+    caret: string;
+    strikethrough: string;
+    doubleUnderline: string;
+    wavyUnderline: string;
+  };
+  proofreadingPassage: string;
+  sectionDNotes: {
+    q1: string;
+    q2: string;
+    q3: string;
+    q4: string;
+  };
+}
+
+export interface AutoScoreBreakdown {
+  multipleChoiceScore: number;
+  multipleChoiceMax: number;
+  multipleChoiceDetails: Record<string, boolean>;
+  matchingScore: number;
+  matchingMax: number;
+  matchingDetails: Record<string, boolean>;
+  sectionBScore: number;
+  sectionBMax: number;
+  sectionBExact: boolean;
+  autoSubtotal: number;
+}
+
+export interface TeacherGrades {
+  q1?: number;
+  q2?: number;
+  q3?: number;
+  q4?: number;
+  sectionBOverride?: number;
+  sectionC?: number;
+  sectionD?: number;
+  feedback?: string;
+  gradedBy?: string;
+  gradedAt?: string;
+}
+
+export interface UnitExamAttempt {
+  examId: UnitExamId;
+  studentId: string;
+  studentName: string;
+  studentEmail?: string;
+  status: 'in_progress' | 'submitted';
+  startedAt: string;
+  lastSavedAt: string;
+  submittedAt?: string;
+  elapsedSeconds?: number;
+  typingResult?: TypingAssessmentResult;
+  answers: ExamAnswers;
+  uploads: {
+    sectionC?: UploadedExamFile;
+    sectionD?: UploadedExamFile;
+  };
+  autoScore?: AutoScoreBreakdown;
+  teacherGrades?: TeacherGrades;
+}

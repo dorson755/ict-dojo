@@ -1,0 +1,142 @@
+import { GetObjectCommand, HeadObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import type { UnitExamId, UploadSection } from '@/domains/unit-exams/types';
+
+export const MAX_SUBMISSION_BYTES = 20 * 1024 * 1024;
+
+const ALLOWED_EXTENSION_MIME: Record<string, string[]> = {
+  '.docx': [
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/octet-stream',
+  ],
+  '.doc': ['application/msword', 'application/octet-stream'],
+  '.pdf': ['application/pdf', 'application/octet-stream'],
+  '.png': ['image/png'],
+  '.jpg': ['image/jpeg'],
+  '.jpeg': ['image/jpeg'],
+  '.webp': ['image/webp'],
+};
+
+const SECTION_ALLOWED_EXTENSIONS: Record<UploadSection, Set<string>> = {
+  sectionC: new Set(['.docx', '.doc', '.pdf']),
+  sectionD: new Set(['.docx', '.doc', '.pdf', '.png', '.jpg', '.jpeg', '.webp']),
+};
+
+const s3 = new S3Client({
+  region: process.env.APP_REGION || process.env.AWS_REGION || 'us-east-2',
+  ...(process.env.RUNTIME_AWS_ACCESS_KEY_ID && process.env.RUNTIME_AWS_SECRET_ACCESS_KEY
+    ? {
+        credentials: {
+          accessKeyId: process.env.RUNTIME_AWS_ACCESS_KEY_ID,
+          secretAccessKey: process.env.RUNTIME_AWS_SECRET_ACCESS_KEY,
+        },
+      }
+    : {}),
+});
+
+export function examSubmissionsEnabled(): boolean {
+  return Boolean(process.env.EXAM_SUBMISSIONS_BUCKET?.trim());
+}
+
+function getBucket(): string {
+  const bucket = process.env.EXAM_SUBMISSIONS_BUCKET?.trim();
+  if (!bucket) {
+    throw new Error('Exam upload storage is not configured yet.');
+  }
+  return bucket;
+}
+
+export function sanitizeFilename(raw: string): string {
+  const base = raw.split(/[/\\]/).pop() ?? 'submission';
+  const cleaned = base.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
+  return cleaned || 'submission';
+}
+
+export function validateSubmissionFile(
+  section: UploadSection,
+  filename: string,
+  size: number,
+  contentType?: string,
+): { ext: string; resolvedContentType: string; safeName: string } {
+  const safeName = sanitizeFilename(filename);
+  const dotIndex = safeName.lastIndexOf('.');
+  const ext = dotIndex >= 0 ? safeName.slice(dotIndex).toLowerCase() : '';
+
+  if (!SECTION_ALLOWED_EXTENSIONS[section].has(ext)) {
+    const expected = section === 'sectionC' ? '.docx, .doc, or .pdf' : '.docx, .doc, .pdf, or image (.png/.jpg)';
+    throw new Error(`Please upload a valid ${expected} file.`);
+  }
+  if (!Number.isInteger(size) || size < 1 || size > MAX_SUBMISSION_BYTES) {
+    throw new Error('File must be between 1 byte and 20 MB.');
+  }
+
+  const allowedTypes = ALLOWED_EXTENSION_MIME[ext] ?? ['application/octet-stream'];
+  const normalizedType = (contentType || '').trim().toLowerCase();
+  const resolvedContentType =
+    normalizedType && allowedTypes.includes(normalizedType) ? normalizedType : allowedTypes[0];
+
+  return { ext, resolvedContentType, safeName };
+}
+
+export async function createSubmissionUploadPost(params: {
+  examId: UnitExamId;
+  studentId: string;
+  section: UploadSection;
+  uploadId: string;
+  safeName: string;
+  size: number;
+  contentType: string;
+}) {
+  const key = `submissions/${params.examId}/${params.studentId}/${params.section}/${params.uploadId}-${params.safeName}`;
+  const post = await createPresignedPost(s3, {
+    Bucket: getBucket(),
+    Key: key,
+    Expires: 300,
+    Fields: {
+      'Content-Type': params.contentType,
+      'x-amz-server-side-encryption': 'AES256',
+      success_action_status: '204',
+    },
+    Conditions: [
+      ['content-length-range', params.size, params.size],
+      ['eq', '$Content-Type', params.contentType],
+      ['eq', '$x-amz-server-side-encryption', 'AES256'],
+    ],
+  });
+
+  return { key, post };
+}
+
+export async function verifyUploadedSubmission(
+  key: string,
+  expectedSize: number,
+): Promise<{ versionId?: string; contentType: string; size: number }> {
+  const head = await s3.send(new HeadObjectCommand({ Bucket: getBucket(), Key: key }));
+  if (head.ContentLength !== expectedSize || head.ContentLength > MAX_SUBMISSION_BYTES) {
+    throw new Error('Uploaded file size did not match. Please try uploading again.');
+  }
+  return {
+    versionId: head.VersionId && head.VersionId !== 'null' ? head.VersionId : undefined,
+    contentType: head.ContentType || 'application/octet-stream',
+    size: head.ContentLength,
+  };
+}
+
+export async function createSubmissionDownloadUrl(
+  key: string,
+  downloadFilename: string,
+  versionId?: string,
+): Promise<string> {
+  const safeDownload = sanitizeFilename(downloadFilename);
+  return getSignedUrl(
+    s3,
+    new GetObjectCommand({
+      Bucket: getBucket(),
+      Key: key,
+      ...(versionId ? { VersionId: versionId } : {}),
+      ResponseContentDisposition: `attachment; filename="${safeDownload}"`,
+    }),
+    { expiresIn: 300 },
+  );
+}

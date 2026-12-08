@@ -86,3 +86,34 @@ it('does not intercept Space or count typing while the start button has focus', 
   expect(onProgress).not.toHaveBeenCalled();
   expect(document.activeElement).toBe(button);
 });
+
+it('auto-completes when durationSeconds expires in timed mode', () => {
+  jest.useFakeTimers();
+  try {
+    act(() => {
+      root.render(
+        <TypingEngine
+          passage="cat dog bird fish"
+          studentId="student"
+          exerciseId="timed-test"
+          skillIds={[]}
+          durationSeconds={2}
+          onComplete={onComplete}
+          onProgress={onProgress}
+        />,
+      );
+    });
+    startTyping();
+    key('c');
+    expect(onComplete).not.toHaveBeenCalled();
+    act(() => {
+      jest.advanceTimersByTime(2200);
+    });
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete.mock.calls[0][0].completedAt - onComplete.mock.calls[0][0].startedAt).toBe(
+      2000,
+    );
+  } finally {
+    jest.useRealTimers();
+  }
+});
