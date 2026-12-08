@@ -9,6 +9,10 @@ Parameters:
     Type: String
     Default: http://localhost:3000
     Description: Local development origin for testing uploads.
+  AltDevOrigin:
+    Type: String
+    Default: http://localhost:3001
+    Description: Alternate local development origin for testing uploads.
   RuntimeUserName:
     Type: String
     Default: ict-dojo-runtime
@@ -38,6 +42,7 @@ Resources:
           - AllowedOrigins:
               - !Ref AllowedOrigin
               - !Ref DevOrigin
+              - !Ref AltDevOrigin
             AllowedMethods: [POST, PUT]
             AllowedHeaders: ['*']
             MaxAge: 300
