@@ -49,9 +49,7 @@ export async function GET(request: Request) {
       'D3 (/2)',
       'D4 (/3)',
       'Total (/50)',
-      'Code Screenshot',
-      'Game Screenshot',
-      'Wokwi Screenshot',
+      'Wokwi Code',
       'Feedback',
     ];
 
@@ -78,9 +76,7 @@ export async function GET(request: Request) {
         auto.d3Score,
         a.teacherGrades?.d4 ?? '',
         grade.total,
-        a.uploads.partCCode?.filename ?? '',
-        a.uploads.partCGame?.filename ?? '',
-        a.uploads.partDWokwi?.filename ?? '',
+        a.answers.wokwiCode ?? '',
         a.teacherGrades?.feedback ?? '',
       ]
         .map(csvCell)

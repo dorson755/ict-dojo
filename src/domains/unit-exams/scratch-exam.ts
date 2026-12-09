@@ -76,6 +76,7 @@ export interface ScratchExamAnswers {
   d2: string;
   d3?: string;
   d4: string;
+  wokwiCode: string;
 }
 
 export const SCRATCH_EXAM_ID: UnitExamId = 'ms-scratch-esp32-u1';
@@ -203,6 +204,7 @@ export function emptyScratchExamAnswers(): ScratchExamAnswers {
     d1: '',
     d2: '',
     d4: '',
+    wokwiCode: '',
   };
 }
 

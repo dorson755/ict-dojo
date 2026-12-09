@@ -17,14 +17,8 @@ import styles from '../teacher-exams.module.css';
 
 export default function ScratchGradingFormClient({
   attempt,
-  partCCodeDownloadUrl,
-  partCGameDownloadUrl,
-  partDWokwiDownloadUrl,
 }: {
   attempt: ScratchAttempt;
-  partCCodeDownloadUrl?: string;
-  partCGameDownloadUrl?: string;
-  partDWokwiDownloadUrl?: string;
 }) {
   const router = useRouter();
   const auto = attempt.autoScore ?? scoreScratchExam(attempt.answers);
@@ -286,33 +280,13 @@ export default function ScratchGradingFormClient({
 
         <div className={styles.itemRow}>
           <div>
-            <strong>C3. Modify the game &amp; Screenshots (6 marks)</strong>
+            <strong>C3. Modify the game (6 marks)</strong>
             <div className={styles.answerBox}>
               <div><strong>7. Ball faster change:</strong> {attempt.answers.c3?.q7 || '—'}</div>
               <div><strong>8. Second change:</strong> {attempt.answers.c3?.q8 || '—'}</div>
             </div>
-            <div className={styles.uploadRow} style={{ marginTop: '0.75rem' }}>
-              <span>
-                Code: <strong>{attempt.uploads.partCCode?.filename ?? 'Missing'}</strong>
-              </span>
-              {partCCodeDownloadUrl && (
-                <a className="btn btn-secondary" href={partCCodeDownloadUrl}>
-                  Download Code Screenshot
-                </a>
-              )}
-            </div>
-            <div className={styles.uploadRow} style={{ marginTop: '0.5rem' }}>
-              <span>
-                Game: <strong>{attempt.uploads.partCGame?.filename ?? 'Missing'}</strong>
-              </span>
-              {partCGameDownloadUrl && (
-                <a className="btn btn-secondary" href={partCGameDownloadUrl}>
-                  Download Game Screenshot
-                </a>
-              )}
-            </div>
             <p className={styles.rubricHint}>
-              Key: speed number changed &amp; tested (2), second change works (2), both screenshots present (2).
+              Key: speed number changed and explained (3), second change described and tested (3).
             </p>
           </div>
           <div>
@@ -385,17 +359,20 @@ export default function ScratchGradingFormClient({
 
         <div className={styles.itemRow}>
           <div>
-            <strong>D4. Forever block vs loop() &amp; Wokwi Screenshot (3 marks)</strong>
+            <strong>D4. Forever block vs loop() &amp; Pasted Wokwi Code (3 marks)</strong>
             <div className={styles.answerBox}>{attempt.answers.d4 || <em>No response</em>}</div>
-            <div className={styles.uploadRow} style={{ marginTop: '0.75rem' }}>
-              <span>
-                Wokwi Screenshot: <strong>{attempt.uploads.partDWokwi?.filename ?? 'Missing'}</strong>
-              </span>
-              {partDWokwiDownloadUrl && (
-                <a className="btn btn-primary" href={partDWokwiDownloadUrl}>
-                  Download Wokwi Screenshot
-                </a>
-              )}
+            <div style={{ marginTop: '0.75rem' }}>
+              <strong>D5. Pasted Wokwi ESP32 Code:</strong>
+              <pre
+                className={styles.answerBox}
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '0.82rem',
+                  overflowX: 'auto',
+                }}
+              >
+                {attempt.answers.wokwiCode?.trim() || 'No code pasted'}
+              </pre>
             </div>
             <p className={styles.rubricHint}>
               Key: forever loop — Pong uses a forever block and ESP32 uses loop(); both repeat instructions nonstop (3).

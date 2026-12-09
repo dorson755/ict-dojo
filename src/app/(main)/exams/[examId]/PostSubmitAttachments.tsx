@@ -31,29 +31,7 @@ const SLOTS_BY_EXAM: Record<UnitExamId, SlotConfig[]> = {
       replaceLabel: 'Replace Envelope File',
     },
   ],
-  'ms-scratch-esp32-u1': [
-    {
-      section: 'partCCode',
-      title: 'Part C Screenshot 1: Modified Scratch Code',
-      accept: '.png,.jpg,.jpeg,.webp,.pdf,.docx,.doc',
-      chooseLabel: 'Upload Code Screenshot',
-      replaceLabel: 'Replace Code Screenshot',
-    },
-    {
-      section: 'partCGame',
-      title: 'Part C Screenshot 2: Pong Game Running',
-      accept: '.png,.jpg,.jpeg,.webp,.pdf,.docx,.doc',
-      chooseLabel: 'Upload Game Screenshot',
-      replaceLabel: 'Replace Game Screenshot',
-    },
-    {
-      section: 'partDWokwi',
-      title: 'Part D Screenshot: Wokwi Code & LED',
-      accept: '.png,.jpg,.jpeg,.webp,.pdf,.docx,.doc',
-      chooseLabel: 'Upload Wokwi Screenshot',
-      replaceLabel: 'Replace Wokwi Screenshot',
-    },
-  ],
+  'ms-scratch-esp32-u1': [],
 };
 
 export default function PostSubmitAttachments({

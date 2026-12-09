@@ -89,21 +89,15 @@ export default async function ExamDetailPage({
                 <div className={styles.receiptValue}>{formatElapsed(attempt.elapsedSeconds)}</div>
               </div>
               <div className={styles.receiptStat}>
-                <div className={styles.receiptLabel}>Part C Code Screenshot</div>
+                <div className={styles.receiptLabel}>Auto-Graded Sections</div>
                 <div className={styles.receiptValue}>
-                  {attempt.uploads.partCCode?.filename ?? 'None uploaded'}
+                  {attempt.autoScore ? `${attempt.autoScore.autoSubtotal} / 18` : 'Recorded'}
                 </div>
               </div>
               <div className={styles.receiptStat}>
-                <div className={styles.receiptLabel}>Part C Game Screenshot</div>
+                <div className={styles.receiptLabel}>Modified Wokwi ESP32 Code</div>
                 <div className={styles.receiptValue}>
-                  {attempt.uploads.partCGame?.filename ?? 'None uploaded'}
-                </div>
-              </div>
-              <div className={styles.receiptStat}>
-                <div className={styles.receiptLabel}>Part D Wokwi Screenshot</div>
-                <div className={styles.receiptValue}>
-                  {attempt.uploads.partDWokwi?.filename ?? 'None uploaded'}
+                  {attempt.answers.wokwiCode?.trim() ? 'Pasted' : 'Not pasted'}
                 </div>
               </div>
             </div>
@@ -122,8 +116,6 @@ export default async function ExamDetailPage({
               </div>
             )}
           </section>
-
-          <PostSubmitAttachments examId={SCRATCH_EXAM_ID} initialUploads={attempt.uploads} />
         </main>
       );
     }

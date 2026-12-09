@@ -103,7 +103,7 @@ export default async function ExamsPage() {
               <span>&bull;</span>
               <span>Parts A-D ({SCRATCH_EXAM_META.totalMarks} marks)</span>
               <span>&bull;</span>
-              <span>Scratch &amp; Wokwi screenshots</span>
+              <span>Scratch Pong &amp; Wokwi ESP32 code</span>
             </div>
           </div>
 

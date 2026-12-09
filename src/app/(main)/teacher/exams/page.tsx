@@ -100,8 +100,8 @@ export default async function TeacherExamsPage({
           {attempts.length === 0 ? (
             <p style={{ padding: '2rem', color: 'var(--ink-2)' }}>
               No students have unlocked the Middle School Scratch &amp; ESP32 Exam yet. Once
-              students enter the class password (<code>electric</code>), their status and
-              screenshots will appear here.
+              students enter the class password (<code>electric</code>), their status and responses
+              will appear here.
             </p>
           ) : (
             <table className={styles.table}>
@@ -110,7 +110,7 @@ export default async function TeacherExamsPage({
                   <th>Student</th>
                   <th>Status</th>
                   <th>Time Taken</th>
-                  <th>Screenshots</th>
+                  <th>Wokwi Code</th>
                   <th>Auto Score (/18)</th>
                   <th>Total (/50)</th>
                   <th>Action</th>
@@ -120,13 +120,7 @@ export default async function TeacherExamsPage({
                 {attempts.map((attempt) => {
                   const auto = attempt.autoScore ?? scoreScratchExam(attempt.answers);
                   const grade = computeScratchTotalGrade(auto, attempt.teacherGrades);
-                  const uploadList = [
-                    attempt.uploads.partCCode ? 'Code' : null,
-                    attempt.uploads.partCGame ? 'Game' : null,
-                    attempt.uploads.partDWokwi ? 'Wokwi' : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' + ');
+                  const hasWokwiCode = Boolean(attempt.answers.wokwiCode?.trim());
 
                   return (
                     <tr key={attempt.studentId}>
@@ -156,7 +150,7 @@ export default async function TeacherExamsPage({
                         </span>
                       </td>
                       <td>{formatDuration(attempt.elapsedSeconds)}</td>
-                      <td>{uploadList || 'None'}</td>
+                      <td>{hasWokwiCode ? 'Pasted' : '—'}</td>
                       <td>{attempt.status === 'submitted' ? `${auto.autoSubtotal} / 18` : '—'}</td>
                       <td>
                         {attempt.status === 'submitted'

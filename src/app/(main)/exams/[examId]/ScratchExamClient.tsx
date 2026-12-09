@@ -9,18 +9,15 @@ import {
   PART_A2_DESCRIPTIONS,
   PART_B1_STEPS,
   PART_B3_QUESTIONS,
-  SCRATCH_EXAM_ID,
   SCRATCH_EXAM_META,
   SCRATCH_WORD_BANK,
   type ScratchExamAnswers,
 } from '@/domains/unit-exams/scratch-exam';
-import type { UploadedExamFile } from '@/domains/unit-exams/types';
 import {
   saveScratchDraft,
   submitScratchExam,
   type ScratchAttempt,
 } from '../actions';
-import ExamUploadBox from './ExamUploadBox';
 import styles from '../exams.module.css';
 
 export default function ScratchExamClient({
@@ -34,7 +31,6 @@ export default function ScratchExamClient({
   const storageKey = `ict-dojo-exam-${initialAttempt.examId}-${initialAttempt.studentId}`;
 
   const [answers, setAnswers] = useState<ScratchExamAnswers>(initialAttempt.answers);
-  const [uploads, setUploads] = useState(initialAttempt.uploads);
 
   const [saveMessage, setSaveMessage] = useState('Draft synced');
   const [submitting, setSubmitting] = useState(false);
@@ -115,10 +111,8 @@ export default function ScratchExamClient({
     Boolean(answers.b2.step1.trim() && answers.b2.step2.trim() && answers.b2.step3.trim() && answers.b2.step4.trim()) &&
     PART_B3_QUESTIONS.every((q) => Boolean(answers.b3[q.id]));
   const partCDone =
-    Boolean(answers.c1.q1.trim() && answers.c2.q4.trim() && answers.c3.q7.trim()) &&
-    Boolean(uploads.partCCode) &&
-    Boolean(uploads.partCGame);
-  const partDDone = Boolean(answers.d3 && answers.d4.trim() && uploads.partDWokwi);
+    Boolean(answers.c1.q1.trim() && answers.c2.q4.trim() && answers.c3.q7.trim() && answers.c3.q8.trim());
+  const partDDone = Boolean(answers.d3 && answers.d4.trim() && (answers.wokwiCode ?? '').trim());
 
   const hasMissing = !partADone || !partBDone || !partCDone || !partDDone;
 
@@ -147,10 +141,6 @@ export default function ScratchExamClient({
       setSubmitError('Could not submit your exam. Your draft is saved — please try again.');
       setSubmitting(false);
     }
-  }
-
-  function onFileUploaded(section: 'partCCode' | 'partCGame' | 'partDWokwi', file: UploadedExamFile) {
-    setUploads((prev) => ({ ...prev, [section]: file }));
   }
 
   return (
@@ -450,8 +440,7 @@ export default function ScratchExamClient({
           >
             {SCRATCH_EXAM_META.pongProjectUrl}
           </a>{' '}
-          — Play it first, then look inside the code to answer the questions. Take screenshots where
-          asked.
+          — Play it first, then look inside the code to answer the questions.
         </p>
 
         <h3 className={styles.label} style={{ fontSize: '1rem', marginTop: '1rem' }}>
@@ -557,7 +546,7 @@ export default function ScratchExamClient({
           <label htmlFor="c3-q7" className={styles.questionPrompt} style={{ display: 'block' }}>
             7. Make the ball move FASTER by changing one number in the code. Play it to check.
             Which number did you change and what did you change it to?
-            <span className={styles.questionMarks}>(2 marks)</span>
+            <span className={styles.questionMarks}>(3 marks)</span>
           </label>
           <textarea
             id="c3-q7"
@@ -571,8 +560,8 @@ export default function ScratchExamClient({
         <div className={styles.questionBlock}>
           <label htmlFor="c3-q8" className={styles.questionPrompt} style={{ display: 'block' }}>
             8. Make ONE other change of your choice: change a color, add or swap a sound, or change
-            a starting position. Describe your change below.
-            <span className={styles.questionMarks}>(2 marks)</span>
+            a starting position. Describe what you changed and how it affected the game.
+            <span className={styles.questionMarks}>(3 marks)</span>
           </label>
           <textarea
             id="c3-q8"
@@ -582,36 +571,6 @@ export default function ScratchExamClient({
               updateAnswers((prev) => ({ ...prev, c3: { ...prev.c3, q8: e.target.value } }))
             }
           />
-        </div>
-
-        <div className={styles.questionBlock}>
-          <p className={styles.questionPrompt}>
-            9. Screenshot requirement: upload ONE screenshot of your modified code and ONE screenshot
-            of the game running.
-            <span className={styles.questionMarks}>(2 marks)</span>
-          </p>
-          <div style={{ display: 'grid', gap: '1rem' }}>
-            <ExamUploadBox
-              examId={SCRATCH_EXAM_ID}
-              section="partCCode"
-              title="Screenshot 1: Modified Scratch Code (.png, .jpg, or .pdf)"
-              accept=".png,.jpg,.jpeg,.webp,.pdf,.docx,.doc"
-              chooseLabel="Upload Code Screenshot"
-              replaceLabel="Replace Code Screenshot"
-              existingFile={uploads.partCCode}
-              onUploaded={(file) => onFileUploaded('partCCode', file)}
-            />
-            <ExamUploadBox
-              examId={SCRATCH_EXAM_ID}
-              section="partCGame"
-              title="Screenshot 2: Pong Game Running (.png, .jpg, or .pdf)"
-              accept=".png,.jpg,.jpeg,.webp,.pdf,.docx,.doc"
-              chooseLabel="Upload Game Screenshot"
-              replaceLabel="Replace Game Screenshot"
-              existingFile={uploads.partCGame}
-              onUploaded={(file) => onFileUploaded('partCGame', file)}
-            />
-          </div>
         </div>
       </section>
 
@@ -711,19 +670,24 @@ export default function ScratchExamClient({
         </div>
 
         <div className={styles.questionBlock}>
-          <p className={styles.questionPrompt}>
-            When you are finished, upload a screenshot of your Wokwi project showing the code and
-            the LED.
-          </p>
-          <ExamUploadBox
-            examId={SCRATCH_EXAM_ID}
-            section="partDWokwi"
-            title="Upload Wokwi Screenshot (Code & LED)"
-            accept=".png,.jpg,.jpeg,.webp,.pdf,.docx,.doc"
-            chooseLabel="Upload Wokwi Screenshot"
-            replaceLabel="Replace Wokwi Screenshot"
-            existingFile={uploads.partDWokwi}
-            onUploaded={(file) => onFileUploaded('partDWokwi', file)}
+          <label htmlFor="d-wokwi-code" className={styles.questionPrompt} style={{ display: 'block' }}>
+            D5. Copy and paste your modified Wokwi ESP32 code below.
+          </label>
+          <textarea
+            id="d-wokwi-code"
+            className={styles.textarea}
+            style={{
+              minHeight: '200px',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.875rem',
+            }}
+            spellCheck={false}
+            autoCorrect="off"
+            autoCapitalize="off"
+            autoComplete="off"
+            value={answers.wokwiCode ?? ''}
+            onChange={(e) => updateAnswers((prev) => ({ ...prev, wokwiCode: e.target.value }))}
+            placeholder="Paste your modified ESP32 code from Wokwi here..."
           />
         </div>
       </section>
@@ -739,10 +703,10 @@ export default function ScratchExamClient({
             {partBDone ? '✓' : '○'} Part B: Sequences &amp; Coordinates
           </li>
           <li className={partCDone ? styles.checkDone : styles.checkPending}>
-            {partCDone ? '✓' : '○'} Part C: Pong Answers &amp; 2 Screenshots
+            {partCDone ? '✓' : '○'} Part C: Pong Answers
           </li>
           <li className={partDDone ? styles.checkDone : styles.checkPending}>
-            {partDDone ? '✓' : '○'} Part D: Wokwi Answers &amp; Screenshot
+            {partDDone ? '✓' : '○'} Part D: Wokwi Answers &amp; Pasted Code
           </li>
         </ul>
 
@@ -751,8 +715,8 @@ export default function ScratchExamClient({
         {confirmIncomplete && hasMissing ? (
           <div className={styles.warningBox}>
             <p style={{ marginBottom: '0.75rem' }}>
-              One or more questions or screenshots appear incomplete. Once you submit, your answers
-              are locked. Are you sure you want to submit now?
+              One or more questions or your Wokwi code appear incomplete. Once you submit, your
+              answers are locked. Are you sure you want to submit now?
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <button

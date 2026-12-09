@@ -42,30 +42,6 @@ export default async function TeacherStudentExamPage({
     const attempt = await UnitExamRepository.getAttempt<ScratchAttempt>(studentId, SCRATCH_EXAM_ID);
     if (!attempt) notFound();
 
-    const [partCCodeDownloadUrl, partCGameDownloadUrl, partDWokwiDownloadUrl] = await Promise.all([
-      attempt.uploads.partCCode
-        ? createSubmissionDownloadUrl(
-            attempt.uploads.partCCode.key,
-            `${attempt.studentName}-PartC-Code-${attempt.uploads.partCCode.filename}`,
-            attempt.uploads.partCCode.versionId,
-          ).catch(() => undefined)
-        : Promise.resolve(undefined),
-      attempt.uploads.partCGame
-        ? createSubmissionDownloadUrl(
-            attempt.uploads.partCGame.key,
-            `${attempt.studentName}-PartC-Game-${attempt.uploads.partCGame.filename}`,
-            attempt.uploads.partCGame.versionId,
-          ).catch(() => undefined)
-        : Promise.resolve(undefined),
-      attempt.uploads.partDWokwi
-        ? createSubmissionDownloadUrl(
-            attempt.uploads.partDWokwi.key,
-            `${attempt.studentName}-PartD-Wokwi-${attempt.uploads.partDWokwi.filename}`,
-            attempt.uploads.partDWokwi.versionId,
-          ).catch(() => undefined)
-        : Promise.resolve(undefined),
-    ]);
-
     return (
       <main className={styles.page}>
         <header className={styles.header}>
@@ -83,12 +59,7 @@ export default async function TeacherStudentExamPage({
           </Link>
         </header>
 
-        <ScratchGradingFormClient
-          attempt={attempt}
-          partCCodeDownloadUrl={partCCodeDownloadUrl}
-          partCGameDownloadUrl={partCGameDownloadUrl}
-          partDWokwiDownloadUrl={partDWokwiDownloadUrl}
-        />
+        <ScratchGradingFormClient attempt={attempt} />
       </main>
     );
   }
