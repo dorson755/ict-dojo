@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    agentUpgrade: 'security',
+  },
   serverExternalPackages: [
     '@aws-sdk/client-dynamodb',
     '@aws-sdk/lib-dynamodb',
