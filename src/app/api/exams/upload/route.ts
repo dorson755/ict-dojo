@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { KEYBOARDING_EXAM_ID } from '@/domains/unit-exams/keyboarding-exam';
-import type { UnitExamAttempt, UploadSection } from '@/domains/unit-exams/types';
+import { SCRATCH_EXAM_ID } from '@/domains/unit-exams/scratch-exam';
+import type { UnitExamAttempt, UnitExamId, UploadSection } from '@/domains/unit-exams/types';
 import { getUserSession } from '@/lib/aws/auth-utils';
 import { UnitExamRepository } from '@/lib/aws/repositories/unit-exam.repository';
 import {
@@ -28,10 +29,18 @@ export async function POST(request: Request) {
     }
 
     const formData = await request.formData();
+    const rawExamId = formData.get('examId');
+    const examId: UnitExamId =
+      rawExamId === SCRATCH_EXAM_ID ? SCRATCH_EXAM_ID : KEYBOARDING_EXAM_ID;
     const section = formData.get('section');
     const file = formData.get('file');
 
-    if (section !== 'sectionC' && section !== 'sectionD') {
+    const validSections: Record<UnitExamId, Set<string>> = {
+      'bgcse-keyboarding-u1': new Set(['sectionC', 'sectionD']),
+      'ms-scratch-esp32-u1': new Set(['partCCode', 'partCGame', 'partDWokwi']),
+    };
+
+    if (typeof section !== 'string' || !validSections[examId].has(section)) {
       return NextResponse.json({ error: 'Invalid exam section.' }, { status: 400 });
     }
     if (!(file instanceof File)) {
@@ -44,7 +53,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const attempt = await UnitExamRepository.getAttempt(user.id, KEYBOARDING_EXAM_ID);
+    const attempt = await UnitExamRepository.getAttempt<UnitExamAttempt<unknown, unknown, unknown>>(
+      user.id,
+      examId,
+    );
     if (!attempt) {
       return NextResponse.json(
         { error: 'Unlock the exam before uploading files.' },
@@ -66,7 +78,7 @@ export async function POST(request: Request) {
 
     const bytes = new Uint8Array(await file.arrayBuffer());
     const stored = await putSubmissionObject({
-      examId: KEYBOARDING_EXAM_ID,
+      examId,
       studentId: user.id,
       section: section as UploadSection,
       uploadId: randomUUID(),
@@ -85,7 +97,7 @@ export async function POST(request: Request) {
       versionId: stored.versionId,
     };
 
-    const updated: UnitExamAttempt = {
+    const updated = {
       ...attempt,
       lastSavedAt: new Date().toISOString(),
       uploads: {
@@ -96,7 +108,7 @@ export async function POST(request: Request) {
     await UnitExamRepository.saveAttempt(updated);
 
     revalidatePath('/exams');
-    revalidatePath(`/exams/${KEYBOARDING_EXAM_ID}`);
+    revalidatePath(`/exams/${examId}`);
     revalidatePath('/teacher/exams');
     revalidatePath(`/teacher/exams/${user.id}`);
 

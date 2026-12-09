@@ -1,6 +1,6 @@
-export type UnitExamId = 'bgcse-keyboarding-u1';
+export type UnitExamId = 'bgcse-keyboarding-u1' | 'ms-scratch-esp32-u1';
 
-export type UploadSection = 'sectionC' | 'sectionD';
+export type UploadSection = 'sectionC' | 'sectionD' | 'partCCode' | 'partCGame' | 'partDWokwi';
 
 export interface UploadedExamFile {
   section: UploadSection;
@@ -77,7 +77,11 @@ export interface TeacherGrades {
   gradedAt?: string;
 }
 
-export interface UnitExamAttempt {
+export interface UnitExamAttempt<
+  TAnswers = ExamAnswers,
+  TAuto = AutoScoreBreakdown,
+  TGrades = TeacherGrades,
+> {
   examId: UnitExamId;
   studentId: string;
   studentName: string;
@@ -88,11 +92,8 @@ export interface UnitExamAttempt {
   submittedAt?: string;
   elapsedSeconds?: number;
   typingResult?: TypingAssessmentResult;
-  answers: ExamAnswers;
-  uploads: {
-    sectionC?: UploadedExamFile;
-    sectionD?: UploadedExamFile;
-  };
-  autoScore?: AutoScoreBreakdown;
-  teacherGrades?: TeacherGrades;
+  answers: TAnswers;
+  uploads: Partial<Record<UploadSection, UploadedExamFile>>;
+  autoScore?: TAuto;
+  teacherGrades?: TGrades;
 }

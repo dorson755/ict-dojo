@@ -6,16 +6,33 @@ import {
   KEYBOARDING_EXAM_ID,
   KEYBOARDING_EXAM_META,
 } from '@/domains/unit-exams/keyboarding-exam';
+import {
+  SCRATCH_EXAM_ID,
+  SCRATCH_EXAM_META,
+} from '@/domains/unit-exams/scratch-exam';
+import type { ScratchAttempt } from './actions';
 import styles from './exams.module.css';
+
+function statusBadge(status?: 'in_progress' | 'submitted') {
+  if (status === 'submitted') return { label: 'Submitted', className: styles.pillSuccess };
+  if (status === 'in_progress') return { label: 'In progress', className: styles.pillAccent };
+  return { label: 'Password protected', className: '' };
+}
 
 export default async function ExamsPage() {
   const user = await getUserSession();
   if (!user) redirect('/login');
 
-  const attempt =
+  const [keyboardingAttempt, scratchAttempt] =
     user.role === 'student'
-      ? await UnitExamRepository.getAttempt(user.id, KEYBOARDING_EXAM_ID).catch(() => null)
-      : null;
+      ? await Promise.all([
+          UnitExamRepository.getAttempt(user.id, KEYBOARDING_EXAM_ID).catch(() => null),
+          UnitExamRepository.getAttempt<ScratchAttempt>(user.id, SCRATCH_EXAM_ID).catch(() => null),
+        ])
+      : [null, null];
+
+  const kbBadge = statusBadge(keyboardingAttempt?.status);
+  const scBadge = statusBadge(scratchAttempt?.status);
 
   return (
     <main className={styles.page}>
@@ -38,47 +55,67 @@ export default async function ExamsPage() {
         )}
       </header>
 
-      <section className={styles.examCard} aria-labelledby="keyboarding-exam-title">
-        <div>
-          <span
-            className={`${styles.pill} ${
-              attempt?.status === 'submitted'
-                ? styles.pillSuccess
-                : attempt
-                  ? styles.pillAccent
-                  : ''
-            }`}
-          >
-            {attempt?.status === 'submitted'
-              ? 'Submitted'
-              : attempt
-                ? 'In progress'
-                : 'Password protected'}
-          </span>
-          <h2 id="keyboarding-exam-title" className={styles.sectionTitle} style={{ marginTop: '0.75rem' }}>
-            {KEYBOARDING_EXAM_META.title}
-          </h2>
-          <p className={styles.subtitle}>{KEYBOARDING_EXAM_META.subtitle}</p>
-          <div className={styles.examMeta}>
-            <span>2-min typing benchmark (ungraded)</span>
-            <span>&bull;</span>
-            <span>Sections A-D ({KEYBOARDING_EXAM_META.rawTotalMarks} marks)</span>
-            <span>&bull;</span>
-            <span>Word / PDF uploads for Sections C &amp; D</span>
+      <div style={{ display: 'grid', gap: '1.25rem' }}>
+        <section className={styles.examCard} aria-labelledby="keyboarding-exam-title">
+          <div>
+            <span className={`${styles.pill} ${kbBadge.className}`}>{kbBadge.label}</span>
+            <h2
+              id="keyboarding-exam-title"
+              className={styles.sectionTitle}
+              style={{ marginTop: '0.75rem' }}
+            >
+              {KEYBOARDING_EXAM_META.title}
+            </h2>
+            <p className={styles.subtitle}>{KEYBOARDING_EXAM_META.subtitle}</p>
+            <div className={styles.examMeta}>
+              <span>2-min typing benchmark (ungraded)</span>
+              <span>&bull;</span>
+              <span>Sections A-D ({KEYBOARDING_EXAM_META.rawTotalMarks} marks)</span>
+              <span>&bull;</span>
+              <span>Word / PDF uploads for Sections C &amp; D</span>
+            </div>
           </div>
-        </div>
 
-        <Link
-          href={`/exams/${KEYBOARDING_EXAM_ID}`}
-          className={styles.primaryBtn}
-        >
-          {attempt?.status === 'submitted'
-            ? 'View Submission Receipt'
-            : attempt
-              ? 'Resume Keyboarding Exam'
-              : 'Keyboarding Exam'}
-        </Link>
-      </section>
+          <Link href={`/exams/${KEYBOARDING_EXAM_ID}`} className={styles.primaryBtn}>
+            {keyboardingAttempt?.status === 'submitted'
+              ? 'View Submission Receipt'
+              : keyboardingAttempt
+                ? 'Resume Keyboarding Exam'
+                : 'Keyboarding Exam'}
+          </Link>
+        </section>
+
+        <section className={styles.examCard} aria-labelledby="scratch-exam-title">
+          <div>
+            <span className={`${styles.pill} ${scBadge.className}`}>{scBadge.label}</span>
+            <h2
+              id="scratch-exam-title"
+              className={styles.sectionTitle}
+              style={{ marginTop: '0.75rem' }}
+            >
+              {SCRATCH_EXAM_META.title}
+            </h2>
+            <p className={styles.subtitle}>{SCRATCH_EXAM_META.subtitle}</p>
+            <div className={styles.examMeta}>
+              <span>Middle School</span>
+              <span>&bull;</span>
+              <span>{SCRATCH_EXAM_META.timeLimitLabel}</span>
+              <span>&bull;</span>
+              <span>Parts A-D ({SCRATCH_EXAM_META.totalMarks} marks)</span>
+              <span>&bull;</span>
+              <span>Scratch &amp; Wokwi screenshots</span>
+            </div>
+          </div>
+
+          <Link href={`/exams/${SCRATCH_EXAM_ID}`} className={styles.primaryBtn}>
+            {scratchAttempt?.status === 'submitted'
+              ? 'View Submission Receipt'
+              : scratchAttempt
+                ? 'Resume Scratch & ESP32 Exam'
+                : 'Scratch & ESP32 Exam'}
+          </Link>
+        </section>
+      </div>
     </main>
   );
 }

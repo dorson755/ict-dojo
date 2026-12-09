@@ -3,15 +3,22 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { unlockKeyboardingExam } from '../actions';
+import type { UnitExamId } from '@/domains/unit-exams/types';
+import { unlockKeyboardingExam, unlockScratchExam } from '../actions';
 import styles from '../exams.module.css';
 
 export default function ExamPasswordGate({
+  examId = 'bgcse-keyboarding-u1',
   title,
   subtitle,
+  buttonLabel = 'Start Exam',
+  helperText = 'Your exam timer starts as soon as you unlock the exam.',
 }: {
+  examId?: UnitExamId;
   title: string;
   subtitle: string;
+  buttonLabel?: string;
+  helperText?: string;
 }) {
   const router = useRouter();
   const [password, setPassword] = useState('');
@@ -27,7 +34,10 @@ export default function ExamPasswordGate({
     setBusy(true);
     setError('');
     try {
-      const result = await unlockKeyboardingExam(password);
+      const result =
+        examId === 'ms-scratch-esp32-u1'
+          ? await unlockScratchExam(password)
+          : await unlockKeyboardingExam(password);
       if (!result.ok) {
         setError(result.error);
         setBusy(false);
@@ -57,10 +67,7 @@ export default function ExamPasswordGate({
         <h2 id="unlock-heading" className={styles.sectionTitle}>
           Enter Class Password
         </h2>
-        <p className={styles.subtitle}>
-          Your exam timer starts as soon as you unlock the exam. Keep your Word window open
-          alongside this tab for the practical formatting tasks.
-        </p>
+        <p className={styles.subtitle}>{helperText}</p>
 
         <form onSubmit={handleUnlock} className={styles.gateForm}>
           <div>
@@ -83,7 +90,7 @@ export default function ExamPasswordGate({
           {error && <div className={styles.errorBox}>{error}</div>}
 
           <button type="submit" className={styles.primaryBtn} disabled={busy}>
-            {busy ? 'Unlocking exam...' : 'Start Keyboarding Exam'}
+            {busy ? 'Unlocking exam...' : buttonLabel}
           </button>
         </form>
       </section>

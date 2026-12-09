@@ -11,11 +11,20 @@ import { emptyExamAnswers } from '@/domains/unit-exams/keyboarding-exam';
 import type { UnitExamAttempt } from '@/domains/unit-exams/types';
 
 describe('unit exam auth & upload validation', () => {
-  it('verifies the configured class password', () => {
-    expect(verifyExamAccessPassword('fish')).toBe(true);
+  it('verifies the configured class passwords for both exams', () => {
+    expect(verifyExamAccessPassword('fish', 'bgcse-keyboarding-u1')).toBe(true);
     expect(verifyExamAccessPassword(' fish ')).toBe(true);
-    expect(verifyExamAccessPassword('wrong')).toBe(false);
+    expect(verifyExamAccessPassword('electric', 'bgcse-keyboarding-u1')).toBe(false);
+    expect(verifyExamAccessPassword('electric', 'ms-scratch-esp32-u1')).toBe(true);
+    expect(verifyExamAccessPassword(' electric ', 'ms-scratch-esp32-u1')).toBe(true);
+    expect(verifyExamAccessPassword('fish', 'ms-scratch-esp32-u1')).toBe(false);
     expect(verifyExamAccessPassword('')).toBe(false);
+  });
+
+  it('validates screenshot uploads for Scratch & Wokwi sections', () => {
+    expect(validateSubmissionFile('partCCode', 'code.png', 40000, 'image/png').ext).toBe('.png');
+    expect(validateSubmissionFile('partCGame', 'game.jpg', 40000, 'image/jpeg').ext).toBe('.jpg');
+    expect(validateSubmissionFile('partDWokwi', 'wokwi.pdf', 40000, 'application/pdf').ext).toBe('.pdf');
   });
 
   it('accepts .docx and .pdf for Section C and rejects images', () => {

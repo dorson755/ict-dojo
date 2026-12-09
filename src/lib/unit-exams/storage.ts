@@ -21,6 +21,9 @@ const ALLOWED_EXTENSION_MIME: Record<string, string[]> = {
 const SECTION_ALLOWED_EXTENSIONS: Record<UploadSection, Set<string>> = {
   sectionC: new Set(['.docx', '.doc', '.pdf']),
   sectionD: new Set(['.docx', '.doc', '.pdf', '.png', '.jpg', '.jpeg', '.webp']),
+  partCCode: new Set(['.png', '.jpg', '.jpeg', '.webp', '.pdf', '.docx', '.doc']),
+  partCGame: new Set(['.png', '.jpg', '.jpeg', '.webp', '.pdf', '.docx', '.doc']),
+  partDWokwi: new Set(['.png', '.jpg', '.jpeg', '.webp', '.pdf', '.docx', '.doc']),
 };
 
 const s3 = new S3Client({
@@ -79,8 +82,8 @@ export function validateSubmissionFile(
   return { ext, resolvedContentType, safeName };
 }
 
-export function canUploadForAttempt(
-  attempt: UnitExamAttempt,
+export function canUploadForAttempt<TAnswers, TAuto, TGrades>(
+  attempt: UnitExamAttempt<TAnswers, TAuto, TGrades>,
   section: UploadSection,
 ): { allowed: true } | { allowed: false; reason: string } {
   if (attempt.status === 'in_progress') {

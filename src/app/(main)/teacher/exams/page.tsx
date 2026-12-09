@@ -6,7 +6,15 @@ import {
   KEYBOARDING_EXAM_ID,
   KEYBOARDING_EXAM_META,
 } from '@/domains/unit-exams/keyboarding-exam';
+import {
+  SCRATCH_EXAM_ID,
+  SCRATCH_EXAM_META,
+  computeScratchTotalGrade,
+  scoreScratchExam,
+} from '@/domains/unit-exams/scratch-exam';
 import { computeTotalGrade, scoreKeyboardingExam } from '@/domains/unit-exams/grading';
+import type { UnitExamId } from '@/domains/unit-exams/types';
+import type { ScratchAttempt } from '@/app/(main)/exams/actions';
 import styles from './teacher-exams.module.css';
 
 function formatDuration(seconds?: number): string {
@@ -16,10 +24,163 @@ function formatDuration(seconds?: number): string {
   return `${mins}m ${secs}s`;
 }
 
-export default async function TeacherExamsPage() {
+export default async function TeacherExamsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ exam?: string }>;
+}) {
   const user = await getUserSession();
   if (!user) redirect('/login');
   if (user.role !== 'teacher' && user.role !== 'admin') redirect('/dashboard');
+
+  const resolvedParams = await searchParams;
+  const activeExam: UnitExamId =
+    resolvedParams.exam === SCRATCH_EXAM_ID ? SCRATCH_EXAM_ID : KEYBOARDING_EXAM_ID;
+
+  if (activeExam === SCRATCH_EXAM_ID) {
+    const attempts = await UnitExamRepository.listExamAttempts<ScratchAttempt>(SCRATCH_EXAM_ID);
+    const submitted = attempts.filter((a) => a.status === 'submitted');
+    const graded = submitted.filter(
+      (a) => computeScratchTotalGrade(a.autoScore, a.teacherGrades).manualComplete,
+    );
+
+    return (
+      <main className={styles.page}>
+        <header className={styles.header}>
+          <div>
+            <p className={styles.kicker}>Teacher Exam Console</p>
+            <h1 className={styles.title}>{SCRATCH_EXAM_META.title}</h1>
+            <p className={styles.subtitle}>{SCRATCH_EXAM_META.subtitle}</p>
+          </div>
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <Link
+              className="btn btn-primary"
+              href={`/teacher/exams/export?exam=${SCRATCH_EXAM_ID}`}
+              prefetch={false}
+            >
+              Export Exam CSV
+            </Link>
+            <Link className="btn btn-secondary" href="/teacher">
+              &larr; Teacher Dashboard
+            </Link>
+          </div>
+        </header>
+
+        <nav style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.5rem', flexWrap: 'wrap' }} aria-label="Switch exam">
+          <Link className="btn btn-secondary" href={`/teacher/exams?exam=${KEYBOARDING_EXAM_ID}`}>
+            BGCSE Keyboarding Exam
+          </Link>
+          <Link className="btn btn-primary" href={`/teacher/exams?exam=${SCRATCH_EXAM_ID}`}>
+            Middle School Scratch &amp; ESP32 Exam
+          </Link>
+        </nav>
+
+        <section className={styles.summaryRow}>
+          <div className={styles.summaryCard}>
+            <div className={styles.summaryLabel}>Students Started</div>
+            <div className={styles.summaryValue}>{attempts.length}</div>
+          </div>
+          <div className={styles.summaryCard}>
+            <div className={styles.summaryLabel}>Submitted</div>
+            <div className={styles.summaryValue}>{submitted.length}</div>
+          </div>
+          <div className={styles.summaryCard}>
+            <div className={styles.summaryLabel}>Fully Graded</div>
+            <div className={styles.summaryValue}>
+              {graded.length} / {submitted.length}
+            </div>
+          </div>
+          <div className={styles.summaryCard}>
+            <div className={styles.summaryLabel}>Total Marks</div>
+            <div className={styles.summaryValue}>50 marks</div>
+          </div>
+        </section>
+
+        <section className={styles.tableWrap}>
+          {attempts.length === 0 ? (
+            <p style={{ padding: '2rem', color: 'var(--ink-2)' }}>
+              No students have unlocked the Middle School Scratch &amp; ESP32 Exam yet. Once
+              students enter the class password (<code>electric</code>), their status and
+              screenshots will appear here.
+            </p>
+          ) : (
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Status</th>
+                  <th>Time Taken</th>
+                  <th>Screenshots</th>
+                  <th>Auto Score (/18)</th>
+                  <th>Total (/50)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {attempts.map((attempt) => {
+                  const auto = attempt.autoScore ?? scoreScratchExam(attempt.answers);
+                  const grade = computeScratchTotalGrade(auto, attempt.teacherGrades);
+                  const uploadList = [
+                    attempt.uploads.partCCode ? 'Code' : null,
+                    attempt.uploads.partCGame ? 'Game' : null,
+                    attempt.uploads.partDWokwi ? 'Wokwi' : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' + ');
+
+                  return (
+                    <tr key={attempt.studentId}>
+                      <td>
+                        <strong>{attempt.studentName}</strong>
+                        {attempt.studentEmail && (
+                          <div style={{ fontSize: '0.75rem', color: 'var(--ink-3)' }}>
+                            {attempt.studentEmail}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        <span
+                          className={`${styles.badge} ${
+                            attempt.status === 'submitted'
+                              ? grade.manualComplete
+                                ? styles.badgeGraded
+                                : styles.badgeSubmitted
+                              : styles.badgeProgress
+                          }`}
+                        >
+                          {attempt.status === 'submitted'
+                            ? grade.manualComplete
+                              ? 'Graded'
+                              : 'Submitted'
+                            : 'In progress'}
+                        </span>
+                      </td>
+                      <td>{formatDuration(attempt.elapsedSeconds)}</td>
+                      <td>{uploadList || 'None'}</td>
+                      <td>{attempt.status === 'submitted' ? `${auto.autoSubtotal} / 18` : '—'}</td>
+                      <td>
+                        {attempt.status === 'submitted'
+                          ? `${grade.total} / ${grade.maxTotal}`
+                          : '—'}
+                      </td>
+                      <td>
+                        <Link
+                          className="btn btn-secondary"
+                          href={`/teacher/exams/${attempt.studentId}?exam=${SCRATCH_EXAM_ID}`}
+                        >
+                          {attempt.status === 'submitted' ? 'Review & Grade' : 'Inspect'}
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </section>
+      </main>
+    );
+  }
 
   const attempts = await UnitExamRepository.listExamAttempts(KEYBOARDING_EXAM_ID);
   const submitted = attempts.filter((a) => a.status === 'submitted');
@@ -42,7 +203,11 @@ export default async function TeacherExamsPage() {
           <p className={styles.subtitle}>{KEYBOARDING_EXAM_META.subtitle}</p>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <Link className="btn btn-primary" href="/teacher/exams/export" prefetch={false}>
+          <Link
+            className="btn btn-primary"
+            href={`/teacher/exams/export?exam=${KEYBOARDING_EXAM_ID}`}
+            prefetch={false}
+          >
             Export Exam CSV
           </Link>
           <Link className="btn btn-secondary" href="/teacher">
@@ -50,6 +215,15 @@ export default async function TeacherExamsPage() {
           </Link>
         </div>
       </header>
+
+      <nav style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.5rem', flexWrap: 'wrap' }} aria-label="Switch exam">
+        <Link className="btn btn-primary" href={`/teacher/exams?exam=${KEYBOARDING_EXAM_ID}`}>
+          BGCSE Keyboarding Exam
+        </Link>
+        <Link className="btn btn-secondary" href={`/teacher/exams?exam=${SCRATCH_EXAM_ID}`}>
+          Middle School Scratch &amp; ESP32 Exam
+        </Link>
+      </nav>
 
       <section className={styles.summaryRow}>
         <div className={styles.summaryCard}>

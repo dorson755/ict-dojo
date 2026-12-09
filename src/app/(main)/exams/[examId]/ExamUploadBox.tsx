@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { UploadSection, UploadedExamFile } from '@/domains/unit-exams/types';
+import type { UnitExamId, UploadSection, UploadedExamFile } from '@/domains/unit-exams/types';
 import { beginExamFileUpload, confirmExamFileUpload } from '../actions';
 import styles from '../exams.module.css';
 
@@ -14,6 +14,7 @@ function formatBytes(bytes: number): string {
 }
 
 export default function ExamUploadBox({
+  examId = 'bgcse-keyboarding-u1',
   section,
   title,
   accept,
@@ -24,6 +25,7 @@ export default function ExamUploadBox({
   allowReplace = true,
   onUploaded,
 }: {
+  examId?: UnitExamId;
   section: UploadSection;
   title: string;
   accept: string;
@@ -40,6 +42,7 @@ export default function ExamUploadBox({
 
   async function uploadViaSameOrigin(file: File): Promise<UploadedExamFile> {
     const formData = new FormData();
+    formData.append('examId', examId);
     formData.append('section', section);
     formData.append('file', file);
 
@@ -60,6 +63,7 @@ export default function ExamUploadBox({
 
   async function uploadViaPresignedPost(file: File): Promise<UploadedExamFile> {
     const prep = await beginExamFileUpload({
+      examId,
       section,
       filename: file.name,
       size: file.size,
@@ -86,6 +90,7 @@ export default function ExamUploadBox({
 
     setStatus('Verifying upload...');
     const confirmed = await confirmExamFileUpload({
+      examId,
       section,
       key: prep.data.key,
       filename: file.name,
