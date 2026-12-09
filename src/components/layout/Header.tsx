@@ -59,10 +59,17 @@ export default async function Header() {
           </NavLink>
         )}
         {(profile?.platform_level ?? 1) >= 5 && <NavLink href="/programming">Programming</NavLink>}
-        {user.role === 'teacher' && <NavLink href="/teacher">Teacher</NavLink>}
+        {(user.role === 'teacher' || user.role === 'admin') && (
+          <NavLink href="/teacher">Teacher</NavLink>
+        )}
         {(user.role === 'teacher' || user.role === 'admin') && (
           <NavLink href="/teacher/exams" matchPrefix="/teacher/exams">
             Exam grading
+          </NavLink>
+        )}
+        {(user.role === 'teacher' || user.role === 'admin') && (
+          <NavLink href="/teacher/users" matchPrefix="/teacher/users">
+            Users
           </NavLink>
         )}
         {user.role === 'parent' && <NavLink href="/parent">Family</NavLink>}

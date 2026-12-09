@@ -114,6 +114,7 @@ export default async function TeacherDashboardPage() {
         </div>
         <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
           <Link className="btn btn-primary" href="/teacher/exams">Exam Grading</Link>
+          <Link className="btn btn-secondary" href="/teacher/users">Manage Users</Link>
           <Link className="btn btn-secondary" href="/teacher/export">Export CSV</Link>
         </div>
       </header>
