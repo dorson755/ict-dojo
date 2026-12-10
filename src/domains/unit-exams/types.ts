@@ -8,6 +8,7 @@ export type UploadSection =
   | 'partDWokwi'
   | 'smartFloorPlan'
   | 'smartWokwi'
+  | 'smartWokwiPattern'
   | 'smartWokwiTurns'
   | 'smartWokwiExtra'
   | 'smartServo'

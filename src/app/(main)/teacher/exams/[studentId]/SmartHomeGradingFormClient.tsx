@@ -35,14 +35,13 @@ type MarkField = SmartHomeCriterionId | 'bonus';
 
 const RUBRIC_HINTS: Record<SmartHomeCriterionId, string> = {
   a1: 'Look for a door, room labels, and items in the floor plan or room screenshot.',
-  a2: 'One sentence that names the feature and where it goes in the plan.',
-  b1: 'A screenshot cannot prove the LED blinks. Use the screenshot, the pasted code, and what you saw in class. Paste the code into Wokwi if unsure.',
-  b2: 'delay() values changed from the starter code and a reason given in the sentence.',
-  b3: 'A clear on/off sequence on the first LED (for example: on, off, on, on, off).',
-  b4: 'The 2-LED starter already takes turns at 500 ms, so look for changed timing: LED and LED2 still alternate (one on while the other is off) with delays that differ from the starter and suit the feature. Unchanged starter code earns 0.',
+  a2: 'One sentence that names the light and where it goes in the plan. The light must be something an LED can show, such as a porch light that flashes.',
+  b1: 'A screenshot cannot prove the LED blinks. Use the screenshots, the pasted code, and what you saw in class. Paste the code into Wokwi if unsure. The single-LED starter already blinks, so this mark is for a program that still runs after their edits.',
+  b2: 'In the speed screenshot, the delay() values differ from the starter 500 ms, and the sentence gives a reason that matches the light.',
+  b3: 'In the pattern screenshot, the loop repeats more than one on/off step with at least two different delay values, for example three quick flashes then a longer pause.',
+  b4: 'The 2-LED starter already alternates at a flat 500 ms, so look for both changes: the main light on longer than the second light, and a stretch where both are LOW between turns. Unchanged starter code earns 0.',
   c1: 'The page has a clear title and a short introduction.',
   c2: 'The floor plan screenshot and the Wokwi screenshot both appear on the page.',
-  c3: 'Two sentences: what the feature does and who it helps.',
   c4: 'Link text says where it leads (not "click here").',
   c5: 'Text is easy to read with strong contrast against the background.',
   qa3: SMART_HOME_MODEL_ANSWERS.qa3,
@@ -284,6 +283,7 @@ export default function SmartHomeGradingFormClient({
           Part B: The ESP32 Feature ({live.parts.B} / {SMART_HOME_PART_MAX.B})
         </h2>
         <Evidence section="smartWokwi" attempt={attempt} links={links} />
+        <Evidence section="smartWokwiPattern" attempt={attempt} links={links} />
         <Evidence section="smartWokwiTurns" attempt={attempt} links={links} />
         {attempt.uploads.smartWokwiExtra && (
           <Evidence section="smartWokwiExtra" attempt={attempt} links={links} />
@@ -312,7 +312,7 @@ export default function SmartHomeGradingFormClient({
         />
         {sameAsStarter(answers) && (
           <div className={styles.noticeErr}>
-            The pasted 2-LED code is the unchanged starter code, so task 4 timing was not changed.
+            The pasted 2-LED code is the unchanged starter code, so task 4 was not attempted.
           </div>
         )}
         <details className={styles.answerBox}>

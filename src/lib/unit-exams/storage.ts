@@ -33,6 +33,7 @@ const SECTION_ALLOWED_EXTENSIONS: Record<UploadSection, Set<string>> = {
   partDWokwi: new Set(['.png', '.jpg', '.jpeg', '.webp', '.pdf', '.docx', '.doc']),
   smartFloorPlan: new Set(SCREENSHOT_EXTENSIONS),
   smartWokwi: new Set(SCREENSHOT_EXTENSIONS),
+  smartWokwiPattern: new Set(SCREENSHOT_EXTENSIONS),
   smartWokwiTurns: new Set(SCREENSHOT_EXTENSIONS),
   smartWokwiExtra: new Set(SCREENSHOT_EXTENSIONS),
   smartServo: new Set(SCREENSHOT_EXTENSIONS),
@@ -45,6 +46,7 @@ const EXAM_UPLOAD_SECTIONS: Record<UnitExamId, ReadonlySet<UploadSection>> = {
   'hs-smart-home-showcase': new Set([
     'smartFloorPlan',
     'smartWokwi',
+    'smartWokwiPattern',
     'smartWokwiTurns',
     'smartWokwiExtra',
     'smartServo',

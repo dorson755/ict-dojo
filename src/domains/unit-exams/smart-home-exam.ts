@@ -12,8 +12,8 @@ export const SMART_HOME_EXAM_META = {
     'You are a designer presenting a smart home to a client. You will show your floor plan, program one simple ESP32 feature, and present both on your website.',
   timeLimitMinutes: 60,
   timeLimitLabel: '60 minutes',
-  totalMarks: 45,
-  practicalMarks: 30,
+  totalMarks: 43,
+  practicalMarks: 28,
   questionMarks: 15,
   maxBonus: 2,
   floorplannerUrl: 'https://floorplanner.com/',
@@ -37,6 +37,7 @@ export type SmartHomeEvidenceSection = Extract<
   UploadSection,
   | 'smartFloorPlan'
   | 'smartWokwi'
+  | 'smartWokwiPattern'
   | 'smartWokwiTurns'
   | 'smartWokwiExtra'
   | 'smartServo'
@@ -54,13 +55,19 @@ export const SMART_HOME_EVIDENCE: Record<
     hint: 'Use 2D view so the labels and items are easy to see.',
   },
   smartWokwi: {
-    label: 'Single-LED project screenshot (tasks 1-3)',
-    fileStem: 'PartB-Wokwi',
+    label: 'Single-LED screenshot: your blink speed (task 2)',
+    fileStem: 'PartB-Wokwi-Speed',
     required: true,
-    hint: 'Show the circuit and your pattern code together. Take it while the simulation is running.',
+    hint: 'Take this after you change the delay() numbers, before you build your pattern. Show the circuit and the code together while the simulation is running.',
+  },
+  smartWokwiPattern: {
+    label: 'Single-LED screenshot: your pattern (task 3)',
+    fileStem: 'PartB-Wokwi-Pattern',
+    required: true,
+    hint: 'Take this once your pattern works. Show the circuit and the code together while the simulation is running.',
   },
   smartWokwiTurns: {
-    label: '2-LED project screenshot (task 4)',
+    label: '2-LED screenshot: your two lights (task 4)',
     fileStem: 'PartB-Wokwi-TwoLEDs',
     required: true,
     hint: 'Show both LEDs and your changed code together. Take it while the simulation is running.',
@@ -97,34 +104,32 @@ export const PART_B_TASKS = [
   {
     id: 'blink' as const,
     project: 'single' as const,
-    label: 'Single-LED project: make the LED blink to represent your smart feature.',
+    label:
+      'Single-LED project: open it, press Start, and check that the LED blinks before you change anything.',
   },
   {
     id: 'delay' as const,
     project: 'single' as const,
-    label: 'Single-LED project: change the delay() numbers so the speed fits your feature.',
+    label:
+      'Single-LED project: change the delay() numbers so the blink speed fits your light, then take your speed screenshot.',
   },
   {
     id: 'pattern' as const,
     project: 'single' as const,
     label:
-      'Single-LED project: make the LED blink in a pattern (for example: on, off, on, on, off).',
+      'Single-LED project: make the LED repeat a pattern that suits your light, such as three quick flashes then a longer pause.',
   },
   {
     id: 'takeTurns' as const,
     project: 'two' as const,
     label:
-      '2-LED project: the LEDs already take turns every 500 ms. Change the timing so the two LEDs take turns in a way that fits your feature (one on while the other is off).',
+      '2-LED project: make your two lights work like a real pair. Your main light stays on longer than the second light, and there is a short moment where both are off between turns.',
   },
 ];
 
 export const PART_C_REQUIREMENTS = [
   { id: 'titleIntro' as const, label: 'A clear title and a short introduction.' },
   { id: 'screenshots' as const, label: 'Your floor plan screenshot and your Wokwi screenshot.' },
-  {
-    id: 'description' as const,
-    label: 'Two sentences describing what your feature does and who it helps.',
-  },
   { id: 'link' as const, label: 'One link with descriptive wording (not "click here").' },
   { id: 'contrast' as const, label: 'Readable text with strong contrast against the background.' },
 ];
@@ -260,7 +265,7 @@ void setup() {
     kind: 'written' as const,
     marks: 2,
     prompt:
-      'A visitor wants to find out how your smart feature helps the people in your home. Describe the steps they take on your page, in order.',
+      'A visitor opens your showcase page and wants to understand the home you designed. Describe the steps they take on your page, in order.',
   },
 ] as const;
 
@@ -298,7 +303,7 @@ export interface SmartHomeExamAnswers {
 export type SmartHomeAttempt = UnitExamAttempt<SmartHomeExamAnswers, never, SmartHomeTeacherGrades>;
 
 /** Practical marks plus the questions in each part. */
-export const SMART_HOME_PART_MAX = { A: 10, B: 23, C: 12 } as const;
+export const SMART_HOME_PART_MAX = { A: 10, B: 23, C: 10 } as const;
 
 export function emptySmartHomeAnswers(): SmartHomeExamAnswers {
   return {
@@ -422,6 +427,7 @@ export function smartHomeProgress(
   };
   const partB = {
     screenshot: Boolean(uploads.smartWokwi),
+    patternScreenshot: Boolean(uploads.smartWokwiPattern),
     turnsScreenshot: Boolean(uploads.smartWokwiTurns),
     sentence: answers.delayReason.trim().length > 0,
     tasks: PART_B_TASKS.every((t) => answers.partBDone[t.id]),
@@ -436,10 +442,11 @@ export function smartHomeProgress(
     `Part ${part} questions (${count} not answered)`;
   const missing: string[] = [];
   if (!partA.screenshot) missing.push('Part A floor plan screenshot');
-  if (!partA.sentence) missing.push('Part A sentence (feature and location)');
+  if (!partA.sentence) missing.push('Part A sentence (light and location)');
   if (partA.unanswered) missing.push(questionsLeft('A', partA.unanswered));
-  if (!partB.screenshot) missing.push('Part B single-LED screenshot');
-  if (!partB.turnsScreenshot) missing.push('Part B 2-LED screenshot');
+  if (!partB.screenshot) missing.push('Part B speed screenshot (task 2)');
+  if (!partB.patternScreenshot) missing.push('Part B pattern screenshot (task 3)');
+  if (!partB.turnsScreenshot) missing.push('Part B 2-LED screenshot (task 4)');
   if (!partB.sentence) missing.push('Part B sentence (delay choice)');
   if (partB.unanswered) missing.push(questionsLeft('B', partB.unanswered));
   if (!partC.screenshot) missing.push('Part C website screenshot');
@@ -448,7 +455,12 @@ export function smartHomeProgress(
     partA: { ...partA, done: partA.screenshot && partA.sentence && !partA.unanswered },
     partB: {
       ...partB,
-      done: partB.screenshot && partB.turnsScreenshot && partB.sentence && !partB.unanswered,
+      done:
+        partB.screenshot &&
+        partB.patternScreenshot &&
+        partB.turnsScreenshot &&
+        partB.sentence &&
+        !partB.unanswered,
     },
     partC: { ...partC, done: partC.screenshot && !partC.unanswered },
     missing,

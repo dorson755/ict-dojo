@@ -1,4 +1,5 @@
 import {
+  PART_C_REQUIREMENTS,
   SMART_HOME_CHOICE_QUESTIONS,
   SMART_HOME_EXAM_META,
   SMART_HOME_PART_MAX,
@@ -50,10 +51,24 @@ function upload(section: keyof SmartHomeAttempt['uploads']) {
 }
 
 describe('Smart Home Showcase exam definition', () => {
-  it('keeps the practical at A 6, B 16, C 8 = 30', () => {
+  it('keeps the practical at A 6, B 16, C 6 = 28', () => {
     const byPart = { A: 0, B: 0, C: 0 };
     for (const c of SMART_HOME_CRITERIA) if (!('question' in c)) byPart[c.part] += c.max;
-    expect(byPart).toEqual({ A: 6, B: 16, C: 8 });
+    expect(byPart).toEqual({ A: 6, B: 16, C: 6 });
+    expect(SMART_HOME_EXAM_META.practicalMarks).toBe(28);
+  });
+
+  it('does not ask the showcase page to describe the smart feature', () => {
+    expect(PART_C_REQUIREMENTS.map((r) => r.id)).toEqual([
+      'titleIntro',
+      'screenshots',
+      'link',
+      'contrast',
+    ]);
+    expect(SMART_HOME_CRITERIA.map((c) => c.id as string)).not.toContain('c3');
+    // Stale ticks from a draft saved before the requirement was removed are dropped.
+    const clean = sanitizeSmartHomeAnswers({ partCDone: { description: true, link: true } });
+    expect(clean.partCDone).toEqual({ link: true });
   });
 
   it('adds 15 question marks spread across the parts', () => {
@@ -61,8 +76,8 @@ describe('Smart Home Showcase exam definition', () => {
     for (const q of SMART_HOME_QUESTIONS) byPart[q.part] += q.marks;
     expect(byPart).toEqual({ A: 4, B: 7, C: 4 });
     expect(SMART_HOME_EXAM_META.questionMarks).toBe(15);
-    expect(SMART_HOME_EXAM_META.totalMarks).toBe(45);
-    expect(SMART_HOME_PART_MAX).toEqual({ A: 10, B: 23, C: 12 });
+    expect(SMART_HOME_EXAM_META.totalMarks).toBe(43);
+    expect(SMART_HOME_PART_MAX).toEqual({ A: 10, B: 23, C: 10 });
     // Written questions are teacher-marked criteria with matching marks and model answers.
     for (const q of SMART_HOME_QUESTIONS) {
       if (q.kind !== 'written') continue;
@@ -80,10 +95,11 @@ describe('Smart Home Showcase exam definition', () => {
     expect(new Set(Object.values(SMART_HOME_CHOICE_KEY)).size).toBeGreaterThanOrEqual(3);
   });
 
-  it('requires floor plan, both Wokwi projects, and website screenshots', () => {
+  it('requires a screenshot for each Part B task plus the floor plan and website', () => {
     expect(SMART_HOME_REQUIRED_EVIDENCE).toEqual([
       'smartFloorPlan',
       'smartWokwi',
+      'smartWokwiPattern',
       'smartWokwiTurns',
       'smartWebsite',
     ]);
@@ -97,17 +113,17 @@ describe('Smart Home Showcase exam definition', () => {
     expect(scoreSmartHomeChoices(undefined).score).toBe(0);
   });
 
-  it('totals 45 core marks and caps bonus at 2 (combined 47)', () => {
+  it('totals 43 core marks and caps bonus at 2 (combined 45)', () => {
     const full = Object.fromEntries(SMART_HOME_CRITERIA.map((c) => [c.id, c.max]));
     const grade = computeSmartHomeGrade({ ...full, bonus: 2 }, { choices: allCorrect });
     expect(grade).toMatchObject({
-      core: 45,
-      practical: 30,
+      core: 43,
+      practical: 28,
       questions: 15,
       bonus: 2,
-      total: 47,
-      coreMax: 45,
-      maxTotal: 47,
+      total: 45,
+      coreMax: 43,
+      maxTotal: 45,
     });
     expect(grade.parts).toEqual(SMART_HOME_PART_MAX);
     expect(grade.manualComplete).toBe(true);
@@ -158,12 +174,13 @@ describe('Smart Home Showcase exam definition', () => {
 
   it('reports missing required work for the review step', () => {
     const empty = smartHomeProgress(emptySmartHomeAnswers(), {});
-    expect(empty.missing).toHaveLength(9);
+    expect(empty.missing).toHaveLength(10);
     expect(empty.missing).toContain('Part B questions (6 not answered)');
 
     const uploads = {
       smartFloorPlan: upload('smartFloorPlan'),
       smartWokwi: upload('smartWokwi'),
+      smartWokwiPattern: upload('smartWokwiPattern'),
       smartWokwiTurns: upload('smartWokwiTurns'),
       smartWebsite: upload('smartWebsite'),
     };

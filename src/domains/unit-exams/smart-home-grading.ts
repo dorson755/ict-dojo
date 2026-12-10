@@ -19,7 +19,7 @@ export const SMART_HOME_CRITERIA = [
   {
     id: 'a2' as const,
     part: 'A',
-    label: 'Smart feature and location named in one sentence',
+    label: 'Smart light and location named in one sentence',
     max: 3,
   },
   { id: 'b1' as const, part: 'B', label: 'Blink works in the simulator', max: 3 },
@@ -28,12 +28,11 @@ export const SMART_HOME_CRITERIA = [
   {
     id: 'b4' as const,
     part: 'B',
-    label: 'Two LEDs take turns, with timing changed to fit the feature',
+    label: "Two lights alternate on the student's own timing, with a both-off gap",
     max: 5,
   },
   { id: 'c1' as const, part: 'C', label: 'Title and introduction', max: 2 },
   { id: 'c2' as const, part: 'C', label: 'Both screenshots included', max: 2 },
-  { id: 'c3' as const, part: 'C', label: 'Two-sentence feature description', max: 2 },
   { id: 'c4' as const, part: 'C', label: 'Descriptive link wording', max: 1 },
   { id: 'c5' as const, part: 'C', label: 'Readable text with strong contrast', max: 1 },
   {
@@ -82,7 +81,7 @@ export const SMART_HOME_MODEL_ANSWERS: Record<'qa3' | 'qb5' | 'qb6' | 'qc3', str
   qa3: 'Any three of: walls that form clear rooms, a main entry door, doors or hallways so every room can be reached, a label on each room, suitable furniture or appliances, a clear path through each room. 2 marks for three correct, 1 mark for one or two.',
   qb5: 'The semicolon is missing after pinMode(LED, OUTPUT). Fix: add ; at the end of that line. 1 mark for the problem, 1 mark for the fix.',
   qb6: 'The pin number in the code (15) does not match the circuit (pin 4), so the code switches the wrong pin. Change it to #define LED2 4.',
-  qc3: 'Steps in a sensible order that match a real page, for example: read the title and introduction, look at the floor plan and Wokwi screenshots with the description, then follow the descriptive link. 2 marks for clear ordered steps, 1 mark for steps that are vague or out of order.',
+  qc3: 'Steps in a sensible order that match a real page, for example: read the title and introduction, look at the floor plan screenshot, look at the Wokwi screenshot, then follow the descriptive link. 2 marks for clear ordered steps, 1 mark for steps that are vague or out of order.',
 };
 
 export function scoreSmartHomeChoices(answers: Pick<SmartHomeExamAnswers, 'choices'> | undefined) {
@@ -175,6 +174,8 @@ export function computeSmartHomeGrade(
   };
 }
 
+// Example task 4 answer: porch light (pin 2) on longer than the hallway light
+// (pin 4), with a short gap where both are off between turns.
 export const SMART_HOME_SAMPLE_SOLUTION = `#define LED 2
 #define LED2 4
 
@@ -183,14 +184,19 @@ void setup() {
   pinMode(LED2, OUTPUT);
 }
 
-// Example for a hallway light: LED (pin 2) stays on longer than LED2 (pin 4).
 void loop() {
   digitalWrite(LED, HIGH);
   digitalWrite(LED2, LOW);
   delay(1200);
+
   digitalWrite(LED, LOW);
+  delay(200);
+
   digitalWrite(LED2, HIGH);
-  delay(300);
+  delay(500);
+
+  digitalWrite(LED2, LOW);
+  delay(200);
 }`;
 
 /** Code in the 2-LED starter project, so teachers can see whether task 4 was changed. */

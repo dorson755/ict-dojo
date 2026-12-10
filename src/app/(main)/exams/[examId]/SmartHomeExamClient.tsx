@@ -497,8 +497,16 @@ export default function SmartHomeExamClient({
             </li>
             <li>Take a screenshot of your floor plan or room.</li>
             <li>
-              Choose one place for a smart feature (for example, a porch light or hallway light).
-              Write one sentence naming the feature and where it goes.
+              Choose one smart light for your home and one place for it in your plan. Write one
+              sentence naming the light and where it goes. You will program this light in Part B, so
+              pick something an LED can show, such as:
+              <ul className={styles.helpList}>
+                <li>a porch light that flashes when a visitor arrives at the front door</li>
+                <li>a doorbell light that gives two quick flashes</li>
+                <li>a garage light that flashes fast while the door is still open</li>
+                <li>a hallway night light that pulses slowly on and off</li>
+                <li>a laundry light that flashes three times when the wash is done</li>
+              </ul>
             </li>
           </ol>
 
@@ -506,7 +514,7 @@ export default function SmartHomeExamClient({
 
           <div className={styles.fieldBlock}>
             <label className={examStyles.label} htmlFor="feature-sentence">
-              Your sentence: name the smart feature and where it goes
+              Your sentence: name the smart light and where it goes
             </label>
             <textarea
               id="feature-sentence"
@@ -610,11 +618,14 @@ export default function SmartHomeExamClient({
           </div>
 
           <p className={styles.fieldHelp}>
-            Take one screenshot of each project showing the circuit and your code. Take them while
-            the simulation is running so the LEDs are visible.
+            You need three screenshots: one after you change the speed (task 2), one once your
+            pattern works (task 3), and one of the 2-LED project (task 4). Your pattern code
+            replaces your speed code, so take the speed screenshot before you build the pattern.
+            Take each one while the simulation is running so the LED is visible.
           </p>
           <div className={styles.evidenceStack}>
             {evidence('smartWokwi')}
+            {evidence('smartWokwiPattern')}
             {evidence('smartWokwiTurns')}
             {evidence('smartWokwiExtra')}
           </div>
@@ -722,35 +733,37 @@ export default function SmartHomeExamClient({
             <strong>Your screenshots for the page</strong>
             Save these to your device, then add them to your Straw.page.
             <div className={styles.buttonRow} style={{ marginTop: '0.75rem' }}>
-              {(['smartFloorPlan', 'smartWokwi', 'smartWokwiTurns'] as const).map((section) => {
-                const href = downloadLinkFor(section);
-                const label =
-                  section === 'smartFloorPlan'
-                    ? 'floor plan screenshot'
-                    : section === 'smartWokwi'
-                      ? 'single-LED screenshot'
-                      : '2-LED screenshot';
-                return href ? (
-                  <a
-                    key={section}
-                    className={examStyles.secondaryBtn}
-                    href={href}
-                    download={uploads[section]?.filename}
-                  >
-                    Save {label}
-                  </a>
-                ) : (
-                  <button
-                    key={section}
-                    type="button"
-                    className={styles.linkButton}
-                    onClick={() => goTo(section === 'smartFloorPlan' ? 1 : 2)}
-                  >
-                    The {label} is not saved yet. Go to Part{' '}
-                    {section === 'smartFloorPlan' ? 'A' : 'B'}.
-                  </button>
-                );
-              })}
+              {(['smartFloorPlan', 'smartWokwiPattern', 'smartWokwiTurns'] as const).map(
+                (section) => {
+                  const href = downloadLinkFor(section);
+                  const label =
+                    section === 'smartFloorPlan'
+                      ? 'floor plan screenshot'
+                      : section === 'smartWokwiPattern'
+                        ? 'pattern screenshot'
+                        : '2-LED screenshot';
+                  return href ? (
+                    <a
+                      key={section}
+                      className={examStyles.secondaryBtn}
+                      href={href}
+                      download={uploads[section]?.filename}
+                    >
+                      Save {label}
+                    </a>
+                  ) : (
+                    <button
+                      key={section}
+                      type="button"
+                      className={styles.linkButton}
+                      onClick={() => goTo(section === 'smartFloorPlan' ? 1 : 2)}
+                    >
+                      The {label} is not saved yet. Go to Part{' '}
+                      {section === 'smartFloorPlan' ? 'A' : 'B'}.
+                    </button>
+                  );
+                },
+              )}
             </div>
           </div>
 
@@ -831,7 +844,7 @@ export default function SmartHomeExamClient({
               onFix={() => goTo(1)}
             />
             <ReviewRow
-              title="Part A: Smart feature and location sentence"
+              title="Part A: Smart light and location sentence"
               ok={progress.partA.sentence}
               text={answers.featureSentence}
               onFix={() => goTo(1)}
@@ -857,12 +870,17 @@ export default function SmartHomeExamClient({
               onFix={() => goTo(2)}
             />
             <ReviewRow
-              title="Part B: Single-LED project screenshot"
+              title="Part B: Speed screenshot (task 2)"
               ok={progress.partB.screenshot}
               onFix={() => goTo(2)}
             />
             <ReviewRow
-              title="Part B: 2-LED project screenshot"
+              title="Part B: Pattern screenshot (task 3)"
+              ok={progress.partB.patternScreenshot}
+              onFix={() => goTo(2)}
+            />
+            <ReviewRow
+              title="Part B: 2-LED screenshot (task 4)"
               ok={progress.partB.turnsScreenshot}
               onFix={() => goTo(2)}
             />

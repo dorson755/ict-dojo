@@ -33,6 +33,7 @@ describe('unit exam auth & upload validation', () => {
     expect(isUploadSectionForExam('hs-smart-home-showcase', 'smartFloorPlan')).toBe(true);
     expect(isUploadSectionForExam('hs-smart-home-showcase', 'smartWebsite')).toBe(true);
     expect(isUploadSectionForExam('hs-smart-home-showcase', 'smartWokwiTurns')).toBe(true);
+    expect(isUploadSectionForExam('hs-smart-home-showcase', 'smartWokwiPattern')).toBe(true);
     expect(isUploadSectionForExam('ms-scratch-esp32-u1', 'smartWokwiTurns')).toBe(false);
     expect(isUploadSectionForExam('hs-smart-home-showcase', 'sectionC')).toBe(false);
     expect(isUploadSectionForExam('bgcse-keyboarding-u1', 'smartWokwi')).toBe(false);
