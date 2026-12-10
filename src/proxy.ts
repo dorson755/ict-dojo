@@ -21,6 +21,9 @@ const PUBLIC_PATHS = [
 // Called by the scheduler, which has no login cookie. The route checks its own bearer secret.
 const SCHEDULER_PATHS = ['/api/reports/weekly'];
 
+const SESSION_EXPIRED_MESSAGE =
+  'Your login has expired. Open this page in a new tab, sign in again, then retry.';
+
 // Create JWKS store outside of middleware function so it's cached across requests
 let jwks: ReturnType<typeof createRemoteJWKSet> | null = null;
 
@@ -41,7 +44,17 @@ export async function proxy(request: NextRequest) {
 
   const accessToken = request.cookies.get('accessToken')?.value;
 
+  // A redirect to /login makes the browser re-POST the Server Action there, which fails
+  // with an opaque 400 and leaves the calling UI stuck. Answer with a readable 401 instead.
+  const isServerAction = request.method === 'POST' && request.headers.has('next-action');
+  const expiredResponse = () =>
+    new NextResponse(SESSION_EXPIRED_MESSAGE, {
+      status: 401,
+      headers: { 'content-type': 'text/plain' },
+    });
+
   if (!accessToken) {
+    if (isServerAction) return expiredResponse();
     const loginUrl = new URL('/login', request.url);
     return NextResponse.redirect(loginUrl);
   }
@@ -76,7 +89,7 @@ export async function proxy(request: NextRequest) {
     console.error('JWT Verification failed:', error);
     const loginUrl = new URL('/login', request.url);
     // Clear invalid cookies
-    const response = NextResponse.redirect(loginUrl);
+    const response = isServerAction ? expiredResponse() : NextResponse.redirect(loginUrl);
     response.cookies.delete('accessToken');
     response.cookies.delete('idToken');
     response.cookies.delete('refreshToken');

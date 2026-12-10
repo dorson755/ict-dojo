@@ -14,6 +14,12 @@ function generateEasyPassword(): string {
   return `${word}${num}`;
 }
 
+function requestFailureMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message.trim() : '';
+  if (/expired|sign in/i.test(message)) return message;
+  return `The request did not reach the server${message ? ` (${message})` : ''}. Your login may have expired: sign in again, then retry.`;
+}
+
 export default function UsersManagerClient({
   initialUsers,
 }: {
@@ -47,13 +53,20 @@ export default function UsersManagerClient({
     setCreateNotice(null);
 
     const parsedGrade = role === 'student' && gradeLevel ? Number(gradeLevel) : undefined;
-    const res = await adminCreateUser({
-      name,
-      email,
-      password,
-      role,
-      gradeLevel: parsedGrade,
-    });
+    let res: Awaited<ReturnType<typeof adminCreateUser>>;
+    try {
+      res = await adminCreateUser({
+        name,
+        email,
+        password,
+        role,
+        gradeLevel: parsedGrade,
+      });
+    } catch (error) {
+      setCreating(false);
+      setCreateNotice({ type: 'err', text: requestFailureMessage(error) });
+      return;
+    }
 
     setCreating(false);
     if (!res.ok) {
@@ -75,11 +88,18 @@ export default function UsersManagerClient({
   async function handleResetPassword(user: ManagedUserSummary) {
     setResetting(true);
     setResetNotice(null);
-    const res = await adminResetUserPassword({
-      username: user.username,
-      password: resetPwd,
-      status: user.status,
-    });
+    let res: Awaited<ReturnType<typeof adminResetUserPassword>>;
+    try {
+      res = await adminResetUserPassword({
+        username: user.username,
+        password: resetPwd,
+        status: user.status,
+      });
+    } catch (error) {
+      setResetting(false);
+      setResetNotice({ type: 'err', text: requestFailureMessage(error) });
+      return;
+    }
     setResetting(false);
     if (!res.ok) {
       setResetNotice({ type: 'err', text: res.error });
