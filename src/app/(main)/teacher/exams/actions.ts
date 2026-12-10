@@ -8,6 +8,11 @@ import {
   scoreScratchExam,
   type ScratchTeacherGrades,
 } from '@/domains/unit-exams/scratch-exam';
+import { SMART_HOME_EXAM_ID, type SmartHomeAttempt } from '@/domains/unit-exams/smart-home-exam';
+import {
+  sanitizeSmartHomeGrades,
+  type SmartHomeTeacherGrades,
+} from '@/domains/unit-exams/smart-home-grading';
 import type { TeacherGrades, UnitExamAttempt, UnitExamId } from '@/domains/unit-exams/types';
 import type { ScratchAttempt } from '@/app/(main)/exams/actions';
 import { UnitExamRepository } from '@/lib/aws/repositories/unit-exam.repository';
@@ -149,6 +154,41 @@ export async function saveScratchTeacherGrades(
     revalidatePath('/teacher/exams');
     revalidatePath(`/teacher/exams/${studentId}`);
     revalidatePath(`/exams/${SCRATCH_EXAM_ID}`);
+    return { ok: true };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : 'Unable to save grades.',
+    };
+  }
+}
+
+export async function saveSmartHomeTeacherGrades(
+  studentId: string,
+  grades: Omit<SmartHomeTeacherGrades, 'gradedBy' | 'gradedAt'>,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const teacher = await requireTeacherOrAdmin();
+    const attempt = await UnitExamRepository.getAttempt<SmartHomeAttempt>(
+      studentId,
+      SMART_HOME_EXAM_ID,
+    );
+    if (!attempt) {
+      return { ok: false, error: 'Student attempt not found.' };
+    }
+
+    await UnitExamRepository.saveAttempt({
+      ...attempt,
+      teacherGrades: {
+        ...sanitizeSmartHomeGrades(grades ?? {}),
+        gradedBy: teacher.name || teacher.email || teacher.id,
+        gradedAt: new Date().toISOString(),
+      },
+    });
+
+    revalidatePath('/teacher/exams');
+    revalidatePath(`/teacher/exams/${studentId}`);
+    revalidatePath(`/exams/${SMART_HOME_EXAM_ID}`);
     return { ok: true };
   } catch (error) {
     return {

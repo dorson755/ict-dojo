@@ -2,14 +2,13 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getUserSession } from '@/lib/aws/auth-utils';
 import { UnitExamRepository } from '@/lib/aws/repositories/unit-exam.repository';
+import { KEYBOARDING_EXAM_ID, KEYBOARDING_EXAM_META } from '@/domains/unit-exams/keyboarding-exam';
+import { SCRATCH_EXAM_ID, SCRATCH_EXAM_META } from '@/domains/unit-exams/scratch-exam';
 import {
-  KEYBOARDING_EXAM_ID,
-  KEYBOARDING_EXAM_META,
-} from '@/domains/unit-exams/keyboarding-exam';
-import {
-  SCRATCH_EXAM_ID,
-  SCRATCH_EXAM_META,
-} from '@/domains/unit-exams/scratch-exam';
+  SMART_HOME_EXAM_ID,
+  SMART_HOME_EXAM_META,
+  type SmartHomeAttempt,
+} from '@/domains/unit-exams/smart-home-exam';
 import type { ScratchAttempt } from './actions';
 import styles from './exams.module.css';
 
@@ -23,16 +22,20 @@ export default async function ExamsPage() {
   const user = await getUserSession();
   if (!user) redirect('/login');
 
-  const [keyboardingAttempt, scratchAttempt] =
+  const [keyboardingAttempt, scratchAttempt, smartHomeAttempt] =
     user.role === 'student'
       ? await Promise.all([
           UnitExamRepository.getAttempt(user.id, KEYBOARDING_EXAM_ID).catch(() => null),
           UnitExamRepository.getAttempt<ScratchAttempt>(user.id, SCRATCH_EXAM_ID).catch(() => null),
+          UnitExamRepository.getAttempt<SmartHomeAttempt>(user.id, SMART_HOME_EXAM_ID).catch(
+            () => null,
+          ),
         ])
-      : [null, null];
+      : [null, null, null];
 
   const kbBadge = statusBadge(keyboardingAttempt?.status);
   const scBadge = statusBadge(scratchAttempt?.status);
+  const shBadge = statusBadge(smartHomeAttempt?.status);
 
   return (
     <main className={styles.page}>
@@ -113,6 +116,50 @@ export default async function ExamsPage() {
               : scratchAttempt
                 ? 'Resume Scratch & ESP32 Exam'
                 : 'Scratch & ESP32 Exam'}
+          </Link>
+        </section>
+        <section className={styles.examCard} aria-labelledby="smart-home-exam-title">
+          <div>
+            <span className={`${styles.pill} ${shBadge.className}`}>{shBadge.label}</span>
+            <h2
+              id="smart-home-exam-title"
+              className={styles.sectionTitle}
+              style={{ marginTop: '0.75rem' }}
+            >
+              {SMART_HOME_EXAM_META.title}
+            </h2>
+            <p className={styles.subtitle}>{SMART_HOME_EXAM_META.subtitle}</p>
+            <div className={styles.examMeta}>
+              <span>High School Computer Science</span>
+              <span>&bull;</span>
+              <span>{SMART_HOME_EXAM_META.timeLimitLabel}</span>
+              <span>&bull;</span>
+              <span>
+                Parts A-C ({SMART_HOME_EXAM_META.totalMarks} marks + up to{' '}
+                {SMART_HOME_EXAM_META.maxBonus} bonus)
+              </span>
+              <span>&bull;</span>
+              <span>Floorplanner, Wokwi &amp; Straw.page screenshots</span>
+            </div>
+            {smartHomeAttempt?.status !== 'in_progress' && (
+              <p className={styles.examMeta}>
+                <a
+                  href={SMART_HOME_EXAM_META.studyGuideUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Download the study guide (PDF)
+                </a>
+              </p>
+            )}
+          </div>
+
+          <Link href={`/exams/${SMART_HOME_EXAM_ID}`} className={styles.primaryBtn}>
+            {smartHomeAttempt?.status === 'submitted'
+              ? 'View Submission Receipt'
+              : smartHomeAttempt
+                ? 'Resume Smart Home Exam'
+                : 'Smart Home Exam'}
           </Link>
         </section>
       </div>

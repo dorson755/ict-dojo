@@ -5,6 +5,7 @@ import { verifyExamAccessPassword } from '../auth';
 import {
   MAX_SUBMISSION_BYTES,
   canUploadForAttempt,
+  isUploadSectionForExam,
   validateSubmissionFile,
 } from '../storage';
 import { emptyExamAnswers } from '@/domains/unit-exams/keyboarding-exam';
@@ -21,15 +22,46 @@ describe('unit exam auth & upload validation', () => {
     expect(verifyExamAccessPassword('')).toBe(false);
   });
 
+  it('uses "water" as the default Smart Home Showcase password', () => {
+    expect(verifyExamAccessPassword('water', 'hs-smart-home-showcase')).toBe(true);
+    expect(verifyExamAccessPassword(' water ', 'hs-smart-home-showcase')).toBe(true);
+    expect(verifyExamAccessPassword('electric', 'hs-smart-home-showcase')).toBe(false);
+    expect(verifyExamAccessPassword('water', 'ms-scratch-esp32-u1')).toBe(false);
+  });
+
+  it('keeps upload sections scoped to their exam', () => {
+    expect(isUploadSectionForExam('hs-smart-home-showcase', 'smartFloorPlan')).toBe(true);
+    expect(isUploadSectionForExam('hs-smart-home-showcase', 'smartWebsite')).toBe(true);
+    expect(isUploadSectionForExam('hs-smart-home-showcase', 'sectionC')).toBe(false);
+    expect(isUploadSectionForExam('bgcse-keyboarding-u1', 'smartWokwi')).toBe(false);
+    expect(isUploadSectionForExam('ms-scratch-esp32-u1', 'partDWokwi')).toBe(true);
+    expect(isUploadSectionForExam('hs-smart-home-showcase', 'toString')).toBe(false);
+  });
+
+  it('accepts screenshots and PDFs for Smart Home evidence but not Word files', () => {
+    expect(validateSubmissionFile('smartFloorPlan', 'plan.png', 4000, 'image/png').ext).toBe(
+      '.png',
+    );
+    expect(validateSubmissionFile('smartWokwi', 'wokwi.jpg', 4000, 'image/jpeg').ext).toBe('.jpg');
+    expect(validateSubmissionFile('smartWebsite', 'page.pdf', 4000, 'application/pdf').ext).toBe(
+      '.pdf',
+    );
+    expect(() => validateSubmissionFile('smartServo', 'servo.docx', 4000)).toThrow(/screenshot/);
+  });
+
   it('validates screenshot uploads for Scratch & Wokwi sections', () => {
     expect(validateSubmissionFile('partCCode', 'code.png', 40000, 'image/png').ext).toBe('.png');
     expect(validateSubmissionFile('partCGame', 'game.jpg', 40000, 'image/jpeg').ext).toBe('.jpg');
-    expect(validateSubmissionFile('partDWokwi', 'wokwi.pdf', 40000, 'application/pdf').ext).toBe('.pdf');
+    expect(validateSubmissionFile('partDWokwi', 'wokwi.pdf', 40000, 'application/pdf').ext).toBe(
+      '.pdf',
+    );
   });
 
   it('accepts .docx and .pdf for Section C and rejects images', () => {
     expect(validateSubmissionFile('sectionC', 'My Letter.docx', 12000).ext).toBe('.docx');
-    expect(validateSubmissionFile('sectionC', 'letter.pdf', 5000, 'application/pdf').ext).toBe('.pdf');
+    expect(validateSubmissionFile('sectionC', 'letter.pdf', 5000, 'application/pdf').ext).toBe(
+      '.pdf',
+    );
     expect(() => validateSubmissionFile('sectionC', 'photo.png', 5000, 'image/png')).toThrow();
   });
 

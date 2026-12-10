@@ -1,6 +1,16 @@
-export type UnitExamId = 'bgcse-keyboarding-u1' | 'ms-scratch-esp32-u1';
+export type UnitExamId = 'bgcse-keyboarding-u1' | 'ms-scratch-esp32-u1' | 'hs-smart-home-showcase';
 
-export type UploadSection = 'sectionC' | 'sectionD' | 'partCCode' | 'partCGame' | 'partDWokwi';
+export type UploadSection =
+  | 'sectionC'
+  | 'sectionD'
+  | 'partCCode'
+  | 'partCGame'
+  | 'partDWokwi'
+  | 'smartFloorPlan'
+  | 'smartWokwi'
+  | 'smartWokwiExtra'
+  | 'smartServo'
+  | 'smartWebsite';
 
 export interface UploadedExamFile {
   section: UploadSection;

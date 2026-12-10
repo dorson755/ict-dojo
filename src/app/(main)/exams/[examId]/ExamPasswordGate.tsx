@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import type { UnitExamId } from '@/domains/unit-exams/types';
-import { unlockKeyboardingExam, unlockScratchExam } from '../actions';
+import { unlockKeyboardingExam, unlockScratchExam, unlockSmartHomeExam } from '../actions';
 import styles from '../exams.module.css';
 
 export default function ExamPasswordGate({
@@ -13,12 +13,14 @@ export default function ExamPasswordGate({
   subtitle,
   buttonLabel = 'Start Exam',
   helperText = 'Your exam timer starts as soon as you unlock the exam.',
+  children,
 }: {
   examId?: UnitExamId;
   title: string;
   subtitle: string;
   buttonLabel?: string;
   helperText?: string;
+  children?: React.ReactNode;
 }) {
   const router = useRouter();
   const [password, setPassword] = useState('');
@@ -35,9 +37,11 @@ export default function ExamPasswordGate({
     setError('');
     try {
       const result =
-        examId === 'ms-scratch-esp32-u1'
-          ? await unlockScratchExam(password)
-          : await unlockKeyboardingExam(password);
+        examId === 'hs-smart-home-showcase'
+          ? await unlockSmartHomeExam(password)
+          : examId === 'ms-scratch-esp32-u1'
+            ? await unlockScratchExam(password)
+            : await unlockKeyboardingExam(password);
       if (!result.ok) {
         setError(result.error);
         setBusy(false);
@@ -94,6 +98,8 @@ export default function ExamPasswordGate({
           </button>
         </form>
       </section>
+
+      {children}
     </main>
   );
 }

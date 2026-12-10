@@ -1,0 +1,411 @@
+/* Smart Home Showcase exam: guided steps and screenshot evidence */
+
+.capture {
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.capture[data-state='saved'] {
+  border-style: solid;
+  border-color: var(--success-ink);
+  background: var(--surface);
+}
+
+.captureHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.captureLabel {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  color: var(--ink);
+}
+
+.captureHint {
+  margin-top: var(--space-1);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.captureStatus {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--warning-light);
+  color: var(--warning-ink);
+  white-space: nowrap;
+}
+
+.captureStatusDone {
+  background: var(--success-light);
+  color: var(--success-ink);
+}
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.buttonRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.pasteZone {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  cursor: text;
+}
+
+.pasteZone:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+  color: var(--ink);
+}
+
+.pasteZone kbd,
+.helpList kbd {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0 0.35em;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.previewBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.previewQuestion {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.previewImage {
+  max-width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fff;
+  align-self: flex-start;
+}
+
+.savedRow {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.thumb {
+  width: 180px;
+  max-height: 130px;
+  object-fit: cover;
+  object-position: top left;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.thumbPlaceholder {
+  width: 180px;
+  height: 110px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-weight: 700;
+}
+
+.savedMeta {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.fileName {
+  font-family: var(--font-mono);
+  color: var(--ink);
+  word-break: break-all;
+}
+
+/* Step navigation */
+
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+  list-style: none;
+  padding: 0;
+}
+
+.stepButton {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: var(--space-3);
+  cursor: pointer;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+
+.stepButton:hover {
+  background: var(--surface-2);
+}
+
+.stepButton[aria-current='step'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-light);
+  color: var(--ink);
+}
+
+.stepNumber {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.stepDone {
+  color: var(--success-ink);
+  font-weight: 700;
+}
+
+.stepFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.timer {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.timerLow {
+  color: var(--danger-ink);
+}
+
+/* Instruction blocks */
+
+.taskList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.taskItem {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  line-height: 1.5;
+}
+
+.taskItem input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+
+.taskItemChecked {
+  background: var(--success-light);
+  border-color: transparent;
+}
+
+.stepIntro {
+  color: var(--ink-2);
+  line-height: 1.6;
+  margin-bottom: var(--space-5);
+}
+
+.numberedSteps {
+  margin: 0 0 var(--space-6);
+  padding-left: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.infoCard {
+  border-left: 4px solid var(--accent);
+  background: var(--accent-tint);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-6);
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.infoCard strong {
+  display: block;
+  margin-bottom: var(--space-1);
+}
+
+.linkGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.linkCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.linkCard:hover {
+  border-color: var(--accent);
+}
+
+.linkCard span {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.helpList {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+.fieldBlock {
+  margin-bottom: var(--space-6);
+}
+
+.fieldHelp {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  margin-bottom: var(--space-2);
+}
+
+.codeArea {
+  min-height: 200px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.evidenceStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.reviewGrid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.reviewItem {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.reviewText {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  margin-top: var(--space-1);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.reviewOk {
+  color: var(--success-ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.reviewMissing {
+  color: var(--warning-ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.linkButton {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 760px) {
+  .stepper {
+    grid-template-columns: repeat(5, minmax(64px, 1fr));
+    overflow-x: auto;
+  }
+
+  .stepLabel {
+    display: none;
+  }
+}

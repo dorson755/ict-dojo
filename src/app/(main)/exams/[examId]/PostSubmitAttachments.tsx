@@ -32,6 +32,7 @@ const SLOTS_BY_EXAM: Record<UnitExamId, SlotConfig[]> = {
     },
   ],
   'ms-scratch-esp32-u1': [],
+  'hs-smart-home-showcase': [],
 };
 
 export default function PostSubmitAttachments({

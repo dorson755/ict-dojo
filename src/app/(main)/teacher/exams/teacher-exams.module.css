@@ -256,3 +256,35 @@
     grid-template-columns: 1fr;
   }
 }
+
+.evidenceFigure {
+  margin: 0 0 var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.evidenceImage {
+  display: block;
+  max-width: 100%;
+  max-height: 560px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.evidenceLinks {
+  display: flex;
+  gap: var(--space-4);
+  font-weight: 600;
+}
+
+.codeBlock {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  overflow-x: auto;
+  white-space: pre;
+}

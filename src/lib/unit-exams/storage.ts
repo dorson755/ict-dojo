@@ -23,13 +23,39 @@ const ALLOWED_EXTENSION_MIME: Record<string, string[]> = {
   '.webp': ['image/webp'],
 };
 
+const SCREENSHOT_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.pdf'];
+
 const SECTION_ALLOWED_EXTENSIONS: Record<UploadSection, Set<string>> = {
   sectionC: new Set(['.docx', '.doc', '.pdf']),
   sectionD: new Set(['.docx', '.doc', '.pdf', '.png', '.jpg', '.jpeg', '.webp']),
   partCCode: new Set(['.png', '.jpg', '.jpeg', '.webp', '.pdf', '.docx', '.doc']),
   partCGame: new Set(['.png', '.jpg', '.jpeg', '.webp', '.pdf', '.docx', '.doc']),
   partDWokwi: new Set(['.png', '.jpg', '.jpeg', '.webp', '.pdf', '.docx', '.doc']),
+  smartFloorPlan: new Set(SCREENSHOT_EXTENSIONS),
+  smartWokwi: new Set(SCREENSHOT_EXTENSIONS),
+  smartWokwiExtra: new Set(SCREENSHOT_EXTENSIONS),
+  smartServo: new Set(SCREENSHOT_EXTENSIONS),
+  smartWebsite: new Set(SCREENSHOT_EXTENSIONS),
 };
+
+const EXAM_UPLOAD_SECTIONS: Record<UnitExamId, ReadonlySet<UploadSection>> = {
+  'bgcse-keyboarding-u1': new Set(['sectionC', 'sectionD']),
+  'ms-scratch-esp32-u1': new Set(['partCCode', 'partCGame', 'partDWokwi']),
+  'hs-smart-home-showcase': new Set([
+    'smartFloorPlan',
+    'smartWokwi',
+    'smartWokwiExtra',
+    'smartServo',
+    'smartWebsite',
+  ]),
+};
+
+export function isUploadSectionForExam(
+  examId: UnitExamId,
+  section: unknown,
+): section is UploadSection {
+  return typeof section === 'string' && EXAM_UPLOAD_SECTIONS[examId].has(section as UploadSection);
+}
 
 const s3 = new S3Client({
   region: process.env.APP_REGION || process.env.AWS_REGION || 'us-east-2',
@@ -73,7 +99,11 @@ export function validateSubmissionFile(
 
   if (!SECTION_ALLOWED_EXTENSIONS[section].has(ext)) {
     const expected =
-      section === 'sectionC' ? '.docx, .doc, or .pdf' : '.docx, .doc, .pdf, or image (.png/.jpg)';
+      section === 'sectionC'
+        ? '.docx, .doc, or .pdf'
+        : section.startsWith('smart')
+          ? 'screenshot (.png, .jpg, .webp) or .pdf'
+          : '.docx, .doc, .pdf, or image (.png/.jpg)';
     throw new Error(`Please upload a valid ${expected} file.`);
   }
   if (!Number.isInteger(size) || size < 1 || size > MAX_SUBMISSION_BYTES) {
@@ -205,10 +235,29 @@ export async function getSubmissionObject(
   return { bytes, contentType: res.ContentType || 'application/octet-stream' };
 }
 
+/** Signed URL that opens inline (for image previews) instead of downloading. */
+export async function createSubmissionViewUrl(
+  key: string,
+  versionId?: string,
+  expiresIn = 3600,
+): Promise<string> {
+  return getSignedUrl(
+    s3,
+    new GetObjectCommand({
+      Bucket: getBucket(),
+      Key: key,
+      ...(versionId ? { VersionId: versionId } : {}),
+      ResponseContentDisposition: 'inline',
+    }),
+    { expiresIn },
+  );
+}
+
 export async function createSubmissionDownloadUrl(
   key: string,
   downloadFilename: string,
   versionId?: string,
+  expiresIn = 300,
 ): Promise<string> {
   const safeDownload = sanitizeFilename(downloadFilename);
   return getSignedUrl(
@@ -219,6 +268,6 @@ export async function createSubmissionDownloadUrl(
       ...(versionId ? { VersionId: versionId } : {}),
       ResponseContentDisposition: `attachment; filename="${safeDownload}"`,
     }),
-    { expiresIn: 300 },
+    { expiresIn },
   );
 }

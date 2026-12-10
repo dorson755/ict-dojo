@@ -15,6 +15,13 @@ import {
   type ScratchExamAnswers,
   type ScratchTeacherGrades,
 } from '@/domains/unit-exams/scratch-exam';
+import {
+  SMART_HOME_EXAM_ID,
+  emptySmartHomeAnswers,
+  sanitizeSmartHomeAnswers,
+  type SmartHomeAttempt,
+  type SmartHomeExamAnswers,
+} from '@/domains/unit-exams/smart-home-exam';
 import { scoreKeyboardingExam } from '@/domains/unit-exams/grading';
 import type {
   ExamAnswers,
@@ -32,19 +39,23 @@ import {
   canUploadForAttempt,
   createSubmissionUploadPost,
   examSubmissionsEnabled,
+  isUploadSectionForExam,
   validateSubmissionFile,
   verifyUploadedSubmission,
 } from '@/lib/unit-exams/storage';
 
-export type ActionResult<T = void> =
-  | { ok: true; data: T }
-  | { ok: false; error: string };
+export type ActionResult<T = void> = { ok: true; data: T } | { ok: false; error: string };
 
-export async function unlockKeyboardingExam(password: string): Promise<ActionResult<UnitExamAttempt>> {
+export async function unlockKeyboardingExam(
+  password: string,
+): Promise<ActionResult<UnitExamAttempt>> {
   try {
     const user = await requireAuthenticatedUser();
     if (!verifyExamAccessPassword(password || '')) {
-      return { ok: false, error: 'Incorrect exam password. Ask your teacher for the class password.' };
+      return {
+        ok: false,
+        error: 'Incorrect exam password. Ask your teacher for the class password.',
+      };
     }
 
     const existing = await UnitExamRepository.getAttempt(user.id, KEYBOARDING_EXAM_ID);
@@ -123,7 +134,9 @@ export async function saveTypingBenchmark(
   }
 }
 
-export async function saveExamDraft(answers: ExamAnswers): Promise<ActionResult<{ savedAt: string }>> {
+export async function saveExamDraft(
+  answers: ExamAnswers,
+): Promise<ActionResult<{ savedAt: string }>> {
   try {
     const user = await requireAuthenticatedUser();
     const attempt = await UnitExamRepository.getAttempt(user.id, KEYBOARDING_EXAM_ID);
@@ -163,6 +176,9 @@ export async function beginExamFileUpload(input: {
     }
 
     const examId = input.examId ?? KEYBOARDING_EXAM_ID;
+    if (!isUploadSectionForExam(examId, input.section)) {
+      return { ok: false, error: 'Invalid exam section.' };
+    }
     const attempt = await UnitExamRepository.getAttempt<UnitExamAttempt<unknown, unknown, unknown>>(
       user.id,
       examId,
@@ -211,6 +227,9 @@ export async function confirmExamFileUpload(input: {
   try {
     const user = await requireAuthenticatedUser();
     const examId = input.examId ?? KEYBOARDING_EXAM_ID;
+    if (!isUploadSectionForExam(examId, input.section)) {
+      return { ok: false, error: 'Invalid exam section.' };
+    }
     const attempt = await UnitExamRepository.getAttempt<UnitExamAttempt<unknown, unknown, unknown>>(
       user.id,
       examId,
@@ -323,7 +342,10 @@ export async function unlockScratchExam(password: string): Promise<ActionResult<
   try {
     const user = await requireAuthenticatedUser();
     if (!verifyExamAccessPassword(password || '', SCRATCH_EXAM_ID)) {
-      return { ok: false, error: 'Incorrect exam password. Ask your teacher for the class password.' };
+      return {
+        ok: false,
+        error: 'Incorrect exam password. Ask your teacher for the class password.',
+      };
     }
 
     const existing = await UnitExamRepository.getAttempt<ScratchAttempt>(user.id, SCRATCH_EXAM_ID);
@@ -420,6 +442,128 @@ export async function submitScratchExam(
     await UnitExamRepository.saveAttempt(submitted);
     revalidatePath('/exams');
     revalidatePath(`/exams/${SCRATCH_EXAM_ID}`);
+    revalidatePath('/teacher/exams');
+    return { ok: true, data: submitted };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : 'Could not submit exam. Please try again.',
+    };
+  }
+}
+
+export async function unlockSmartHomeExam(
+  password: string,
+): Promise<ActionResult<SmartHomeAttempt>> {
+  try {
+    const user = await requireAuthenticatedUser();
+    if (!verifyExamAccessPassword(password || '', SMART_HOME_EXAM_ID)) {
+      return {
+        ok: false,
+        error: 'Incorrect exam password. Ask your teacher for the class password.',
+      };
+    }
+
+    const existing = await UnitExamRepository.getAttempt<SmartHomeAttempt>(
+      user.id,
+      SMART_HOME_EXAM_ID,
+    );
+    if (existing) {
+      return { ok: true, data: existing };
+    }
+
+    const profile = await UserRepository.getProfile(user.id).catch(() => null);
+    const now = new Date().toISOString();
+    const attempt: SmartHomeAttempt = {
+      examId: SMART_HOME_EXAM_ID,
+      studentId: user.id,
+      studentName: profile?.display_name || user.name || user.email || 'Student',
+      studentEmail: user.email,
+      status: 'in_progress',
+      startedAt: now,
+      lastSavedAt: now,
+      answers: emptySmartHomeAnswers(),
+      uploads: {},
+    };
+
+    await UnitExamRepository.saveAttempt(attempt);
+    revalidatePath('/exams');
+    revalidatePath(`/exams/${SMART_HOME_EXAM_ID}`);
+    return { ok: true, data: attempt };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : 'Unable to unlock the exam right now.',
+    };
+  }
+}
+
+export async function saveSmartHomeDraft(
+  answers: SmartHomeExamAnswers,
+): Promise<ActionResult<{ savedAt: string }>> {
+  try {
+    const user = await requireAuthenticatedUser();
+    const attempt = await UnitExamRepository.getAttempt<SmartHomeAttempt>(
+      user.id,
+      SMART_HOME_EXAM_ID,
+    );
+    if (!attempt) {
+      return { ok: false, error: 'Exam session not found.' };
+    }
+    if (attempt.status === 'submitted') {
+      return { ok: false, error: 'This exam has already been submitted.' };
+    }
+
+    const savedAt = new Date().toISOString();
+    await UnitExamRepository.saveAttempt({
+      ...attempt,
+      answers: sanitizeSmartHomeAnswers(answers),
+      lastSavedAt: savedAt,
+    });
+    return { ok: true, data: { savedAt } };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : 'Could not save draft.',
+    };
+  }
+}
+
+export async function submitSmartHomeExam(
+  answers: SmartHomeExamAnswers,
+): Promise<ActionResult<SmartHomeAttempt>> {
+  try {
+    const user = await requireAuthenticatedUser();
+    const attempt = await UnitExamRepository.getAttempt<SmartHomeAttempt>(
+      user.id,
+      SMART_HOME_EXAM_ID,
+    );
+    if (!attempt) {
+      return { ok: false, error: 'Exam session not found.' };
+    }
+    if (attempt.status === 'submitted') {
+      return { ok: true, data: attempt };
+    }
+
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    const startedMs = Date.parse(attempt.startedAt);
+    const elapsedSeconds = Number.isFinite(startedMs)
+      ? Math.max(0, Math.round((nowMs - startedMs) / 1000))
+      : undefined;
+
+    const submitted: SmartHomeAttempt = {
+      ...attempt,
+      status: 'submitted',
+      lastSavedAt: nowIso,
+      submittedAt: nowIso,
+      elapsedSeconds,
+      answers: sanitizeSmartHomeAnswers(answers),
+    };
+
+    await UnitExamRepository.saveAttempt(submitted);
+    revalidatePath('/exams');
+    revalidatePath(`/exams/${SMART_HOME_EXAM_ID}`);
     revalidatePath('/teacher/exams');
     return { ok: true, data: submitted };
   } catch (error) {

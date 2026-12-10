@@ -2,15 +2,19 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getUserSession } from '@/lib/aws/auth-utils';
 import { UnitExamRepository } from '@/lib/aws/repositories/unit-exam.repository';
+import { KEYBOARDING_EXAM_ID, KEYBOARDING_EXAM_META } from '@/domains/unit-exams/keyboarding-exam';
+import { SCRATCH_EXAM_ID, SCRATCH_EXAM_META } from '@/domains/unit-exams/scratch-exam';
 import {
-  KEYBOARDING_EXAM_ID,
-  KEYBOARDING_EXAM_META,
-} from '@/domains/unit-exams/keyboarding-exam';
-import {
-  SCRATCH_EXAM_ID,
-  SCRATCH_EXAM_META,
-} from '@/domains/unit-exams/scratch-exam';
-import { createSubmissionDownloadUrl } from '@/lib/unit-exams/storage';
+  SMART_HOME_EVIDENCE_SECTIONS,
+  SMART_HOME_EXAM_ID,
+  SMART_HOME_EXAM_META,
+  type SmartHomeAttempt,
+} from '@/domains/unit-exams/smart-home-exam';
+import { SMART_HOME_SAMPLE_SOLUTION } from '@/domains/unit-exams/smart-home-grading';
+import { createSubmissionDownloadUrl, createSubmissionViewUrl } from '@/lib/unit-exams/storage';
+import SmartHomeGradingFormClient, {
+  type TeacherEvidenceLinks,
+} from './SmartHomeGradingFormClient';
 import type { ScratchAttempt } from '@/app/(main)/exams/actions';
 import GradingFormClient from './GradingFormClient';
 import ScratchGradingFormClient from './ScratchGradingFormClient';
@@ -36,7 +40,62 @@ export default async function TeacherStudentExamPage({
 
   const [{ studentId }, resolvedSearch] = await Promise.all([params, searchParams]);
   const examId =
-    resolvedSearch.exam === SCRATCH_EXAM_ID ? SCRATCH_EXAM_ID : KEYBOARDING_EXAM_ID;
+    resolvedSearch.exam === SCRATCH_EXAM_ID
+      ? SCRATCH_EXAM_ID
+      : resolvedSearch.exam === SMART_HOME_EXAM_ID
+        ? SMART_HOME_EXAM_ID
+        : KEYBOARDING_EXAM_ID;
+
+  if (examId === SMART_HOME_EXAM_ID) {
+    const attempt = await UnitExamRepository.getAttempt<SmartHomeAttempt>(
+      studentId,
+      SMART_HOME_EXAM_ID,
+    );
+    if (!attempt) notFound();
+
+    const links: TeacherEvidenceLinks = {};
+    await Promise.all(
+      SMART_HOME_EVIDENCE_SECTIONS.map(async (section) => {
+        const file = attempt.uploads[section];
+        if (!file) return;
+        const [viewUrl, downloadUrl] = await Promise.all([
+          createSubmissionViewUrl(file.key, file.versionId).catch(() => undefined),
+          createSubmissionDownloadUrl(
+            file.key,
+            `${attempt.studentName}-${file.filename}`,
+            file.versionId,
+            3600,
+          ).catch(() => undefined),
+        ]);
+        links[section] = { viewUrl, downloadUrl };
+      }),
+    );
+
+    return (
+      <main className={styles.page}>
+        <header className={styles.header}>
+          <div>
+            <p className={styles.kicker}>Exam Grading &bull; {SMART_HOME_EXAM_META.title}</p>
+            <h1 className={styles.title}>{attempt.studentName}</h1>
+            <p className={styles.subtitle}>
+              Status: <strong>{attempt.status}</strong> &bull; Started:{' '}
+              {new Date(attempt.startedAt).toLocaleString()} &bull; Time taken:{' '}
+              {formatElapsed(attempt.elapsedSeconds)}
+            </p>
+          </div>
+          <Link className="btn btn-secondary" href={`/teacher/exams?exam=${SMART_HOME_EXAM_ID}`}>
+            &larr; All Smart Home Submissions
+          </Link>
+        </header>
+
+        <SmartHomeGradingFormClient
+          attempt={attempt}
+          links={links}
+          sampleSolution={SMART_HOME_SAMPLE_SOLUTION}
+        />
+      </main>
+    );
+  }
 
   if (examId === SCRATCH_EXAM_ID) {
     const attempt = await UnitExamRepository.getAttempt<ScratchAttempt>(studentId, SCRATCH_EXAM_ID);

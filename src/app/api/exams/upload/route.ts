@@ -3,12 +3,14 @@ import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { KEYBOARDING_EXAM_ID } from '@/domains/unit-exams/keyboarding-exam';
 import { SCRATCH_EXAM_ID } from '@/domains/unit-exams/scratch-exam';
+import { SMART_HOME_EXAM_ID } from '@/domains/unit-exams/smart-home-exam';
 import type { UnitExamAttempt, UnitExamId, UploadSection } from '@/domains/unit-exams/types';
 import { getUserSession } from '@/lib/aws/auth-utils';
 import { UnitExamRepository } from '@/lib/aws/repositories/unit-exam.repository';
 import {
   canUploadForAttempt,
   examSubmissionsEnabled,
+  isUploadSectionForExam,
   putSubmissionObject,
   validateSubmissionFile,
 } from '@/lib/unit-exams/storage';
@@ -31,16 +33,15 @@ export async function POST(request: Request) {
     const formData = await request.formData();
     const rawExamId = formData.get('examId');
     const examId: UnitExamId =
-      rawExamId === SCRATCH_EXAM_ID ? SCRATCH_EXAM_ID : KEYBOARDING_EXAM_ID;
+      rawExamId === SCRATCH_EXAM_ID
+        ? SCRATCH_EXAM_ID
+        : rawExamId === SMART_HOME_EXAM_ID
+          ? SMART_HOME_EXAM_ID
+          : KEYBOARDING_EXAM_ID;
     const section = formData.get('section');
     const file = formData.get('file');
 
-    const validSections: Record<UnitExamId, Set<string>> = {
-      'bgcse-keyboarding-u1': new Set(['sectionC', 'sectionD']),
-      'ms-scratch-esp32-u1': new Set(['partCCode', 'partCGame', 'partDWokwi']),
-    };
-
-    if (typeof section !== 'string' || !validSections[examId].has(section)) {
+    if (!isUploadSectionForExam(examId, section)) {
       return NextResponse.json({ error: 'Invalid exam section.' }, { status: 400 });
     }
     if (!(file instanceof File)) {

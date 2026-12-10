@@ -9,9 +9,24 @@ import {
 } from '@/domains/unit-exams/scratch-exam';
 import { computeTotalGrade, scoreKeyboardingExam } from '@/domains/unit-exams/grading';
 import type { ScratchAttempt } from '@/app/(main)/exams/actions';
+import {
+  SMART_HOME_EVIDENCE,
+  SMART_HOME_EVIDENCE_SECTIONS,
+  SMART_HOME_EXAM_ID,
+  normalizeSmartHomeAnswers,
+  type SmartHomeAttempt,
+} from '@/domains/unit-exams/smart-home-exam';
+import {
+  SMART_HOME_CRITERIA,
+  computeSmartHomeGrade,
+} from '@/domains/unit-exams/smart-home-grading';
 
 function csvCell(value: unknown): string {
-  const str = String(value ?? '');
+  let str = String(value ?? '');
+  // Stop spreadsheet apps from running student-typed text as a formula.
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
@@ -25,7 +40,78 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url);
-  const examId = searchParams.get('exam') === SCRATCH_EXAM_ID ? SCRATCH_EXAM_ID : KEYBOARDING_EXAM_ID;
+  const examParam = searchParams.get('exam');
+  const examId =
+    examParam === SCRATCH_EXAM_ID
+      ? SCRATCH_EXAM_ID
+      : examParam === SMART_HOME_EXAM_ID
+        ? SMART_HOME_EXAM_ID
+        : KEYBOARDING_EXAM_ID;
+
+  if (examId === SMART_HOME_EXAM_ID) {
+    const attempts =
+      await UnitExamRepository.listExamAttempts<SmartHomeAttempt>(SMART_HOME_EXAM_ID);
+    const headers = [
+      'Student Name',
+      'Email',
+      'Status',
+      'Started At',
+      'Submitted At',
+      'Elapsed Seconds',
+      ...SMART_HOME_CRITERIA.map((c) => `${c.id.toUpperCase()} ${c.label} (/${c.max})`),
+      'Part A (/6)',
+      'Part B (/16)',
+      'Part C (/8)',
+      'Core Total (/30)',
+      'Bonus (/2)',
+      'Total incl. Bonus (/32)',
+      'Feature Sentence',
+      'Delay Reason',
+      'Bonus Note',
+      'Published Link',
+      ...SMART_HOME_EVIDENCE_SECTIONS.map((s) => SMART_HOME_EVIDENCE[s].label),
+      'Feedback',
+      'Graded By',
+    ];
+
+    const rows = attempts.map((a) => {
+      const answers = normalizeSmartHomeAnswers(a.answers);
+      const grade = computeSmartHomeGrade(a.teacherGrades);
+      const graded = Boolean(a.teacherGrades?.gradedAt);
+      return [
+        a.studentName,
+        a.studentEmail ?? '',
+        a.status,
+        a.startedAt,
+        a.submittedAt ?? '',
+        a.elapsedSeconds ?? '',
+        ...SMART_HOME_CRITERIA.map((c) => a.teacherGrades?.[c.id] ?? ''),
+        graded ? grade.parts.A : '',
+        graded ? grade.parts.B : '',
+        graded ? grade.parts.C : '',
+        graded ? grade.core : '',
+        a.teacherGrades?.bonus ?? '',
+        graded ? grade.total : '',
+        answers.featureSentence,
+        answers.delayReason,
+        answers.bonusNote,
+        answers.publishedLink,
+        ...SMART_HOME_EVIDENCE_SECTIONS.map((s) => a.uploads[s]?.filename ?? ''),
+        a.teacherGrades?.feedback ?? '',
+        a.teacherGrades?.gradedBy ?? '',
+      ]
+        .map(csvCell)
+        .join(',');
+    });
+
+    const csv = [headers.map(csvCell).join(','), ...rows].join('\r\n');
+    return new NextResponse(csv, {
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="smart-home-showcase-exam-grades.csv"`,
+      },
+    });
+  }
 
   if (examId === SCRATCH_EXAM_ID) {
     const attempts = await UnitExamRepository.listExamAttempts<ScratchAttempt>(SCRATCH_EXAM_ID);
