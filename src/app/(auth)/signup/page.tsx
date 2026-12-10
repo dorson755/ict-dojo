@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { signup, confirmSignUp, resendConfirmationCode, loginWithGoogle } from '../actions';
 import styles from '../auth.module.css';
 
+const GOOGLE_SIGN_IN_ENABLED = Boolean(process.env.NEXT_PUBLIC_COGNITO_DOMAIN);
+
 export default function SignupPage() {
   const [step, setStep] = useState<'form' | 'verify' | 'done'>('form');
   const [email, setEmail] = useState('');
@@ -177,6 +179,8 @@ export default function SignupPage() {
         </button>
       </form>
 
+      {GOOGLE_SIGN_IN_ENABLED && (
+        <>
       <div className={styles.divider}>or</div>
 
       <button onClick={handleGoogleLogin} className={styles.googleButton} disabled={isLoading}>
@@ -188,6 +192,8 @@ export default function SignupPage() {
         </svg>
         Sign up with Google
       </button>
+        </>
+      )}
 
       <div className={styles.footerText}>
         Already have an account? <Link href="/login" className={styles.link}>Log in</Link>
