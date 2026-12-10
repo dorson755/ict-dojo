@@ -1,8 +1,4 @@
-import {
-  SECTION_B_EXPECTED,
-  TYPING_SPEED_PASSAGE,
-  emptyExamAnswers,
-} from '../keyboarding-exam';
+import { SECTION_B_EXPECTED, TYPING_SPEED_PASSAGE, emptyExamAnswers } from '../keyboarding-exam';
 import { computeTotalGrade, scoreKeyboardingExam, scoreSectionB } from '../grading';
 
 describe('keyboarding unit exam grading', () => {

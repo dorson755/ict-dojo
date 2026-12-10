@@ -1,4 +1,11 @@
-import { MAX_TEXT, SMART_HOME_EXAM_META, cleanText } from './smart-home-exam';
+import {
+  MAX_TEXT,
+  SMART_HOME_CHOICE_QUESTIONS,
+  SMART_HOME_EXAM_META,
+  cleanText,
+  type SmartHomeChoiceId,
+  type SmartHomeExamAnswers,
+} from './smart-home-exam';
 
 // Teacher-only marking data. Keep this module out of student-facing client components.
 
@@ -18,13 +25,81 @@ export const SMART_HOME_CRITERIA = [
   { id: 'b1' as const, part: 'B', label: 'Blink works in the simulator', max: 3 },
   { id: 'b2' as const, part: 'B', label: 'Delay changed, with a reason given', max: 3 },
   { id: 'b3' as const, part: 'B', label: 'Pattern created', max: 5 },
-  { id: 'b4' as const, part: 'B', label: 'Two LEDs take turns', max: 5 },
+  {
+    id: 'b4' as const,
+    part: 'B',
+    label: 'Two LEDs take turns, with timing changed to fit the feature',
+    max: 5,
+  },
   { id: 'c1' as const, part: 'C', label: 'Title and introduction', max: 2 },
   { id: 'c2' as const, part: 'C', label: 'Both screenshots included', max: 2 },
   { id: 'c3' as const, part: 'C', label: 'Two-sentence feature description', max: 2 },
   { id: 'c4' as const, part: 'C', label: 'Descriptive link wording', max: 1 },
   { id: 'c5' as const, part: 'C', label: 'Readable text with strong contrast', max: 1 },
+  {
+    id: 'qa3' as const,
+    part: 'A',
+    label: 'Question: three things a good floor plan includes',
+    max: 2,
+    question: true,
+  },
+  {
+    id: 'qb5' as const,
+    part: 'B',
+    label: 'Question: find and fix the bug',
+    max: 2,
+    question: true,
+  },
+  {
+    id: 'qb6' as const,
+    part: 'B',
+    label: 'Question: why LED2 never lights',
+    max: 1,
+    question: true,
+  },
+  {
+    id: 'qc3' as const,
+    part: 'C',
+    label: 'Question: visitor journey steps',
+    max: 2,
+    question: true,
+  },
 ] as const;
+
+/** Index of the correct option for each multiple-choice question (1 mark each). */
+export const SMART_HOME_CHOICE_KEY: Record<SmartHomeChoiceId, number> = {
+  qa1: 0,
+  qa2: 2,
+  qb1: 3,
+  qb2: 1,
+  qb3: 2,
+  qb4: 1,
+  qc1: 2,
+  qc2: 3,
+};
+
+export const SMART_HOME_MODEL_ANSWERS: Record<'qa3' | 'qb5' | 'qb6' | 'qc3', string> = {
+  qa3: 'Any three of: walls that form clear rooms, a main entry door, doors or hallways so every room can be reached, a label on each room, suitable furniture or appliances, a clear path through each room. 2 marks for three correct, 1 mark for one or two.',
+  qb5: 'The semicolon is missing after pinMode(LED, OUTPUT). Fix: add ; at the end of that line. 1 mark for the problem, 1 mark for the fix.',
+  qb6: 'The pin number in the code (15) does not match the circuit (pin 4), so the code switches the wrong pin. Change it to #define LED2 4.',
+  qc3: 'Steps in a sensible order that match a real page, for example: read the title and introduction, look at the floor plan and Wokwi screenshots with the description, then follow the descriptive link. 2 marks for clear ordered steps, 1 mark for steps that are vague or out of order.',
+};
+
+export function scoreSmartHomeChoices(answers: Pick<SmartHomeExamAnswers, 'choices'> | undefined) {
+  const parts = { A: 0, B: 0, C: 0 };
+  const correct: Partial<Record<SmartHomeChoiceId, boolean>> = {};
+  let score = 0;
+  for (const q of SMART_HOME_CHOICE_QUESTIONS) {
+    const ok = answers?.choices?.[q.id] === SMART_HOME_CHOICE_KEY[q.id];
+    correct[q.id] = ok;
+    if (ok) {
+      score += q.marks;
+      parts[q.part] += q.marks;
+    }
+  }
+  const max = SMART_HOME_CHOICE_QUESTIONS.reduce((sum, q) => sum + q.marks, 0);
+  return { score, max, parts, correct };
+}
 
 export type SmartHomeCriterionId = (typeof SMART_HOME_CRITERIA)[number]['id'];
 
@@ -54,17 +129,25 @@ function clampMark(value: unknown, max: number): number | undefined {
   return Math.max(0, Math.min(max, Math.round(value * 2) / 2));
 }
 
-export function computeSmartHomeGrade(grades: SmartHomeTeacherGrades | undefined): {
+export function computeSmartHomeGrade(
+  grades: SmartHomeTeacherGrades | undefined,
+  answers: Pick<SmartHomeExamAnswers, 'choices'> | undefined,
+): {
   core: number;
   bonus: number;
   total: number;
   coreMax: number;
   maxTotal: number;
   parts: Record<'A' | 'B' | 'C', number>;
+  practical: number;
+  questions: number;
+  choiceScore: number;
   manualComplete: boolean;
 } {
-  const parts = { A: 0, B: 0, C: 0 };
-  let core = 0;
+  const choices = scoreSmartHomeChoices(answers);
+  const parts = { ...choices.parts };
+  let practical = 0;
+  let written = 0;
   let manualComplete = true;
   for (const criterion of SMART_HOME_CRITERIA) {
     const mark = grades?.[criterion.id];
@@ -72,14 +155,19 @@ export function computeSmartHomeGrade(grades: SmartHomeTeacherGrades | undefined
       manualComplete = false;
       continue;
     }
-    core += mark;
+    if ('question' in criterion) written += mark;
+    else practical += mark;
     parts[criterion.part] += mark;
   }
+  const core = practical + written + choices.score;
   const bonus = Math.min(grades?.bonus ?? 0, SMART_HOME_EXAM_META.maxBonus);
   return {
     core,
     bonus,
     total: core + bonus,
+    practical,
+    questions: written + choices.score,
+    choiceScore: choices.score,
     coreMax: SMART_HOME_EXAM_META.totalMarks,
     maxTotal: SMART_HOME_EXAM_META.totalMarks + SMART_HOME_EXAM_META.maxBonus,
     parts,
@@ -88,6 +176,25 @@ export function computeSmartHomeGrade(grades: SmartHomeTeacherGrades | undefined
 }
 
 export const SMART_HOME_SAMPLE_SOLUTION = `#define LED 2
+#define LED2 4
+
+void setup() {
+  pinMode(LED, OUTPUT);
+  pinMode(LED2, OUTPUT);
+}
+
+// Example for a hallway light: LED (pin 2) stays on longer than LED2 (pin 4).
+void loop() {
+  digitalWrite(LED, HIGH);
+  digitalWrite(LED2, LOW);
+  delay(1200);
+  digitalWrite(LED, LOW);
+  digitalWrite(LED2, HIGH);
+  delay(300);
+}`;
+
+/** Code in the 2-LED starter project, so teachers can see whether task 4 was changed. */
+export const SMART_HOME_TWO_LED_STARTER = `#define LED 2
 #define LED2 4
 
 void setup() {

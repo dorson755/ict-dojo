@@ -12,13 +12,18 @@ import type { ScratchAttempt } from '@/app/(main)/exams/actions';
 import {
   SMART_HOME_EVIDENCE,
   SMART_HOME_EVIDENCE_SECTIONS,
+  SMART_HOME_CHOICE_QUESTIONS,
   SMART_HOME_EXAM_ID,
+  SMART_HOME_EXAM_META,
+  SMART_HOME_PART_MAX,
+  SMART_HOME_WRITTEN_QUESTIONS,
   normalizeSmartHomeAnswers,
   type SmartHomeAttempt,
 } from '@/domains/unit-exams/smart-home-exam';
 import {
   SMART_HOME_CRITERIA,
   computeSmartHomeGrade,
+  scoreSmartHomeChoices,
 } from '@/domains/unit-exams/smart-home-grading';
 
 function csvCell(value: unknown): string {
@@ -59,14 +64,19 @@ export async function GET(request: Request) {
       'Submitted At',
       'Elapsed Seconds',
       ...SMART_HOME_CRITERIA.map((c) => `${c.id.toUpperCase()} ${c.label} (/${c.max})`),
-      'Part A (/6)',
-      'Part B (/16)',
-      'Part C (/8)',
-      'Core Total (/30)',
-      'Bonus (/2)',
-      'Total incl. Bonus (/32)',
+      ...SMART_HOME_CHOICE_QUESTIONS.map((q) => `${q.id.toUpperCase()} choice (/${q.marks})`),
+      `Multiple Choice (/${SMART_HOME_CHOICE_QUESTIONS.length})`,
+      `Part A (/${SMART_HOME_PART_MAX.A})`,
+      `Part B (/${SMART_HOME_PART_MAX.B})`,
+      `Part C (/${SMART_HOME_PART_MAX.C})`,
+      `Practical (/${SMART_HOME_EXAM_META.practicalMarks})`,
+      `Questions (/${SMART_HOME_EXAM_META.questionMarks})`,
+      `Core Total (/${SMART_HOME_EXAM_META.totalMarks})`,
+      `Bonus (/${SMART_HOME_EXAM_META.maxBonus})`,
+      `Total incl. Bonus (/${SMART_HOME_EXAM_META.totalMarks + SMART_HOME_EXAM_META.maxBonus})`,
       'Feature Sentence',
       'Delay Reason',
+      ...SMART_HOME_WRITTEN_QUESTIONS.map((q) => `${q.id.toUpperCase()} written answer`),
       'Bonus Note',
       'Published Link',
       ...SMART_HOME_EVIDENCE_SECTIONS.map((s) => SMART_HOME_EVIDENCE[s].label),
@@ -76,7 +86,8 @@ export async function GET(request: Request) {
 
     const rows = attempts.map((a) => {
       const answers = normalizeSmartHomeAnswers(a.answers);
-      const grade = computeSmartHomeGrade(a.teacherGrades);
+      const grade = computeSmartHomeGrade(a.teacherGrades, answers);
+      const choices = scoreSmartHomeChoices(answers);
       const graded = Boolean(a.teacherGrades?.gradedAt);
       return [
         a.studentName,
@@ -86,14 +97,24 @@ export async function GET(request: Request) {
         a.submittedAt ?? '',
         a.elapsedSeconds ?? '',
         ...SMART_HOME_CRITERIA.map((c) => a.teacherGrades?.[c.id] ?? ''),
+        ...SMART_HOME_CHOICE_QUESTIONS.map((q) => {
+          const picked = answers.choices[q.id];
+          return picked === undefined
+            ? ''
+            : `${q.options[picked]} (${choices.correct[q.id] ? 1 : 0})`;
+        }),
+        choices.score,
         graded ? grade.parts.A : '',
         graded ? grade.parts.B : '',
         graded ? grade.parts.C : '',
+        graded ? grade.practical : '',
+        graded ? grade.questions : '',
         graded ? grade.core : '',
         a.teacherGrades?.bonus ?? '',
         graded ? grade.total : '',
         answers.featureSentence,
         answers.delayReason,
+        ...SMART_HOME_WRITTEN_QUESTIONS.map((q) => answers.written[q.id] ?? ''),
         answers.bonusNote,
         answers.publishedLink,
         ...SMART_HOME_EVIDENCE_SECTIONS.map((s) => a.uploads[s]?.filename ?? ''),

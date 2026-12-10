@@ -288,3 +288,36 @@
   overflow-x: auto;
   white-space: pre;
 }
+
+.questionGroup {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--border);
+}
+
+.questionGroupTitle {
+  font-size: var(--text-base, 1rem);
+  font-weight: 700;
+  margin: 0 0 var(--space-3);
+}
+
+.autoMarkOk,
+.autoMarkWrong {
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.autoMarkOk {
+  color: var(--success);
+}
+
+.autoMarkWrong {
+  color: var(--danger, #b3261e);
+}
+
+.autoMarkNote {
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: 500;
+  color: var(--ink-3);
+}

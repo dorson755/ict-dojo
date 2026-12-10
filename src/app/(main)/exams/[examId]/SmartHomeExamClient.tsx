@@ -10,7 +10,9 @@ import {
   SMART_HOME_EXAM_META,
   SMART_HOME_PART_MAX,
   SMART_HOME_PART_TIMING,
+  isQuestionAnswered,
   normalizeSmartHomeAnswers,
+  questionsForPart,
   smartHomeProgress,
   type SmartHomeAttempt,
   type SmartHomeEvidenceSection,
@@ -25,6 +27,8 @@ import styles from './smart-home.module.css';
 export type EvidenceLinks = Partial<
   Record<SmartHomeEvidenceSection, { viewUrl?: string; downloadUrl?: string }>
 >;
+
+const PART_MINUTES = Object.fromEntries(SMART_HOME_PART_TIMING.map((t) => [t.part, t.minutes]));
 
 const STEPS = [
   { id: 'ready', short: 'Start', label: 'Get ready' },
@@ -64,6 +68,88 @@ export function ScreenshotHelp() {
   );
 }
 
+function PartQuestions({
+  part,
+  answers,
+  disabled,
+  onChoice,
+  onWritten,
+}: {
+  part: 'A' | 'B' | 'C';
+  answers: SmartHomeExamAnswers;
+  disabled?: boolean;
+  onChoice: (id: string, index: number) => void;
+  onWritten: (id: string, text: string) => void;
+}) {
+  const questions = questionsForPart(part);
+  const marks = questions.reduce((sum, q) => sum + q.marks, 0);
+  return (
+    <section className={styles.questionsPanel} aria-labelledby={`questions-${part}`}>
+      <h3 id={`questions-${part}`} className={styles.questionsTitle}>
+        Part {part} questions <span className={examStyles.questionMarks}>({marks} marks)</span>
+      </h3>
+      <p className={styles.fieldHelp}>
+        Answer from what you learned. Multiple choice: pick one answer. Written: a sentence or two
+        is enough.
+      </p>
+      {questions.map((q, index) => {
+        const answered = isQuestionAnswered(answers, q);
+        return (
+          <div key={q.id} className={examStyles.questionBlock}>
+            <p className={examStyles.questionPrompt} id={`${q.id}-prompt`}>
+              {index + 1}. {q.prompt}
+              <span className={examStyles.questionMarks}>
+                ({q.marks} {q.marks === 1 ? 'mark' : 'marks'})
+              </span>
+              {answered && (
+                <span className={styles.answeredTag} aria-label="answered">
+                  ✓
+                </span>
+              )}
+            </p>
+            {'code' in q && q.code && <pre className={styles.questionCode}>{q.code}</pre>}
+            {q.kind === 'choice' ? (
+              <div
+                className={examStyles.mcOptions}
+                role="radiogroup"
+                aria-labelledby={`${q.id}-prompt`}
+              >
+                {q.options.map((option, optionIndex) => {
+                  const selected = answers.choices[q.id] === optionIndex;
+                  return (
+                    <label
+                      key={option}
+                      className={`${examStyles.mcOption} ${selected ? examStyles.mcOptionSelected : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name={q.id}
+                        checked={selected}
+                        disabled={disabled}
+                        onChange={() => onChoice(q.id, optionIndex)}
+                      />
+                      <span>{option}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            ) : (
+              <textarea
+                aria-labelledby={`${q.id}-prompt`}
+                className={examStyles.textarea}
+                value={answers.written[q.id] ?? ''}
+                disabled={disabled}
+                onChange={(e) => onWritten(q.id, e.target.value)}
+                placeholder="Write your answer..."
+              />
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
 function useExamClock(startedAt: string) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -87,12 +173,10 @@ function useExamClock(startedAt: string) {
 export default function SmartHomeExamClient({
   initialAttempt,
   studentName,
-  wokwiUrl,
   evidenceLinks,
 }: {
   initialAttempt: SmartHomeAttempt;
   studentName: string;
-  wokwiUrl: string | null;
   evidenceLinks: EvidenceLinks;
 }) {
   const router = useRouter();
@@ -167,6 +251,18 @@ export default function SmartHomeExamClient({
     }, 2500);
     return () => clearTimeout(timer);
   }, [answers]);
+
+  const setChoice = (id: string, index: number) =>
+    updateAnswers((prev) => ({ ...prev, choices: { ...prev.choices, [id]: index } }));
+  const setWritten = (id: string, text: string) =>
+    updateAnswers((prev) => ({ ...prev, written: { ...prev.written, [id]: text } }));
+  const questions = (part: 'A' | 'B' | 'C') => (
+    <PartQuestions part={part} answers={answers} onChoice={setChoice} onWritten={setWritten} />
+  );
+  const answeredText = (part: 'A' | 'B' | 'C') => {
+    const list = questionsForPart(part);
+    return `${list.filter((q) => isQuestionAnswered(answers, q)).length} of ${list.length} answered`;
+  };
 
   const progress = smartHomeProgress(answers, uploads);
   const stepDone = [true, progress.partA.done, progress.partB.done, progress.partC.done, false];
@@ -269,7 +365,8 @@ export default function SmartHomeExamClient({
 
       {timeUp && (
         <div className={examStyles.warningBox} style={{ marginBottom: '1rem' }}>
-          Your 50 minutes are up. Go to <b>Check and submit</b> and submit your exam now.
+          Your {SMART_HOME_EXAM_META.timeLimitMinutes} minutes are up. Go to <b>Check and submit</b>{' '}
+          and submit your exam now.
         </div>
       )}
 
@@ -308,9 +405,9 @@ export default function SmartHomeExamClient({
           </div>
           <p className={styles.stepIntro}>
             Use your own previous work from class: your floor plan and your Straw.page website. The
-            ESP32 circuit is already built for you. You only need to change the code. Take a
-            screenshot as you finish each part. Everything you type and every screenshot saves
-            automatically.
+            ESP32 circuits are already built for you. You only need to change the code. Each part
+            also has a few short questions about what you learned. Take a screenshot as you finish
+            each part. Everything you type and every screenshot saves automatically.
           </p>
 
           <h3 className={examStyles.label}>1. Open these in new tabs</h3>
@@ -324,22 +421,24 @@ export default function SmartHomeExamClient({
               <strong>Floorplanner ↗</strong>
               <span>Your Design Your Own Home floor plan (Part A)</span>
             </a>
-            {wokwiUrl ? (
-              <a
-                className={styles.linkCard}
-                href={wokwiUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <strong>Wokwi ESP32 circuit ↗</strong>
-                <span>Already built: LED on pin 2 and LED2 on pin 4 (Part B)</span>
-              </a>
-            ) : (
-              <div className={styles.linkCard}>
-                <strong>Wokwi ESP32 circuit</strong>
-                <span>Use the Wokwi link your teacher gives you (Part B).</span>
-              </div>
-            )}
+            <a
+              className={styles.linkCard}
+              href={SMART_HOME_EXAM_META.wokwiSingleLedUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <strong>Wokwi single-LED project ↗</strong>
+              <span>LED on pin 2 (Part B, tasks 1-3)</span>
+            </a>
+            <a
+              className={styles.linkCard}
+              href={SMART_HOME_EXAM_META.wokwiTwoLedUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <strong>Wokwi 2-LED project ↗</strong>
+              <span>LED on pin 2 and LED2 on pin 4 (Part B, task 4)</span>
+            </a>
             <a
               className={styles.linkCard}
               href={SMART_HOME_EXAM_META.strawPageUrl}
@@ -379,7 +478,7 @@ export default function SmartHomeExamClient({
               Part A: The Home
             </h2>
             <span className={examStyles.marksBadge}>
-              {SMART_HOME_PART_MAX.A} marks &bull; about 8 minutes
+              {SMART_HOME_PART_MAX.A} marks &bull; about {PART_MINUTES.A} minutes
             </span>
           </div>
 
@@ -420,6 +519,8 @@ export default function SmartHomeExamClient({
             />
           </div>
 
+          {questions('A')}
+
           <div className={styles.stepFooter}>
             <button type="button" className={examStyles.secondaryBtn} onClick={() => goTo(0)}>
               &larr; Back
@@ -438,22 +539,35 @@ export default function SmartHomeExamClient({
               Part B: The ESP32 Feature
             </h2>
             <span className={examStyles.marksBadge}>
-              {SMART_HOME_PART_MAX.B} marks &bull; about 25 minutes
+              {SMART_HOME_PART_MAX.B} marks &bull; about {PART_MINUTES.B} minutes
             </span>
           </div>
 
           <div className={styles.infoCard}>
-            <strong>
-              {wokwiUrl ? (
-                <a href={wokwiUrl} target="_blank" rel="noopener noreferrer">
-                  Open the Wokwi project ↗
-                </a>
-              ) : (
-                'Open the Wokwi link your teacher gives you.'
-              )}
-            </strong>
-            The circuit has two LEDs: LED on pin 2 and LED2 on pin 4. Use only what you practiced in
-            class.
+            <strong>Two Wokwi projects, both already built</strong>
+            <ul className={styles.helpList}>
+              <li>
+                <a
+                  href={SMART_HOME_EXAM_META.wokwiSingleLedUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Single-LED project ↗
+                </a>{' '}
+                (LED on pin 2) for tasks 1-3.
+              </li>
+              <li>
+                <a
+                  href={SMART_HOME_EXAM_META.wokwiTwoLedUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  2-LED project ↗
+                </a>{' '}
+                (LED on pin 2, LED2 on pin 4) for task 4.
+              </li>
+            </ul>
+            You only change the code. Use only what you practiced in class.
           </div>
 
           <p className={styles.fieldHelp}>Tick each task when it works in the simulator.</p>
@@ -496,17 +610,18 @@ export default function SmartHomeExamClient({
           </div>
 
           <p className={styles.fieldHelp}>
-            Take a screenshot of your circuit and your code. Take it while the simulation is running
-            so the LEDs are visible.
+            Take one screenshot of each project showing the circuit and your code. Take them while
+            the simulation is running so the LEDs are visible.
           </p>
           <div className={styles.evidenceStack}>
             {evidence('smartWokwi')}
+            {evidence('smartWokwiTurns')}
             {evidence('smartWokwiExtra')}
           </div>
 
           <div className={styles.fieldBlock}>
             <label className={examStyles.label} htmlFor="wokwi-code">
-              Optional: paste your code (helps your teacher read it)
+              Optional: paste your single-LED code (helps your teacher read it)
             </label>
             <p className={styles.fieldHelp}>
               In Wokwi, click in the code, press <b>Ctrl+A</b> then <b>Ctrl+C</b> (Mac: Cmd+A,
@@ -521,7 +636,26 @@ export default function SmartHomeExamClient({
               autoComplete="off"
               value={answers.wokwiCode}
               onChange={(e) => updateAnswers((prev) => ({ ...prev, wokwiCode: e.target.value }))}
-              placeholder="Paste your Wokwi code here..."
+              placeholder="Paste your single-LED code here..."
+            />
+          </div>
+
+          <div className={styles.fieldBlock}>
+            <label className={examStyles.label} htmlFor="wokwi-code-turns">
+              Optional: paste your 2-LED code
+            </label>
+            <textarea
+              id="wokwi-code-turns"
+              className={`${examStyles.textarea} ${styles.codeArea}`}
+              spellCheck={false}
+              autoCorrect="off"
+              autoCapitalize="off"
+              autoComplete="off"
+              value={answers.wokwiCodeTurns}
+              onChange={(e) =>
+                updateAnswers((prev) => ({ ...prev, wokwiCodeTurns: e.target.value }))
+              }
+              placeholder="Paste your 2-LED code here..."
             />
           </div>
 
@@ -551,6 +685,8 @@ export default function SmartHomeExamClient({
             />
           </div>
 
+          {questions('B')}
+
           <div className={styles.stepFooter}>
             <button type="button" className={examStyles.secondaryBtn} onClick={() => goTo(1)}>
               &larr; Back to Part A
@@ -569,7 +705,7 @@ export default function SmartHomeExamClient({
               Part C: The Showcase Page
             </h2>
             <span className={examStyles.marksBadge}>
-              {SMART_HOME_PART_MAX.C} marks &bull; about 15 minutes
+              {SMART_HOME_PART_MAX.C} marks &bull; about {PART_MINUTES.C} minutes
             </span>
           </div>
 
@@ -586,10 +722,14 @@ export default function SmartHomeExamClient({
             <strong>Your screenshots for the page</strong>
             Save these to your device, then add them to your Straw.page.
             <div className={styles.buttonRow} style={{ marginTop: '0.75rem' }}>
-              {(['smartFloorPlan', 'smartWokwi'] as const).map((section) => {
+              {(['smartFloorPlan', 'smartWokwi', 'smartWokwiTurns'] as const).map((section) => {
                 const href = downloadLinkFor(section);
                 const label =
-                  section === 'smartFloorPlan' ? 'floor plan screenshot' : 'Wokwi screenshot';
+                  section === 'smartFloorPlan'
+                    ? 'floor plan screenshot'
+                    : section === 'smartWokwi'
+                      ? 'single-LED screenshot'
+                      : '2-LED screenshot';
                 return href ? (
                   <a
                     key={section}
@@ -662,6 +802,8 @@ export default function SmartHomeExamClient({
             />
           </div>
 
+          {questions('C')}
+
           <div className={styles.stepFooter}>
             <button type="button" className={examStyles.secondaryBtn} onClick={() => goTo(2)}>
               &larr; Back to Part B
@@ -679,7 +821,7 @@ export default function SmartHomeExamClient({
             <h2 id="submit-title" className={examStyles.sectionTitle}>
               Check and submit
             </h2>
-            <span className={examStyles.marksBadge}>about 2 minutes</span>
+            <span className={examStyles.marksBadge}>about {PART_MINUTES.Check} minutes</span>
           </div>
 
           <div className={styles.reviewGrid}>
@@ -692,6 +834,13 @@ export default function SmartHomeExamClient({
               title="Part A: Smart feature and location sentence"
               ok={progress.partA.sentence}
               text={answers.featureSentence}
+              onFix={() => goTo(1)}
+            />
+            <ReviewRow
+              title="Part A: Questions"
+              ok={progress.partA.unanswered === 0}
+              missingLabel="Not all answered"
+              text={answeredText('A')}
               onFix={() => goTo(1)}
             />
             <ReviewRow
@@ -708,8 +857,20 @@ export default function SmartHomeExamClient({
               onFix={() => goTo(2)}
             />
             <ReviewRow
-              title="Part B: Wokwi circuit and code screenshot"
+              title="Part B: Single-LED project screenshot"
               ok={progress.partB.screenshot}
+              onFix={() => goTo(2)}
+            />
+            <ReviewRow
+              title="Part B: 2-LED project screenshot"
+              ok={progress.partB.turnsScreenshot}
+              onFix={() => goTo(2)}
+            />
+            <ReviewRow
+              title="Part B: Questions"
+              ok={progress.partB.unanswered === 0}
+              missingLabel="Not all answered"
+              text={answeredText('B')}
               onFix={() => goTo(2)}
             />
             <ReviewRow
@@ -728,6 +889,13 @@ export default function SmartHomeExamClient({
             <ReviewRow
               title="Part C: Finished website page screenshot"
               ok={progress.partC.screenshot}
+              onFix={() => goTo(3)}
+            />
+            <ReviewRow
+              title="Part C: Questions"
+              ok={progress.partC.unanswered === 0}
+              missingLabel="Not all answered"
+              text={answeredText('C')}
               onFix={() => goTo(3)}
             />
           </div>

@@ -15,11 +15,7 @@ import type { ScratchAttempt } from '@/app/(main)/exams/actions';
 import { reopenStudentExam, saveScratchTeacherGrades } from '../actions';
 import styles from '../teacher-exams.module.css';
 
-export default function ScratchGradingFormClient({
-  attempt,
-}: {
-  attempt: ScratchAttempt;
-}) {
+export default function ScratchGradingFormClient({ attempt }: { attempt: ScratchAttempt }) {
   const router = useRouter();
   const auto = attempt.autoScore ?? scoreScratchExam(attempt.answers);
   const existing = attempt.teacherGrades;
@@ -94,9 +90,7 @@ export default function ScratchGradingFormClient({
     <form onSubmit={handleSave}>
       {/* Auto-graded summary (A1, A2, B1, B3, D3 = 18 marks) */}
       <section className={styles.panel}>
-        <h2 className={styles.panelTitle}>
-          Auto-Graded Sections ({auto.autoSubtotal} / 18)
-        </h2>
+        <h2 className={styles.panelTitle}>Auto-Graded Sections ({auto.autoSubtotal} / 18)</h2>
 
         <div className={styles.itemRow}>
           <div>
@@ -224,12 +218,19 @@ export default function ScratchGradingFormClient({
           <div>
             <strong>C1. Explore (6 marks)</strong>
             <div className={styles.answerBox}>
-              <div><strong>1. Goal:</strong> {attempt.answers.c1?.q1 || '—'}</div>
-              <div><strong>2. Sprites:</strong> {attempt.answers.c1?.q2 || '—'}</div>
-              <div><strong>3. Variable:</strong> {attempt.answers.c1?.q3 || '—'}</div>
+              <div>
+                <strong>1. Goal:</strong> {attempt.answers.c1?.q1 || '—'}
+              </div>
+              <div>
+                <strong>2. Sprites:</strong> {attempt.answers.c1?.q2 || '—'}
+              </div>
+              <div>
+                <strong>3. Variable:</strong> {attempt.answers.c1?.q3 || '—'}
+              </div>
             </div>
             <p className={styles.rubricHint}>
-              Key: one-sentence goal (2), correct sprite names listed (2), variable named with sensible explanation (2).
+              Key: one-sentence goal (2), correct sprite names listed (2), variable named with
+              sensible explanation (2).
             </p>
           </div>
           <div>
@@ -253,12 +254,19 @@ export default function ScratchGradingFormClient({
           <div>
             <strong>C2. Explain the code (8 marks)</strong>
             <div className={styles.answerBox}>
-              <div><strong>4. Keeps moving:</strong> {attempt.answers.c2?.q4 || '—'}</div>
-              <div><strong>5. Bounce block:</strong> {attempt.answers.c2?.q5 || '—'}</div>
-              <div><strong>6. Paddle mouse value:</strong> {attempt.answers.c2?.q6 || '—'}</div>
+              <div>
+                <strong>4. Keeps moving:</strong> {attempt.answers.c2?.q4 || '—'}
+              </div>
+              <div>
+                <strong>5. Bounce block:</strong> {attempt.answers.c2?.q5 || '—'}
+              </div>
+              <div>
+                <strong>6. Paddle mouse value:</strong> {attempt.answers.c2?.q6 || '—'}
+              </div>
             </div>
             <p className={styles.rubricHint}>
-              Key: loop (forever/repeat) with explanation (3); bounce edge/paddle/both matched to code (3); mouse X because paddle moves left/right (2).
+              Key: loop (forever/repeat) with explanation (3); bounce edge/paddle/both matched to
+              code (3); mouse X because paddle moves left/right (2).
             </p>
           </div>
           <div>
@@ -282,8 +290,12 @@ export default function ScratchGradingFormClient({
           <div>
             <strong>C3. Modify the game (6 marks)</strong>
             <div className={styles.answerBox}>
-              <div><strong>7. Ball faster change:</strong> {attempt.answers.c3?.q7 || '—'}</div>
-              <div><strong>8. Second change:</strong> {attempt.answers.c3?.q8 || '—'}</div>
+              <div>
+                <strong>7. Ball faster change:</strong> {attempt.answers.c3?.q7 || '—'}
+              </div>
+              <div>
+                <strong>8. Second change:</strong> {attempt.answers.c3?.q8 || '—'}
+              </div>
             </div>
             <p className={styles.rubricHint}>
               Key: speed number changed and explained (3), second change described and tested (3).
@@ -338,7 +350,9 @@ export default function ScratchGradingFormClient({
           <div>
             <strong>D2. Twice as fast delay() values (3 marks)</strong>
             <div className={styles.answerBox}>{attempt.answers.d2 || <em>No response</em>}</div>
-            <p className={styles.rubricHint}>Key: both delay values lowered equally; LED visibly blinks faster (3).</p>
+            <p className={styles.rubricHint}>
+              Key: both delay values lowered equally; LED visibly blinks faster (3).
+            </p>
           </div>
           <div>
             <label className={styles.summaryLabel} htmlFor="grade-d2">
@@ -375,7 +389,8 @@ export default function ScratchGradingFormClient({
               </pre>
             </div>
             <p className={styles.rubricHint}>
-              Key: forever loop — Pong uses a forever block and ESP32 uses loop(); both repeat instructions nonstop (3).
+              Key: forever loop — Pong uses a forever block and ESP32 uses loop(); both repeat
+              instructions nonstop (3).
             </p>
           </div>
           <div>
@@ -402,7 +417,8 @@ export default function ScratchGradingFormClient({
           Total Score: {liveTotal.total} / {liveTotal.maxTotal}
         </h2>
         <p className={styles.rubricHint} style={{ marginBottom: '0.75rem' }}>
-          Suggested grade bands: 45-50 Outstanding · 38-44 Proficient · 30-37 Developing · below 30 Needs support.
+          Suggested grade bands: 45-50 Outstanding · 38-44 Proficient · 30-37 Developing · below 30
+          Needs support.
         </p>
 
         <label className={styles.summaryLabel} htmlFor="scratch-feedback">

@@ -204,16 +204,8 @@ export const SECTION_A_MATCHING: MatchingItem[] = [
 // Each line is rendered visually with real proofreader marks (caret, double underline,
 // strike-through, wavy underline) without giving away explanations.
 export const SECTION_B_LINES: ProofreadingSegment[][] = [
-  [
-    { text: 'Thank you for you' },
-    { text: 'r', mark: 'caret' },
-    { text: ' letter of 3 October.' },
-  ],
-  [
-    { text: 'The course starts on ' },
-    { text: 'm', mark: 'doubleUnderline' },
-    { text: 'onday.' },
-  ],
+  [{ text: 'Thank you for you' }, { text: 'r', mark: 'caret' }, { text: ' letter of 3 October.' }],
+  [{ text: 'The course starts on ' }, { text: 'm', mark: 'doubleUnderline' }, { text: 'onday.' }],
   [
     { text: 'Please ' },
     { text: 'kindly', mark: 'strikethrough' },

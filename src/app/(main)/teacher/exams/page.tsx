@@ -17,6 +17,7 @@ import {
   SMART_HOME_EVIDENCE_SECTIONS,
   SMART_HOME_EXAM_ID,
   SMART_HOME_EXAM_META,
+  SMART_HOME_PART_MAX,
   SMART_HOME_REQUIRED_EVIDENCE,
   type SmartHomeAttempt,
 } from '@/domains/unit-exams/smart-home-exam';
@@ -52,7 +53,9 @@ export default async function TeacherExamsPage({
     const attempts =
       await UnitExamRepository.listExamAttempts<SmartHomeAttempt>(SMART_HOME_EXAM_ID);
     const submitted = attempts.filter((a) => a.status === 'submitted');
-    const graded = submitted.filter((a) => computeSmartHomeGrade(a.teacherGrades).manualComplete);
+    const graded = submitted.filter(
+      (a) => computeSmartHomeGrade(a.teacherGrades, a.answers).manualComplete,
+    );
 
     return (
       <main className={styles.page}>
@@ -95,7 +98,9 @@ export default async function TeacherExamsPage({
           </div>
           <div className={styles.summaryCard}>
             <div className={styles.summaryLabel}>Total Marks</div>
-            <div className={styles.summaryValue}>30 + 2 bonus</div>
+            <div className={styles.summaryValue}>
+              {SMART_HOME_EXAM_META.totalMarks} + {SMART_HOME_EXAM_META.maxBonus} bonus
+            </div>
           </div>
         </section>
 
@@ -113,17 +118,17 @@ export default async function TeacherExamsPage({
                   <th>Status</th>
                   <th>Time Taken</th>
                   <th>Required Screenshots</th>
-                  <th>A (/6)</th>
-                  <th>B (/16)</th>
-                  <th>C (/8)</th>
+                  <th>A (/{SMART_HOME_PART_MAX.A})</th>
+                  <th>B (/{SMART_HOME_PART_MAX.B})</th>
+                  <th>C (/{SMART_HOME_PART_MAX.C})</th>
                   <th>Bonus</th>
-                  <th>Total (/30)</th>
+                  <th>Total (/{SMART_HOME_EXAM_META.totalMarks})</th>
                   <th>Action</th>
                 </tr>
               </thead>
               <tbody>
                 {attempts.map((attempt) => {
-                  const grade = computeSmartHomeGrade(attempt.teacherGrades);
+                  const grade = computeSmartHomeGrade(attempt.teacherGrades, attempt.answers);
                   const hasGrades = Boolean(attempt.teacherGrades?.gradedAt);
                   const requiredCount = SMART_HOME_REQUIRED_EVIDENCE.filter(
                     (s) => attempt.uploads[s],

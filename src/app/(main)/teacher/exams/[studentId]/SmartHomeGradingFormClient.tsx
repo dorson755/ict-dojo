@@ -10,12 +10,18 @@ import {
   SMART_HOME_EXAM_META,
   SMART_HOME_PART_MAX,
   normalizeSmartHomeAnswers,
+  questionsForPart,
   type SmartHomeAttempt,
   type SmartHomeEvidenceSection,
+  type SmartHomeExamAnswers,
 } from '@/domains/unit-exams/smart-home-exam';
 import {
+  SMART_HOME_CHOICE_KEY,
   SMART_HOME_CRITERIA,
+  SMART_HOME_MODEL_ANSWERS,
+  SMART_HOME_TWO_LED_STARTER,
   computeSmartHomeGrade,
+  scoreSmartHomeChoices,
   type SmartHomeCriterionId,
 } from '@/domains/unit-exams/smart-home-grading';
 import { reopenStudentExam, saveSmartHomeTeacherGrades } from '../actions';
@@ -33,13 +39,21 @@ const RUBRIC_HINTS: Record<SmartHomeCriterionId, string> = {
   b1: 'A screenshot cannot prove the LED blinks. Use the screenshot, the pasted code, and what you saw in class. Paste the code into Wokwi if unsure.',
   b2: 'delay() values changed from the starter code and a reason given in the sentence.',
   b3: 'A clear on/off sequence on the first LED (for example: on, off, on, on, off).',
-  b4: 'LED2 named, set as OUTPUT, and on while LED is off. Accept any working version; the pattern and take-turns marks can be earned in the same program if the pattern is clear.',
+  b4: 'The 2-LED starter already takes turns at 500 ms, so look for changed timing: LED and LED2 still alternate (one on while the other is off) with delays that differ from the starter and suit the feature. Unchanged starter code earns 0.',
   c1: 'The page has a clear title and a short introduction.',
   c2: 'The floor plan screenshot and the Wokwi screenshot both appear on the page.',
   c3: 'Two sentences: what the feature does and who it helps.',
   c4: 'Link text says where it leads (not "click here").',
   c5: 'Text is easy to read with strong contrast against the background.',
+  qa3: SMART_HOME_MODEL_ANSWERS.qa3,
+  qb5: SMART_HOME_MODEL_ANSWERS.qb5,
+  qb6: SMART_HOME_MODEL_ANSWERS.qb6,
+  qc3: SMART_HOME_MODEL_ANSWERS.qc3,
 };
+
+const CRITERION_BY_ID = new Map<string, (typeof SMART_HOME_CRITERIA)[number]>(
+  SMART_HOME_CRITERIA.map((c) => [c.id, c]),
+);
 
 function Evidence({
   section,
@@ -134,7 +148,8 @@ export default function SmartHomeGradingFormClient({
     return grades;
   }
 
-  const live = computeSmartHomeGrade(parsedGrades());
+  const live = computeSmartHomeGrade(parsedGrades(), answers);
+  const choices = scoreSmartHomeChoices(answers);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -187,7 +202,7 @@ export default function SmartHomeGradingFormClient({
   }
 
   function criteriaRows(part: 'A' | 'B' | 'C') {
-    return SMART_HOME_CRITERIA.filter((c) => c.part === part).map((c) => (
+    return SMART_HOME_CRITERIA.filter((c) => c.part === part && !('question' in c)).map((c) => (
       <div key={c.id} className={styles.itemRow}>
         <div>
           <strong>{c.label}</strong>
@@ -196,6 +211,57 @@ export default function SmartHomeGradingFormClient({
         {markInput(c.id, c.max, 'Score')}
       </div>
     ));
+  }
+
+  function questionRows(part: 'A' | 'B' | 'C') {
+    return (
+      <div className={styles.questionGroup}>
+        <h3 className={styles.questionGroupTitle}>Part {part} questions</h3>
+        {questionsForPart(part).map((q, index) => {
+          if (q.kind === 'choice') {
+            const picked = answers.choices[q.id];
+            const correct = choices.correct[q.id];
+            return (
+              <div key={q.id} className={styles.itemRow}>
+                <div>
+                  <strong>
+                    {index + 1}. {q.prompt}
+                  </strong>
+                  {'code' in q && q.code && <pre className={styles.codeBlock}>{q.code}</pre>}
+                  <p className={styles.rubricHint}>
+                    Student chose:{' '}
+                    {picked === undefined ? <em>No answer</em> : <b>{q.options[picked]}</b>}
+                    {' • '}Correct: {q.options[SMART_HOME_CHOICE_KEY[q.id]]}
+                  </p>
+                </div>
+                <div className={correct ? styles.autoMarkOk : styles.autoMarkWrong}>
+                  {correct ? '✓' : '✗'} {correct ? q.marks : 0} / {q.marks}
+                  <div className={styles.autoMarkNote}>Auto-marked</div>
+                </div>
+              </div>
+            );
+          }
+          const criterion = CRITERION_BY_ID.get(q.id);
+          return (
+            <div key={q.id} className={styles.itemRow}>
+              <div>
+                <strong>
+                  {index + 1}. {q.prompt}
+                </strong>
+                {'code' in q && q.code && <pre className={styles.codeBlock}>{q.code}</pre>}
+                <div className={styles.answerBox}>
+                  {answers.written[q.id]?.trim() || <em>No response</em>}
+                </div>
+                <p className={styles.rubricHint}>
+                  <b>Model answer:</b> {RUBRIC_HINTS[q.id]}
+                </p>
+              </div>
+              {criterion && markInput(criterion.id, criterion.max, 'Score')}
+            </div>
+          );
+        })}
+      </div>
+    );
   }
 
   return (
@@ -210,6 +276,7 @@ export default function SmartHomeGradingFormClient({
           {answers.featureSentence.trim() || <em>No response</em>}
         </div>
         {criteriaRows('A')}
+        {questionRows('A')}
       </section>
 
       <section className={styles.panel}>
@@ -217,6 +284,7 @@ export default function SmartHomeGradingFormClient({
           Part B: The ESP32 Feature ({live.parts.B} / {SMART_HOME_PART_MAX.B})
         </h2>
         <Evidence section="smartWokwi" attempt={attempt} links={links} />
+        <Evidence section="smartWokwiTurns" attempt={attempt} links={links} />
         {attempt.uploads.smartWokwiExtra && (
           <Evidence section="smartWokwiExtra" attempt={attempt} links={links} />
         )}
@@ -234,14 +302,25 @@ export default function SmartHomeGradingFormClient({
             ))}
           </ul>
         </div>
-        <div>
-          <strong>Pasted code (optional for students)</strong>
-          <pre className={`${styles.answerBox} ${styles.codeBlock}`}>
-            {answers.wokwiCode.trim() || 'No code pasted'}
-          </pre>
-        </div>
+        <PastedCode
+          title="Pasted single-LED code (optional for students)"
+          code={answers.wokwiCode}
+        />
+        <PastedCode
+          title="Pasted 2-LED code (optional for students)"
+          code={answers.wokwiCodeTurns}
+        />
+        {sameAsStarter(answers) && (
+          <div className={styles.noticeErr}>
+            The pasted 2-LED code is the unchanged starter code, so task 4 timing was not changed.
+          </div>
+        )}
         <details className={styles.answerBox}>
-          <summary>Sample Part B solution (teacher only)</summary>
+          <summary>2-LED starter code (what students start with)</summary>
+          <pre className={styles.codeBlock}>{SMART_HOME_TWO_LED_STARTER}</pre>
+        </details>
+        <details className={styles.answerBox}>
+          <summary>Sample task 4 solution (teacher only)</summary>
           <pre className={styles.codeBlock}>{sampleSolution}</pre>
         </details>
         {criteriaRows('B')}
@@ -250,7 +329,8 @@ export default function SmartHomeGradingFormClient({
           <div>
             <strong>Bonus: servo angle or speed changed</strong>
             <p className={styles.rubricHint}>
-              Optional, up to {SMART_HOME_EXAM_META.maxBonus} marks on top of the 30.
+              Optional, up to {SMART_HOME_EXAM_META.maxBonus} marks on top of the{' '}
+              {SMART_HOME_EXAM_META.totalMarks}.
             </p>
             {attempt.uploads.smartServo ? (
               <Evidence section="smartServo" attempt={attempt} links={links} />
@@ -265,6 +345,7 @@ export default function SmartHomeGradingFormClient({
           </div>
           {markInput('bonus', SMART_HOME_EXAM_META.maxBonus, 'Bonus')}
         </div>
+        {questionRows('B')}
       </section>
 
       <section className={styles.panel}>
@@ -293,6 +374,7 @@ export default function SmartHomeGradingFormClient({
           </ul>
         </div>
         {criteriaRows('C')}
+        {questionRows('C')}
       </section>
 
       <section className={styles.panel}>
@@ -300,9 +382,15 @@ export default function SmartHomeGradingFormClient({
           Total: {live.core} / {live.coreMax}
           {live.bonus > 0 ? ` + ${live.bonus} bonus = ${live.total} / ${live.maxTotal}` : ''}
         </h2>
+        <p className={styles.rubricHint} style={{ marginBottom: '0.75rem' }}>
+          Practical {live.practical} / {SMART_HOME_EXAM_META.practicalMarks} • Questions{' '}
+          {live.questions} / {SMART_HOME_EXAM_META.questionMarks} (multiple choice auto-marked:{' '}
+          {choices.score} / {choices.max})
+        </p>
         {!live.manualComplete && (
           <p className={styles.rubricHint} style={{ marginBottom: '0.75rem' }}>
-            Enter a score for every criterion to mark this exam as fully graded. Bonus is optional.
+            Enter a score for every criterion and written question to mark this exam as fully
+            graded. Bonus is optional.
           </p>
         )}
 
@@ -344,4 +432,22 @@ export default function SmartHomeGradingFormClient({
       </section>
     </form>
   );
+}
+
+function PastedCode({ title, code }: { title: string; code: string }) {
+  return (
+    <div>
+      <strong>{title}</strong>
+      <pre className={`${styles.answerBox} ${styles.codeBlock}`}>
+        {code.trim() || 'No code pasted'}
+      </pre>
+    </div>
+  );
+}
+
+const squash = (code: string) => code.replace(/\s+/g, '');
+
+function sameAsStarter(answers: SmartHomeExamAnswers) {
+  const pasted = answers.wokwiCodeTurns.trim();
+  return pasted.length > 0 && squash(pasted) === squash(SMART_HOME_TWO_LED_STARTER);
 }

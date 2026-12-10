@@ -18,7 +18,6 @@ import {
 } from '@/domains/unit-exams/smart-home-exam';
 import { computeSmartHomeGrade } from '@/domains/unit-exams/smart-home-grading';
 import { computeTotalGrade } from '@/domains/unit-exams/grading';
-import { getSmartHomeWokwiUrl } from '@/lib/unit-exams/smart-home-config';
 import { createSubmissionDownloadUrl, createSubmissionViewUrl } from '@/lib/unit-exams/storage';
 import type { ScratchAttempt } from '../actions';
 import ExamPasswordGate from './ExamPasswordGate';
@@ -66,7 +65,7 @@ export default async function ExamDetailPage({ params }: { params: Promise<{ exa
           title={SMART_HOME_EXAM_META.title}
           subtitle={SMART_HOME_EXAM_META.subtitle}
           buttonLabel="Start Smart Home Exam"
-          helperText="Your 50-minute timer starts when you unlock the exam. Have Floorplanner, Wokwi, and Straw.page ready in other tabs."
+          helperText="Your 60-minute timer starts when you unlock the exam. Have Floorplanner, Wokwi, and Straw.page ready in other tabs."
         >
           <SmartHomePractice studentName={studentName} />
         </ExamPasswordGate>
@@ -74,7 +73,7 @@ export default async function ExamDetailPage({ params }: { params: Promise<{ exa
     }
 
     if (attempt.status === 'submitted') {
-      const grade = computeSmartHomeGrade(attempt.teacherGrades);
+      const grade = computeSmartHomeGrade(attempt.teacherGrades, attempt.answers);
       const evidenceCount = SMART_HOME_EVIDENCE_SECTIONS.filter((s) => attempt.uploads[s]).length;
       return (
         <main className={styles.page}>
@@ -158,7 +157,6 @@ export default async function ExamDetailPage({ params }: { params: Promise<{ exa
       <SmartHomeExamClient
         initialAttempt={attempt}
         studentName={studentName}
-        wokwiUrl={getSmartHomeWokwiUrl()}
         evidenceLinks={evidenceLinks}
       />
     );

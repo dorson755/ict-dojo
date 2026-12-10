@@ -1,4 +1,8 @@
 import {
+  SMART_HOME_CHOICE_QUESTIONS,
+  SMART_HOME_EXAM_META,
+  SMART_HOME_PART_MAX,
+  SMART_HOME_QUESTIONS,
   SMART_HOME_REQUIRED_EVIDENCE,
   emptySmartHomeAnswers,
   normalizeSmartHomeAnswers,
@@ -7,10 +11,32 @@ import {
   type SmartHomeAttempt,
 } from '../smart-home-exam';
 import {
+  SMART_HOME_CHOICE_KEY,
   SMART_HOME_CRITERIA,
+  SMART_HOME_MODEL_ANSWERS,
   computeSmartHomeGrade,
   sanitizeSmartHomeGrades,
+  scoreSmartHomeChoices,
 } from '../smart-home-grading';
+
+const allCorrect = Object.fromEntries(
+  SMART_HOME_CHOICE_QUESTIONS.map((q) => [q.id, SMART_HOME_CHOICE_KEY[q.id]]),
+);
+
+function allAnswered() {
+  return {
+    ...emptySmartHomeAnswers(),
+    featureSentence: 'Porch light at the front door.',
+    delayReason: 'Slow is calm.',
+    choices: allCorrect,
+    written: {
+      qa3: 'Walls, door, labels',
+      qb5: 'Missing ;',
+      qb6: 'Wrong pin',
+      qc3: 'Title, plan, link',
+    },
+  };
+}
 
 function upload(section: keyof SmartHomeAttempt['uploads']) {
   return {
@@ -24,26 +50,75 @@ function upload(section: keyof SmartHomeAttempt['uploads']) {
 }
 
 describe('Smart Home Showcase exam definition', () => {
-  it('matches the marking scheme: A 6, B 16, C 8 = 30', () => {
+  it('keeps the practical at A 6, B 16, C 8 = 30', () => {
     const byPart = { A: 0, B: 0, C: 0 };
-    for (const c of SMART_HOME_CRITERIA) byPart[c.part] += c.max;
+    for (const c of SMART_HOME_CRITERIA) if (!('question' in c)) byPart[c.part] += c.max;
     expect(byPart).toEqual({ A: 6, B: 16, C: 8 });
-    expect(SMART_HOME_CRITERIA.map((c) => c.max)).toEqual([3, 3, 3, 3, 5, 5, 2, 2, 2, 1, 1]);
   });
 
-  it('requires floor plan, Wokwi, and website screenshots only', () => {
-    expect(SMART_HOME_REQUIRED_EVIDENCE).toEqual(['smartFloorPlan', 'smartWokwi', 'smartWebsite']);
+  it('adds 15 question marks spread across the parts', () => {
+    const byPart = { A: 0, B: 0, C: 0 };
+    for (const q of SMART_HOME_QUESTIONS) byPart[q.part] += q.marks;
+    expect(byPart).toEqual({ A: 4, B: 7, C: 4 });
+    expect(SMART_HOME_EXAM_META.questionMarks).toBe(15);
+    expect(SMART_HOME_EXAM_META.totalMarks).toBe(45);
+    expect(SMART_HOME_PART_MAX).toEqual({ A: 10, B: 23, C: 12 });
+    // Written questions are teacher-marked criteria with matching marks and model answers.
+    for (const q of SMART_HOME_QUESTIONS) {
+      if (q.kind !== 'written') continue;
+      const criterion = SMART_HOME_CRITERIA.find((c) => c.id === q.id);
+      expect(criterion?.max).toBe(q.marks);
+      expect(SMART_HOME_MODEL_ANSWERS[q.id]).toBeTruthy();
+    }
   });
 
-  it('totals core marks out of 30 and caps bonus at 2 (combined 32)', () => {
+  it('has a valid answer key that does not follow one position', () => {
+    for (const q of SMART_HOME_CHOICE_QUESTIONS) {
+      expect(SMART_HOME_CHOICE_KEY[q.id]).toBeLessThan(q.options.length);
+      expect(new Set(q.options).size).toBe(q.options.length);
+    }
+    expect(new Set(Object.values(SMART_HOME_CHOICE_KEY)).size).toBeGreaterThanOrEqual(3);
+  });
+
+  it('requires floor plan, both Wokwi projects, and website screenshots', () => {
+    expect(SMART_HOME_REQUIRED_EVIDENCE).toEqual([
+      'smartFloorPlan',
+      'smartWokwi',
+      'smartWokwiTurns',
+      'smartWebsite',
+    ]);
+  });
+
+  it('auto-marks multiple choice', () => {
+    expect(scoreSmartHomeChoices({ choices: allCorrect })).toMatchObject({ score: 8, max: 8 });
+    const wrong = scoreSmartHomeChoices({ choices: { qa1: 3, qb2: SMART_HOME_CHOICE_KEY.qb2 } });
+    expect(wrong.score).toBe(1);
+    expect(wrong.parts).toEqual({ A: 0, B: 1, C: 0 });
+    expect(scoreSmartHomeChoices(undefined).score).toBe(0);
+  });
+
+  it('totals 45 core marks and caps bonus at 2 (combined 47)', () => {
     const full = Object.fromEntries(SMART_HOME_CRITERIA.map((c) => [c.id, c.max]));
-    const grade = computeSmartHomeGrade({ ...full, bonus: 2 });
-    expect(grade).toMatchObject({ core: 30, bonus: 2, total: 32, coreMax: 30, maxTotal: 32 });
-    expect(grade.parts).toEqual({ A: 6, B: 16, C: 8 });
+    const grade = computeSmartHomeGrade({ ...full, bonus: 2 }, { choices: allCorrect });
+    expect(grade).toMatchObject({
+      core: 45,
+      practical: 30,
+      questions: 15,
+      bonus: 2,
+      total: 47,
+      coreMax: 45,
+      maxTotal: 47,
+    });
+    expect(grade.parts).toEqual(SMART_HOME_PART_MAX);
     expect(grade.manualComplete).toBe(true);
 
-    const partial = computeSmartHomeGrade({ a1: 2, b4: 4 });
+    const partial = computeSmartHomeGrade({ a1: 2, b4: 4 }, { choices: {} });
     expect(partial).toMatchObject({ core: 6, bonus: 0, manualComplete: false });
+
+    const noWritten = Object.fromEntries(
+      SMART_HOME_CRITERIA.filter((c) => !('question' in c)).map((c) => [c.id, c.max]),
+    );
+    expect(computeSmartHomeGrade(noWritten, undefined).manualComplete).toBe(false);
   });
 
   it('clamps teacher marks to each criterion and the bonus limit', () => {
@@ -59,8 +134,15 @@ describe('Smart Home Showcase exam definition', () => {
       wokwiCode: 'x'.repeat(30000),
       partBDone: { blink: true, pattern: 'yes', hack: true },
       partCDone: { link: true },
+      choices: { qa1: 1, qa2: 9, qb1: '2', qb2: -1, qc1: 1.5, zz: 0 },
+      written: { qa3: 'Walls', qb5: 7, hack: 'x', qc3: 'y'.repeat(5000) },
       extra: 'ignored',
     });
+    expect(clean.choices).toEqual({ qa1: 1 });
+    expect(clean.written.qa3).toBe('Walls');
+    expect(clean.written.qb5).toBeUndefined();
+    expect(clean.written.qc3).toHaveLength(2000);
+    expect(Object.keys(clean.written)).not.toContain('hack');
     expect(clean.featureSentence).toBe('Porch light');
     expect(clean.delayReason).toBe('');
     expect(clean.wokwiCode).toHaveLength(20000);
@@ -76,21 +158,24 @@ describe('Smart Home Showcase exam definition', () => {
 
   it('reports missing required work for the review step', () => {
     const empty = smartHomeProgress(emptySmartHomeAnswers(), {});
-    expect(empty.missing).toHaveLength(5);
+    expect(empty.missing).toHaveLength(9);
+    expect(empty.missing).toContain('Part B questions (6 not answered)');
 
-    const done = smartHomeProgress(
-      {
-        ...emptySmartHomeAnswers(),
-        featureSentence: 'Porch light at the front door.',
-        delayReason: 'Slow is calm.',
-      },
-      {
-        smartFloorPlan: upload('smartFloorPlan'),
-        smartWokwi: upload('smartWokwi'),
-        smartWebsite: upload('smartWebsite'),
-      },
-    );
+    const uploads = {
+      smartFloorPlan: upload('smartFloorPlan'),
+      smartWokwi: upload('smartWokwi'),
+      smartWokwiTurns: upload('smartWokwiTurns'),
+      smartWebsite: upload('smartWebsite'),
+    };
+    const done = smartHomeProgress(allAnswered(), uploads);
     expect(done.missing).toEqual([]);
     expect(done.partA.done && done.partB.done && done.partC.done).toBe(true);
+
+    const blankWritten = smartHomeProgress(
+      { ...allAnswered(), written: { ...allAnswered().written, qb6: '   ' } },
+      uploads,
+    );
+    expect(blankWritten.missing).toEqual(['Part B questions (1 not answered)']);
+    expect(blankWritten.partB.done).toBe(false);
   });
 });
