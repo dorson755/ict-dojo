@@ -1,4 +1,4 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   experimental: {
@@ -7,7 +7,9 @@ const nextConfig: NextConfig = {
   serverExternalPackages: [
     '@aws-sdk/client-dynamodb',
     '@aws-sdk/lib-dynamodb',
-    '@aws-sdk/client-cognito-identity-provider'
+    '@aws-sdk/client-cognito-identity-provider',
+    'pdf-parse',
+    'pdfjs-dist',
   ],
   async headers() {
     return [

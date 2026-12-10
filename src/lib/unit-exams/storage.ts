@@ -1,4 +1,9 @@
-import { GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  GetObjectCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import type { UnitExamAttempt, UnitExamId, UploadSection } from '@/domains/unit-exams/types';
@@ -67,7 +72,8 @@ export function validateSubmissionFile(
   const ext = dotIndex >= 0 ? safeName.slice(dotIndex).toLowerCase() : '';
 
   if (!SECTION_ALLOWED_EXTENSIONS[section].has(ext)) {
-    const expected = section === 'sectionC' ? '.docx, .doc, or .pdf' : '.docx, .doc, .pdf, or image (.png/.jpg)';
+    const expected =
+      section === 'sectionC' ? '.docx, .doc, or .pdf' : '.docx, .doc, .pdf, or image (.png/.jpg)';
     throw new Error(`Please upload a valid ${expected} file.`);
   }
   if (!Number.isInteger(size) || size < 1 || size > MAX_SUBMISSION_BYTES) {
@@ -167,6 +173,36 @@ export async function verifyUploadedSubmission(
     contentType: head.ContentType || 'application/octet-stream',
     size: head.ContentLength,
   };
+}
+
+export async function getSubmissionObject(
+  key: string,
+  versionId?: string,
+): Promise<{ bytes: Uint8Array; contentType: string }> {
+  const res = await s3.send(
+    new GetObjectCommand({
+      Bucket: getBucket(),
+      Key: key,
+      ...(versionId ? { VersionId: versionId } : {}),
+    }),
+  );
+  if (!res.Body) {
+    throw new Error('Stored submission object is empty.');
+  }
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of res.Body as AsyncIterable<Uint8Array>) {
+    size += chunk.byteLength;
+    if (size > MAX_SUBMISSION_BYTES) throw new Error('Stored file exceeds the review size limit.');
+    chunks.push(chunk);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { bytes, contentType: res.ContentType || 'application/octet-stream' };
 }
 
 export async function createSubmissionDownloadUrl(

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   SECTION_A_MATCHING,
@@ -12,7 +12,8 @@ import {
 } from '@/domains/unit-exams/keyboarding-exam';
 import { computeTotalGrade, scoreKeyboardingExam } from '@/domains/unit-exams/grading';
 import type { UnitExamAttempt } from '@/domains/unit-exams/types';
-import { reopenStudentExam, saveTeacherGrades } from '../actions';
+import { reopenStudentExam, saveTeacherGrades, suggestKeyboardingGrades } from '../actions';
+import type { AiGradeSuggestion, AiGradedField } from '@/lib/unit-exams/ai-grading';
 import styles from '../teacher-exams.module.css';
 
 export default function GradingFormClient({
@@ -42,6 +43,36 @@ export default function GradingFormClient({
   const [saving, setSaving] = useState(false);
   const [reopening, setReopening] = useState(false);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [aiConsent, setAiConsent] = useState(false);
+  const [suggesting, startSuggestion] = useTransition();
+  const [suggestion, setSuggestion] = useState<AiGradeSuggestion | null>(null);
+  const [suggestionError, setSuggestionError] = useState('');
+  const aiFields = {
+    q1: { label: 'Question 1', value: q1, set: setQ1 },
+    q2: { label: 'Question 2', value: q2, set: setQ2 },
+    q3: { label: 'Question 3', value: q3, set: setQ3 },
+    q4: { label: 'Question 4', value: q4, set: setQ4 },
+    sectionB: {
+      label: 'Section B: Proofreading',
+      value: sectionBOverride,
+      set: setSectionBOverride,
+    },
+    sectionC: { label: 'Section C: Business letter', value: sectionC, set: setSectionC },
+    sectionD: { label: 'Section D: Envelope', value: sectionD, set: setSectionD },
+  };
+
+  function handleSuggest() {
+    setSuggestionError('');
+    startSuggestion(async () => {
+      try {
+        const result = await suggestKeyboardingGrades(attempt.studentId);
+        if (result.ok) setSuggestion(result.data);
+        else setSuggestionError(result.error);
+      } catch {
+        setSuggestionError('Could not request AI suggestions. No marks were changed.');
+      }
+    });
+  }
 
   const parseNum = (v: string) => {
     const trimmed = v.trim();
@@ -98,6 +129,99 @@ export default function GradingFormClient({
 
   return (
     <form onSubmit={handleSave}>
+      <section className={styles.panel} aria-labelledby="ai-grading-title">
+        <h2 id="ai-grading-title" className={styles.panelTitle}>
+          AI Grading Suggestions
+        </h2>
+        <p className={styles.subtitle}>
+          Groq suggests marks for short answers, proofreading, the letter, and the envelope.
+          Multiple choice and matching keep their existing automatic marks. Suggestions do not
+          change or save your grades. Review each one before using it.
+        </p>
+        <p className={styles.rubricHint}>
+          Document scores are provisional: inspect layout, spacing, font sizes, and envelope
+          positions yourself. Images, scanned PDFs, and legacy .doc files require manual grading.
+        </p>
+        <label className={styles.aiConsent}>
+          <input
+            type="checkbox"
+            checked={aiConsent}
+            disabled={suggesting}
+            onChange={(e) => setAiConsent(e.target.checked)}
+          />
+          I approve sending this student&apos;s answers and extracted document text to Groq for this
+          review. Profile names and emails are not added; document contents may contain personal
+          information. API usage may incur charges.
+        </label>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          disabled={
+            !aiConsent || suggesting || saving || reopening || attempt.status !== 'submitted'
+          }
+          onClick={handleSuggest}
+        >
+          {suggesting ? 'Generating Suggestions...' : 'Get AI Suggestions'}
+        </button>
+        {attempt.status !== 'submitted' && (
+          <p className={styles.rubricHint}>Available after submission.</p>
+        )}
+        <div aria-live="polite">
+          {suggestionError && <p className={styles.noticeErr}>{suggestionError}</p>}
+          {suggestion && (
+            <div className={styles.aiResults}>
+              {suggestion.warnings.length > 0 && (
+                <ul className={styles.aiWarnings}>
+                  {suggestion.warnings.map((warning, i) => (
+                    <li key={i}>{warning}</li>
+                  ))}
+                </ul>
+              )}
+              {(Object.keys(aiFields) as AiGradedField[]).map((field) => {
+                const item = suggestion.fields[field];
+                if (!item)
+                  return <p key={field}>{aiFields[field].label}: Manual grading required.</p>;
+                return (
+                  <div key={field} className={styles.itemRow}>
+                    <div>
+                      <strong>
+                        {aiFields[field].label}: {item.score} / {item.max}
+                      </strong>
+                      <p>{item.rationale}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      disabled={saving || reopening || suggesting}
+                      onClick={() => aiFields[field].set(item.score.toString())}
+                    >
+                      Use score
+                    </button>
+                  </div>
+                );
+              })}
+              {suggestion.overallFeedback && (
+                <div className={styles.answerBox}>
+                  <strong>Suggested feedback</strong>
+                  <p>{suggestion.overallFeedback}</p>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={saving || reopening || suggesting}
+                    onClick={() => setFeedback(suggestion.overallFeedback)}
+                  >
+                    Use feedback
+                  </button>
+                </div>
+              )}
+              <p className={styles.rubricHint}>
+                Using a suggestion fills the form only. Click Save Grades when your review is
+                complete.
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
       {/* Typing Benchmark */}
       <section className={styles.panel}>
         <h2 className={styles.panelTitle}>2-Minute Typing Benchmark (Ungraded)</h2>
@@ -152,7 +276,8 @@ export default function GradingFormClient({
       {/* Section A MC + Matching (Auto-graded) */}
       <section className={styles.panel}>
         <h2 className={styles.panelTitle}>
-          Section A: Multiple Choice &amp; Matching (Auto-graded: {auto.multipleChoiceScore + auto.matchingScore} / 10)
+          Section A: Multiple Choice &amp; Matching (Auto-graded:{' '}
+          {auto.multipleChoiceScore + auto.matchingScore} / 10)
         </h2>
         <div className={styles.itemRow}>
           <div>
@@ -240,9 +365,7 @@ export default function GradingFormClient({
                     ? attempt.uploads.sectionC.filename
                     : 'No letter file uploaded'}
                 </strong>
-                <p className={styles.rubricHint}>
-                  Marking focus: {SECTION_C_PROMPT.markingFocus}
-                </p>
+                <p className={styles.rubricHint}>Marking focus: {SECTION_C_PROMPT.markingFocus}</p>
               </div>
               {sectionCDownloadUrl && (
                 <a className="btn btn-primary" href={sectionCDownloadUrl}>
@@ -335,14 +458,18 @@ export default function GradingFormClient({
         )}
 
         <div className={styles.actionsBar}>
-          <button type="submit" className="btn btn-primary" disabled={saving}>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={saving || suggesting || reopening}
+          >
             {saving ? 'Saving Grades...' : 'Save Grades'}
           </button>
           {attempt.status === 'submitted' && (
             <button
               type="button"
               className="btn btn-secondary"
-              disabled={reopening}
+              disabled={reopening || suggesting || saving}
               onClick={() => void handleReopen()}
             >
               {reopening ? 'Reopening...' : 'Reopen Exam for Student'}

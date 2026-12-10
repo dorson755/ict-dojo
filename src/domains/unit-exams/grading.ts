@@ -6,10 +6,7 @@ import {
 import type { AutoScoreBreakdown, ExamAnswers, TeacherGrades } from './types';
 
 function normalizeText(value: string): string {
-  return value
-    .replace(/\r\n/g, '\n')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return value.replace(/\r\n/g, '\n').replace(/\s+/g, ' ').trim();
 }
 
 function normalizeSentence(value: string): string {
@@ -37,7 +34,8 @@ export function scoreSectionB(rawAnswer: string): { score: number; exact: boolea
       matched++;
     }
   }
-  const partial = matched === 0 ? 0 : Math.min(14, Math.round((matched / EXPECTED_SENTENCES.length) * 15));
+  const partial =
+    matched === 0 ? 0 : Math.min(14, Math.round((matched / EXPECTED_SENTENCES.length) * 15));
   return { score: partial, exact: false };
 }
 
@@ -76,6 +74,20 @@ export function scoreKeyboardingExam(answers: ExamAnswers): AutoScoreBreakdown {
     autoSubtotal: multipleChoiceScore + matchingScore + sectionB.score,
   };
 }
+
+/**
+ * Maximum marks for every teacher-graded field on the keyboarding exam.
+ * Shared by the save action and AI suggestion validation.
+ */
+export const TEACHER_GRADE_MAXES = {
+  q1: 3,
+  q2: 2,
+  q3: 2,
+  q4: 1,
+  sectionBOverride: 15,
+  sectionC: 30,
+  sectionD: 15,
+} as const;
 
 export function computeTotalGrade(
   autoScore: AutoScoreBreakdown | undefined,
