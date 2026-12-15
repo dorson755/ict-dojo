@@ -74,6 +74,8 @@ export async function GET(request: Request) {
       `Core Total (/${SMART_HOME_EXAM_META.totalMarks})`,
       `Bonus (/${SMART_HOME_EXAM_META.maxBonus})`,
       `Total incl. Bonus (/${SMART_HOME_EXAM_META.totalMarks + SMART_HOME_EXAM_META.maxBonus})`,
+      'Final Score Override',
+      'Override Note',
       'Feature Sentence',
       'Delay Reason',
       ...SMART_HOME_WRITTEN_QUESTIONS.map((q) => `${q.id.toUpperCase()} written answer`),
@@ -99,11 +101,13 @@ export async function GET(request: Request) {
         ...SMART_HOME_CRITERIA.map((c) => a.teacherGrades?.[c.id] ?? ''),
         ...SMART_HOME_CHOICE_QUESTIONS.map((q) => {
           const picked = answers.choices[q.id];
-          return picked === undefined
-            ? ''
-            : `${q.options[picked]} (${choices.correct[q.id] ? 1 : 0})`;
+          if (picked === undefined) return '';
+          const override = a.teacherGrades?.overrides?.questions?.[q.id];
+          const mark =
+            override !== undefined ? `${override} (override)` : choices.correct[q.id] ? 1 : 0;
+          return `${q.options[picked]} (${mark})`;
         }),
-        choices.score,
+        grade.choiceScore,
         graded ? grade.parts.A : '',
         graded ? grade.parts.B : '',
         graded ? grade.parts.C : '',
@@ -112,6 +116,8 @@ export async function GET(request: Request) {
         graded ? grade.core : '',
         a.teacherGrades?.bonus ?? '',
         graded ? grade.total : '',
+        a.teacherGrades?.overrides?.finalScore ?? '',
+        a.teacherGrades?.overrides?.note ?? '',
         answers.featureSentence,
         answers.delayReason,
         ...SMART_HOME_WRITTEN_QUESTIONS.map((q) => answers.written[q.id] ?? ''),
@@ -156,6 +162,8 @@ export async function GET(request: Request) {
       'D3 (/2)',
       'D4 (/3)',
       'Total (/50)',
+      'Score Override',
+      'Override Note',
       'Wokwi Code',
       'Feedback',
     ];
@@ -183,6 +191,8 @@ export async function GET(request: Request) {
         auto.d3Score,
         a.teacherGrades?.d4 ?? '',
         grade.total,
+        a.teacherGrades?.overrides?.finalScore ?? '',
+        a.teacherGrades?.overrides?.note ?? '',
         a.answers.wokwiCode ?? '',
         a.teacherGrades?.feedback ?? '',
       ]
@@ -219,6 +229,8 @@ export async function GET(request: Request) {
     'Section C (/30)',
     'Section D (/15)',
     'Total (/78)',
+    'Score Override',
+    'Override Note',
     'Section C File',
     'Section D File',
     'Feedback',
@@ -246,6 +258,8 @@ export async function GET(request: Request) {
       a.teacherGrades?.sectionC ?? '',
       a.teacherGrades?.sectionD ?? '',
       grade.total,
+      a.teacherGrades?.overrides?.finalScore ?? '',
+      a.teacherGrades?.overrides?.note ?? '',
       a.uploads.sectionC?.filename ?? '',
       a.uploads.sectionD?.filename ?? '',
       a.teacherGrades?.feedback ?? '',

@@ -10,10 +10,20 @@ import {
   SECTION_C_PROMPT,
   SECTION_D_PROMPT,
 } from '@/domains/unit-exams/keyboarding-exam';
-import { computeTotalGrade, scoreKeyboardingExam } from '@/domains/unit-exams/grading';
+import {
+  computeTotalGrade,
+  KEYBOARDING_AUTO_QUESTION_MAXES,
+  KEYBOARDING_TOTAL_MAX,
+  scoreKeyboardingExam,
+} from '@/domains/unit-exams/grading';
 import type { UnitExamAttempt } from '@/domains/unit-exams/types';
 import { reopenStudentExam, saveTeacherGrades, suggestKeyboardingGrades } from '../actions';
 import type { AiGradeSuggestion, AiGradedField } from '@/lib/unit-exams/ai-grading';
+import ScoreOverridesPanel, {
+  parseOverrideInputs,
+  useOverrideInputs,
+  type OverrideRow,
+} from './ScoreOverridesPanel';
 import styles from '../teacher-exams.module.css';
 
 export default function GradingFormClient({
@@ -39,6 +49,9 @@ export default function GradingFormClient({
   const [sectionC, setSectionC] = useState(existing?.sectionC?.toString() ?? '');
   const [sectionD, setSectionD] = useState(existing?.sectionD?.toString() ?? '');
   const [feedback, setFeedback] = useState(existing?.feedback ?? '');
+  const overrideInputs = useOverrideInputs(existing?.overrides);
+  const parsedOverrides = () =>
+    parseOverrideInputs(overrideInputs, KEYBOARDING_AUTO_QUESTION_MAXES, KEYBOARDING_TOTAL_MAX);
 
   const [saving, setSaving] = useState(false);
   const [reopening, setReopening] = useState(false);
@@ -89,6 +102,7 @@ export default function GradingFormClient({
     sectionBOverride: parseNum(sectionBOverride),
     sectionC: parseNum(sectionC),
     sectionD: parseNum(sectionD),
+    overrides: parsedOverrides(),
   });
 
   async function handleSave(e: React.FormEvent) {
@@ -103,6 +117,7 @@ export default function GradingFormClient({
       sectionBOverride: parseNum(sectionBOverride),
       sectionC: parseNum(sectionC),
       sectionD: parseNum(sectionD),
+      overrides: parsedOverrides(),
       feedback,
     });
     setSaving(false);
@@ -431,10 +446,31 @@ export default function GradingFormClient({
         </div>
       </section>
 
+      {/* Score Overrides */}
+      <ScoreOverridesPanel
+        rows={[
+          ...SECTION_A_MULTIPLE_CHOICE.map<OverrideRow>((q) => ({
+            id: q.id,
+            label: `Q${q.number} (multiple choice)`,
+            max: q.marks,
+            autoMark: auto.multipleChoiceDetails[q.id] ? q.marks : 0,
+          })),
+          ...SECTION_A_MATCHING.map<OverrideRow>((item) => ({
+            id: item.id,
+            label: `Matching: ${item.markLabel}`,
+            max: 1,
+            autoMark: auto.matchingDetails[item.id] ? 1 : 0,
+          })),
+        ]}
+        finalMax={KEYBOARDING_TOTAL_MAX}
+        inputs={overrideInputs}
+      />
+
       {/* Feedback & Actions */}
       <section className={styles.panel}>
         <h2 className={styles.panelTitle}>
           Total Score: {liveTotal.total} / {liveTotal.maxTotal}
+          {liveTotal.finalOverridden && <span className={styles.overrideBadge}>override</span>}
         </h2>
         <label className={styles.summaryLabel} htmlFor="teacher-feedback">
           Teacher Feedback (optional — shown to student on receipt once graded)

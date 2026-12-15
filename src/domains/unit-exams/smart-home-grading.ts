@@ -6,6 +6,8 @@ import {
   type SmartHomeChoiceId,
   type SmartHomeExamAnswers,
 } from './smart-home-exam';
+import { overrideOr, sanitizeScoreOverrides } from './overrides';
+import type { ExamScoreOverrides } from './types';
 
 // Teacher-only marking data. Keep this module out of student-facing client components.
 
@@ -104,10 +106,18 @@ export type SmartHomeCriterionId = (typeof SMART_HOME_CRITERIA)[number]['id'];
 
 export type SmartHomeTeacherGrades = Partial<Record<SmartHomeCriterionId, number>> & {
   bonus?: number;
+  overrides?: ExamScoreOverrides;
   feedback?: string;
   gradedBy?: string;
   gradedAt?: string;
 };
+
+/** Maximum mark for each auto-marked choice question, for teacher overrides. */
+export const SMART_HOME_CHOICE_MAXES: Record<string, number> = Object.fromEntries(
+  SMART_HOME_CHOICE_QUESTIONS.map((q) => [q.id, q.marks]),
+);
+
+export const SMART_HOME_FINAL_MAX = SMART_HOME_EXAM_META.totalMarks + SMART_HOME_EXAM_META.maxBonus;
 
 export function sanitizeSmartHomeGrades(
   grades: Partial<SmartHomeTeacherGrades>,
@@ -119,6 +129,12 @@ export function sanitizeSmartHomeGrades(
   }
   const bonus = clampMark(grades.bonus, SMART_HOME_EXAM_META.maxBonus);
   if (bonus !== undefined) out.bonus = bonus;
+  const overrides = sanitizeScoreOverrides(
+    grades.overrides,
+    SMART_HOME_CHOICE_MAXES,
+    SMART_HOME_FINAL_MAX,
+  );
+  if (overrides) out.overrides = overrides;
   out.feedback = cleanText(grades.feedback, MAX_TEXT).trim();
   return out;
 }
@@ -142,9 +158,17 @@ export function computeSmartHomeGrade(
   questions: number;
   choiceScore: number;
   manualComplete: boolean;
+  finalOverridden: boolean;
 } {
   const choices = scoreSmartHomeChoices(answers);
-  const parts = { ...choices.parts };
+  const overrides = grades?.overrides;
+  const parts = { A: 0, B: 0, C: 0 };
+  let choiceScore = 0;
+  for (const q of SMART_HOME_CHOICE_QUESTIONS) {
+    const mark = overrideOr(overrides, q.id, q.marks, choices.correct[q.id] ? q.marks : 0);
+    choiceScore += mark;
+    parts[q.part] += mark;
+  }
   let practical = 0;
   let written = 0;
   let manualComplete = true;
@@ -158,19 +182,27 @@ export function computeSmartHomeGrade(
     else practical += mark;
     parts[criterion.part] += mark;
   }
-  const core = practical + written + choices.score;
   const bonus = Math.min(grades?.bonus ?? 0, SMART_HOME_EXAM_META.maxBonus);
+  const finalOverride = overrides?.finalScore;
+  const maxTotal = SMART_HOME_EXAM_META.totalMarks + SMART_HOME_EXAM_META.maxBonus;
+  // With a final-score override, keep core + bonus = total true so every
+  // display stays consistent: the core absorbs the override minus the bonus.
+  const core =
+    finalOverride !== undefined
+      ? Math.max(0, Math.min(maxTotal, finalOverride) - bonus)
+      : practical + written + choiceScore;
   return {
     core,
     bonus,
     total: core + bonus,
     practical,
-    questions: written + choices.score,
-    choiceScore: choices.score,
+    questions: written + choiceScore,
+    choiceScore,
     coreMax: SMART_HOME_EXAM_META.totalMarks,
-    maxTotal: SMART_HOME_EXAM_META.totalMarks + SMART_HOME_EXAM_META.maxBonus,
+    maxTotal,
     parts,
     manualComplete,
+    finalOverridden: finalOverride !== undefined,
   };
 }
 

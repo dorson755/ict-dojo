@@ -2,12 +2,20 @@
 
 import { revalidatePath } from 'next/cache';
 import { KEYBOARDING_EXAM_ID } from '@/domains/unit-exams/keyboarding-exam';
-import { scoreKeyboardingExam, TEACHER_GRADE_MAXES } from '@/domains/unit-exams/grading';
 import {
+  KEYBOARDING_AUTO_QUESTION_MAXES,
+  KEYBOARDING_TOTAL_MAX,
+  scoreKeyboardingExam,
+  TEACHER_GRADE_MAXES,
+} from '@/domains/unit-exams/grading';
+import {
+  SCRATCH_AUTO_SECTION_MAXES,
   SCRATCH_EXAM_ID,
+  SCRATCH_TOTAL_MAX,
   scoreScratchExam,
   type ScratchTeacherGrades,
 } from '@/domains/unit-exams/scratch-exam';
+import { sanitizeScoreOverrides } from '@/domains/unit-exams/overrides';
 import { SMART_HOME_EXAM_ID, type SmartHomeAttempt } from '@/domains/unit-exams/smart-home-exam';
 import {
   sanitizeSmartHomeGrades,
@@ -97,6 +105,11 @@ export async function saveTeacherGrades(
       sectionBOverride: clampScore(grades.sectionBOverride, TEACHER_GRADE_MAXES.sectionBOverride),
       sectionC: clampScore(grades.sectionC, TEACHER_GRADE_MAXES.sectionC),
       sectionD: clampScore(grades.sectionD, TEACHER_GRADE_MAXES.sectionD),
+      overrides: sanitizeScoreOverrides(
+        grades.overrides,
+        KEYBOARDING_AUTO_QUESTION_MAXES,
+        KEYBOARDING_TOTAL_MAX,
+      ),
       feedback: (grades.feedback || '').trim(),
       gradedBy: teacher.name || teacher.email || teacher.id,
       gradedAt: new Date().toISOString(),
@@ -140,6 +153,11 @@ export async function saveScratchTeacherGrades(
       d1: clampScore(grades.d1, 2),
       d2: clampScore(grades.d2, 3),
       d4: clampScore(grades.d4, 3),
+      overrides: sanitizeScoreOverrides(
+        grades.overrides,
+        SCRATCH_AUTO_SECTION_MAXES,
+        SCRATCH_TOTAL_MAX,
+      ),
       feedback: (grades.feedback || '').trim(),
       gradedBy: teacher.name || teacher.email || teacher.id,
       gradedAt: new Date().toISOString(),

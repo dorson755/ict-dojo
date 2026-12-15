@@ -7,7 +7,7 @@ const EXAMS: { id: UnitExamId; label: string }[] = [
   { id: 'hs-smart-home-showcase', label: 'High School Smart Home Showcase' },
 ];
 
-export default function TeacherExamNav({ active }: { active: UnitExamId }) {
+export default function TeacherExamNav({ active }: { active: UnitExamId | 'all-scores' }) {
   return (
     <nav
       style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}
@@ -23,6 +23,13 @@ export default function TeacherExamNav({ active }: { active: UnitExamId }) {
           {exam.label}
         </Link>
       ))}
+      <Link
+        className={`btn ${active === 'all-scores' ? 'btn-primary' : 'btn-secondary'}`}
+        href="/teacher/exams/scores"
+        aria-current={active === 'all-scores' ? 'page' : undefined}
+      >
+        All Final Scores
+      </Link>
     </nav>
   );
 }

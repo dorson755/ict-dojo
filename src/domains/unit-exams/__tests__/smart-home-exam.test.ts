@@ -137,6 +137,44 @@ describe('Smart Home Showcase exam definition', () => {
     expect(computeSmartHomeGrade(noWritten, undefined).manualComplete).toBe(false);
   });
 
+  it('applies choice overrides and a final score override', () => {
+    const full = Object.fromEntries(SMART_HOME_CRITERIA.map((c) => [c.id, c.max]));
+
+    // No choices answered (auto 0), but the teacher awards qb1 by override.
+    const overridden = computeSmartHomeGrade(
+      { ...full, overrides: { questions: { qa1: 0, qb1: 1 } } },
+      { choices: {} },
+    );
+    expect(overridden.choiceScore).toBe(1);
+    expect(overridden.core).toBe(28 + 7 + 1);
+    expect(overridden.questions).toBe(7 + 1);
+    expect(overridden.finalOverridden).toBe(false);
+
+    // Computed would be 45; the teacher sets the whole exam to 44 with 2 bonus.
+    const finalOnly = computeSmartHomeGrade(
+      { ...full, bonus: 2, overrides: { finalScore: 44 } },
+      { choices: allCorrect },
+    );
+    expect(finalOnly).toMatchObject({
+      core: 42,
+      bonus: 2,
+      total: 44,
+      finalOverridden: true,
+    });
+  });
+
+  it('sanitizes overrides inside smart home grades', () => {
+    const clean = sanitizeSmartHomeGrades({
+      a1: 3,
+      overrides: { questions: { qa1: 5, zz: 1 }, finalScore: 99, note: ' ok ' },
+    });
+    expect(clean.overrides).toEqual({
+      questions: { qa1: 1 },
+      finalScore: 45,
+      note: 'ok',
+    });
+  });
+
   it('clamps teacher marks to each criterion and the bonus limit', () => {
     const clean = sanitizeSmartHomeGrades({ a1: 9, b3: -1, c4: 0.74, bonus: 5, feedback: ' ok ' });
     expect(clean).toMatchObject({ a1: 3, b3: 0, c4: 0.5, bonus: 2, feedback: 'ok' });

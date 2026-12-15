@@ -3,6 +3,7 @@ import {
   SECTION_A_MULTIPLE_CHOICE,
   SECTION_B_EXPECTED,
 } from './keyboarding-exam';
+import { overrideOr } from './overrides';
 import type { AutoScoreBreakdown, ExamAnswers, TeacherGrades } from './types';
 
 function normalizeText(value: string): string {
@@ -96,9 +97,20 @@ export function computeTotalGrade(
   total: number;
   maxTotal: number;
   manualComplete: boolean;
+  finalOverridden: boolean;
 } {
-  const mc = autoScore?.multipleChoiceScore ?? 0;
-  const matching = autoScore?.matchingScore ?? 0;
+  const overrides = teacherGrades?.overrides;
+  const mc = SECTION_A_MULTIPLE_CHOICE.reduce(
+    (sum, q) =>
+      sum +
+      overrideOr(overrides, q.id, q.marks, autoScore?.multipleChoiceDetails?.[q.id] ? q.marks : 0),
+    0,
+  );
+  const matching = SECTION_A_MATCHING.reduce(
+    (sum, item) =>
+      sum + overrideOr(overrides, item.id, 1, autoScore?.matchingDetails?.[item.id] ? 1 : 0),
+    0,
+  );
   const secB = teacherGrades?.sectionBOverride ?? autoScore?.sectionBScore ?? 0;
   const q1 = teacherGrades?.q1 ?? 0;
   const q2 = teacherGrades?.q2 ?? 0;
@@ -115,9 +127,27 @@ export function computeTotalGrade(
     teacherGrades?.sectionC !== undefined &&
     teacherGrades?.sectionD !== undefined;
 
+  const maxTotal = 78;
+  const computed = mc + matching + secB + q1 + q2 + q3 + q4 + secC + secD;
+  const finalOverride = overrides?.finalScore;
+  const total =
+    finalOverride !== undefined ? Math.max(0, Math.min(maxTotal, finalOverride)) : computed;
+
   return {
-    total: mc + matching + secB + q1 + q2 + q3 + q4 + secC + secD,
-    maxTotal: 78,
+    total,
+    maxTotal,
     manualComplete,
+    finalOverridden: finalOverride !== undefined,
   };
 }
+
+/**
+ * Maximum mark for every auto-graded keyboarding question. Shared by the save
+ * action (to clamp teacher overrides) and the grading form.
+ */
+export const KEYBOARDING_AUTO_QUESTION_MAXES: Record<string, number> = {
+  ...Object.fromEntries(SECTION_A_MULTIPLE_CHOICE.map((q) => [q.id, q.marks])),
+  ...Object.fromEntries(SECTION_A_MATCHING.map((item) => [item.id, 1])),
+};
+
+export const KEYBOARDING_TOTAL_MAX = 78;

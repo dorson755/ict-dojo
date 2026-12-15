@@ -321,3 +321,19 @@
   font-weight: 500;
   color: var(--ink-3);
 }
+
+.overrideGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--space-3) var(--space-4);
+  margin: var(--space-4) 0;
+}
+
+.overrideBadge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: 700;
+  color: var(--danger, #b3261e);
+  white-space: nowrap;
+}

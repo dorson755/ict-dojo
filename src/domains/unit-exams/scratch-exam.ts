@@ -1,4 +1,5 @@
-import type { ExamAnswers, UnitExamId } from './types';
+import type { ExamAnswers, ExamScoreOverrides, UnitExamId } from './types';
+import { overrideOr } from './overrides';
 
 export interface ScratchAutoScoreBreakdown {
   a1Score: number;
@@ -22,6 +23,7 @@ export interface ScratchTeacherGrades {
   d1?: number; // 0-2
   d2?: number; // 0-3
   d4?: number; // 0-3
+  overrides?: ExamScoreOverrides;
   feedback?: string;
   gradedBy?: string;
   gradedAt?: string;
@@ -259,11 +261,31 @@ export function scoreScratchExam(answers: ScratchExamAnswers): ScratchAutoScoreB
   };
 }
 
+/**
+ * Maximum mark for every auto-graded scratch section. Shared by the save
+ * action (to clamp teacher overrides) and the grading form.
+ */
+export const SCRATCH_AUTO_SECTION_MAXES = {
+  a1: 5,
+  a2: 5,
+  b1: 3,
+  b3: 3,
+  d3: 2,
+} as const;
+
+export const SCRATCH_TOTAL_MAX = 50;
+
 export function computeScratchTotalGrade(
   auto: ScratchAutoScoreBreakdown | undefined,
   teacher: ScratchTeacherGrades | undefined,
-): { total: number; maxTotal: number; manualComplete: boolean } {
-  const autoPart = auto?.autoSubtotal ?? 0;
+): { total: number; maxTotal: number; manualComplete: boolean; finalOverridden: boolean } {
+  const overrides = teacher?.overrides;
+  const autoPart =
+    overrideOr(overrides, 'a1', SCRATCH_AUTO_SECTION_MAXES.a1, auto?.a1Score ?? 0) +
+    overrideOr(overrides, 'a2', SCRATCH_AUTO_SECTION_MAXES.a2, auto?.a2Score ?? 0) +
+    overrideOr(overrides, 'b1', SCRATCH_AUTO_SECTION_MAXES.b1, auto?.b1Score ?? 0) +
+    overrideOr(overrides, 'b3', SCRATCH_AUTO_SECTION_MAXES.b3, auto?.b3Score ?? 0) +
+    overrideOr(overrides, 'd3', SCRATCH_AUTO_SECTION_MAXES.d3, auto?.d3Score ?? 0);
   const b2 = teacher?.b2 ?? 0;
   const c1 = teacher?.c1 ?? 0;
   const c2 = teacher?.c2 ?? 0;
@@ -281,10 +303,18 @@ export function computeScratchTotalGrade(
     teacher?.d2 !== undefined &&
     teacher?.d4 !== undefined;
 
+  const computed = autoPart + b2 + c1 + c2 + c3 + d1 + d2 + d4;
+  const finalOverride = overrides?.finalScore;
+  const total =
+    finalOverride !== undefined
+      ? Math.max(0, Math.min(SCRATCH_TOTAL_MAX, finalOverride))
+      : computed;
+
   return {
-    total: autoPart + b2 + c1 + c2 + c3 + d1 + d2 + d4,
-    maxTotal: 50,
+    total,
+    maxTotal: SCRATCH_TOTAL_MAX,
     manualComplete,
+    finalOverridden: finalOverride !== undefined,
   };
 }
 

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   PART_B_TASKS,
   PART_C_REQUIREMENTS,
+  SMART_HOME_CHOICE_QUESTIONS,
   SMART_HOME_EVIDENCE,
   SMART_HOME_EXAM_ID,
   SMART_HOME_EXAM_META,
@@ -17,7 +18,9 @@ import {
 } from '@/domains/unit-exams/smart-home-exam';
 import {
   SMART_HOME_CHOICE_KEY,
+  SMART_HOME_CHOICE_MAXES,
   SMART_HOME_CRITERIA,
+  SMART_HOME_FINAL_MAX,
   SMART_HOME_MODEL_ANSWERS,
   SMART_HOME_TWO_LED_STARTER,
   computeSmartHomeGrade,
@@ -25,6 +28,11 @@ import {
   type SmartHomeCriterionId,
 } from '@/domains/unit-exams/smart-home-grading';
 import { reopenStudentExam, saveSmartHomeTeacherGrades } from '../actions';
+import ScoreOverridesPanel, {
+  parseOverrideInputs,
+  useOverrideInputs,
+  type OverrideRow,
+} from './ScoreOverridesPanel';
 import styles from '../teacher-exams.module.css';
 
 export type TeacherEvidenceLinks = Partial<
@@ -124,6 +132,9 @@ export default function SmartHomeGradingFormClient({
     return initial;
   });
   const [feedback, setFeedback] = useState(existing?.feedback ?? '');
+  const overrideInputs = useOverrideInputs(existing?.overrides);
+  const parsedOverrides = () =>
+    parseOverrideInputs(overrideInputs, SMART_HOME_CHOICE_MAXES, SMART_HOME_FINAL_MAX);
   const [saving, setSaving] = useState(false);
   const [reopening, setReopening] = useState(false);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -147,7 +158,7 @@ export default function SmartHomeGradingFormClient({
     return grades;
   }
 
-  const live = computeSmartHomeGrade(parsedGrades(), answers);
+  const live = computeSmartHomeGrade({ ...parsedGrades(), overrides: parsedOverrides() }, answers);
   const choices = scoreSmartHomeChoices(answers);
 
   async function handleSave(e: React.FormEvent) {
@@ -156,6 +167,7 @@ export default function SmartHomeGradingFormClient({
     setNotice(null);
     const res = await saveSmartHomeTeacherGrades(attempt.studentId, {
       ...parsedGrades(),
+      overrides: parsedOverrides(),
       feedback,
     });
     setSaving(false);
@@ -377,10 +389,22 @@ export default function SmartHomeGradingFormClient({
         {questionRows('C')}
       </section>
 
+      <ScoreOverridesPanel
+        rows={SMART_HOME_CHOICE_QUESTIONS.map<OverrideRow>((q) => ({
+          id: q.id,
+          label: `${q.id} ${q.prompt.length > 46 ? `${q.prompt.slice(0, 46)}…` : q.prompt}`,
+          max: q.marks,
+          autoMark: choices.correct[q.id] ? q.marks : 0,
+        }))}
+        finalMax={SMART_HOME_FINAL_MAX}
+        inputs={overrideInputs}
+      />
+
       <section className={styles.panel}>
         <h2 className={styles.panelTitle}>
           Total: {live.core} / {live.coreMax}
           {live.bonus > 0 ? ` + ${live.bonus} bonus = ${live.total} / ${live.maxTotal}` : ''}
+          {live.finalOverridden && <span className={styles.overrideBadge}>override</span>}
         </h2>
         <p className={styles.rubricHint} style={{ marginBottom: '0.75rem' }}>
           Practical {live.practical} / {SMART_HOME_EXAM_META.practicalMarks} • Questions{' '}

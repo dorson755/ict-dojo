@@ -73,6 +73,9 @@ export default async function TeacherExamsPage({
             >
               Export Exam CSV
             </Link>
+            <Link className="btn btn-secondary" href="/teacher/exams/scores">
+              All Final Scores
+            </Link>
             <Link className="btn btn-secondary" href="/teacher">
               &larr; Teacher Dashboard
             </Link>
@@ -130,6 +133,7 @@ export default async function TeacherExamsPage({
                 {attempts.map((attempt) => {
                   const grade = computeSmartHomeGrade(attempt.teacherGrades, attempt.answers);
                   const hasGrades = Boolean(attempt.teacherGrades?.gradedAt);
+                  const overridden = Boolean(attempt.teacherGrades?.overrides);
                   const requiredCount = SMART_HOME_REQUIRED_EVIDENCE.filter(
                     (s) => attempt.uploads[s],
                   ).length;
@@ -172,7 +176,16 @@ export default async function TeacherExamsPage({
                       <td>{hasGrades ? grade.parts.B : '—'}</td>
                       <td>{hasGrades ? grade.parts.C : '—'}</td>
                       <td>{hasGrades ? grade.bonus : '—'}</td>
-                      <td>{hasGrades ? `${grade.core} / ${grade.coreMax}` : '—'}</td>
+                      <td>
+                        {hasGrades || overridden ? (
+                          <>
+                            {grade.core} / {grade.coreMax}
+                            {overridden && <span className={styles.overrideBadge}>override</span>}
+                          </>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
                       <td>
                         <Link
                           className="btn btn-secondary"
@@ -214,6 +227,9 @@ export default async function TeacherExamsPage({
               prefetch={false}
             >
               Export Exam CSV
+            </Link>
+            <Link className="btn btn-secondary" href="/teacher/exams/scores">
+              All Final Scores
             </Link>
             <Link className="btn btn-secondary" href="/teacher">
               &larr; Teacher Dashboard
@@ -269,6 +285,7 @@ export default async function TeacherExamsPage({
                   const auto = attempt.autoScore ?? scoreScratchExam(attempt.answers);
                   const grade = computeScratchTotalGrade(auto, attempt.teacherGrades);
                   const hasWokwiCode = Boolean(attempt.answers.wokwiCode?.trim());
+                  const overridden = Boolean(attempt.teacherGrades?.overrides);
 
                   return (
                     <tr key={attempt.studentId}>
@@ -301,9 +318,14 @@ export default async function TeacherExamsPage({
                       <td>{hasWokwiCode ? 'Pasted' : '—'}</td>
                       <td>{attempt.status === 'submitted' ? `${auto.autoSubtotal} / 18` : '—'}</td>
                       <td>
-                        {attempt.status === 'submitted'
-                          ? `${grade.total} / ${grade.maxTotal}`
-                          : '—'}
+                        {attempt.status === 'submitted' ? (
+                          <>
+                            {grade.total} / {grade.maxTotal}
+                            {overridden && <span className={styles.overrideBadge}>override</span>}
+                          </>
+                        ) : (
+                          '—'
+                        )}
                       </td>
                       <td>
                         <Link
@@ -351,6 +373,9 @@ export default async function TeacherExamsPage({
             prefetch={false}
           >
             Export Exam CSV
+          </Link>
+          <Link className="btn btn-secondary" href="/teacher/exams/scores">
+            All Final Scores
           </Link>
           <Link className="btn btn-secondary" href="/teacher">
             &larr; Teacher Dashboard
@@ -405,6 +430,7 @@ export default async function TeacherExamsPage({
               {attempts.map((attempt) => {
                 const auto = attempt.autoScore ?? scoreKeyboardingExam(attempt.answers);
                 const grade = computeTotalGrade(auto, attempt.teacherGrades);
+                const overridden = Boolean(attempt.teacherGrades?.overrides);
                 return (
                   <tr key={attempt.studentId}>
                     <td>
@@ -448,7 +474,14 @@ export default async function TeacherExamsPage({
                     </td>
                     <td>{attempt.status === 'submitted' ? `${auto.autoSubtotal} / 25` : '—'}</td>
                     <td>
-                      {attempt.status === 'submitted' ? `${grade.total} / ${grade.maxTotal}` : '—'}
+                      {attempt.status === 'submitted' ? (
+                        <>
+                          {grade.total} / {grade.maxTotal}
+                          {overridden && <span className={styles.overrideBadge}>override</span>}
+                        </>
+                      ) : (
+                        '—'
+                      )}
                     </td>
                     <td>
                       <Link

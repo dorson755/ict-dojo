@@ -7,12 +7,19 @@ import {
   PART_A2_CATEGORIES,
   PART_B1_STEPS,
   PART_B3_QUESTIONS,
+  SCRATCH_AUTO_SECTION_MAXES,
   SCRATCH_EXAM_ID,
+  SCRATCH_TOTAL_MAX,
   computeScratchTotalGrade,
   scoreScratchExam,
 } from '@/domains/unit-exams/scratch-exam';
 import type { ScratchAttempt } from '@/app/(main)/exams/actions';
 import { reopenStudentExam, saveScratchTeacherGrades } from '../actions';
+import ScoreOverridesPanel, {
+  parseOverrideInputs,
+  useOverrideInputs,
+  type OverrideRow,
+} from './ScoreOverridesPanel';
 import styles from '../teacher-exams.module.css';
 
 export default function ScratchGradingFormClient({ attempt }: { attempt: ScratchAttempt }) {
@@ -28,6 +35,9 @@ export default function ScratchGradingFormClient({ attempt }: { attempt: Scratch
   const [d2, setD2] = useState(existing?.d2?.toString() ?? '');
   const [d4, setD4] = useState(existing?.d4?.toString() ?? '');
   const [feedback, setFeedback] = useState(existing?.feedback ?? '');
+  const overrideInputs = useOverrideInputs(existing?.overrides);
+  const parsedOverrides = () =>
+    parseOverrideInputs(overrideInputs, SCRATCH_AUTO_SECTION_MAXES, SCRATCH_TOTAL_MAX);
 
   const [saving, setSaving] = useState(false);
   const [reopening, setReopening] = useState(false);
@@ -48,6 +58,7 @@ export default function ScratchGradingFormClient({ attempt }: { attempt: Scratch
     d1: parseNum(d1),
     d2: parseNum(d2),
     d4: parseNum(d4),
+    overrides: parsedOverrides(),
   });
 
   async function handleSave(e: React.FormEvent) {
@@ -62,6 +73,7 @@ export default function ScratchGradingFormClient({ attempt }: { attempt: Scratch
       d1: parseNum(d1),
       d2: parseNum(d2),
       d4: parseNum(d4),
+      overrides: parsedOverrides(),
       feedback,
     });
     setSaving(false);
@@ -411,10 +423,26 @@ export default function ScratchGradingFormClient({ attempt }: { attempt: Scratch
         </div>
       </section>
 
+      {/* Score Overrides */}
+      <ScoreOverridesPanel
+        rows={
+          [
+            { id: 'a1', label: 'A1 Scratch window labels', max: 5, autoMark: auto.a1Score },
+            { id: 'a2', label: 'A2 Block categories', max: 5, autoMark: auto.a2Score },
+            { id: 'b1', label: 'B1 Brushing teeth order', max: 3, autoMark: auto.b1Score },
+            { id: 'b3', label: 'B3 Coordinates', max: 3, autoMark: auto.b3Score },
+            { id: 'd3', label: 'D3 Delay prediction', max: 2, autoMark: auto.d3Score },
+          ] as OverrideRow[]
+        }
+        finalMax={SCRATCH_TOTAL_MAX}
+        inputs={overrideInputs}
+      />
+
       {/* Total & Actions */}
       <section className={styles.panel}>
         <h2 className={styles.panelTitle}>
           Total Score: {liveTotal.total} / {liveTotal.maxTotal}
+          {liveTotal.finalOverridden && <span className={styles.overrideBadge}>override</span>}
         </h2>
         <p className={styles.rubricHint} style={{ marginBottom: '0.75rem' }}>
           Suggested grade bands: 45-50 Outstanding · 38-44 Proficient · 30-37 Developing · below 30

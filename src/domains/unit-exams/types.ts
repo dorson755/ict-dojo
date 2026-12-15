@@ -84,9 +84,21 @@ export interface TeacherGrades {
   sectionBOverride?: number;
   sectionC?: number;
   sectionD?: number;
+  overrides?: ExamScoreOverrides;
   feedback?: string;
   gradedBy?: string;
   gradedAt?: string;
+}
+
+/**
+ * Teacher overrides that sit on top of the computed marks. `questions` maps an
+ * auto-graded question or section id to the mark it should earn instead of the
+ * automatic mark; `finalScore` replaces the whole-exam total.
+ */
+export interface ExamScoreOverrides {
+  questions?: Record<string, number>;
+  finalScore?: number;
+  note?: string;
 }
 
 export interface UnitExamAttempt<
